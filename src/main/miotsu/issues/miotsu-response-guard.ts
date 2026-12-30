@@ -148,10 +148,8 @@ function containsOversizedArray(value: unknown, maxArrayLength: number, maxDepth
     if (typeof current.value !== 'object' || current.value === null) {
       continue
     }
-    if (Array.isArray(current.value)) {
-      if (current.value.length > maxArrayLength) {
-        return true
-      }
+    if (Array.isArray(current.value) && current.value.length > maxArrayLength) {
+      return true
     }
     for (const child of Object.values(current.value)) {
       pending.push({ value: child, depth: current.depth + 1 })

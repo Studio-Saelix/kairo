@@ -6,13 +6,7 @@
 //     node scripts/manual-identity-flow.mjs
 //
 // The base URL defaults to http://127.0.0.1:8080.
-import {
-  createHash,
-  createHmac,
-  generateKeyPairSync,
-  randomBytes,
-  sign
-} from 'node:crypto'
+import { createHash, createHmac, generateKeyPairSync, randomBytes, sign } from 'node:crypto'
 
 const baseUrl = (process.env.KAIRO_FLOW_BASE_URL ?? 'http://127.0.0.1:8080').replace(/\/$/, '')
 const email = process.env.KAIRO_FLOW_EMAIL
@@ -30,7 +24,9 @@ function totp(secretText, epochMs = Date.now()) {
   const bytes = []
   for (const character of secretText.replaceAll('=', '').replaceAll(' ', '').toUpperCase()) {
     const index = base32.indexOf(character)
-    if (index === -1) throw new Error('invalid base32 TOTP secret')
+    if (index === -1) {
+      throw new Error('invalid base32 TOTP secret')
+    }
     value = (value << 5) | index
     bits += 5
     if (bits >= 8) {
@@ -42,7 +38,7 @@ function totp(secretText, epochMs = Date.now()) {
   const message = Buffer.alloc(8)
   message.writeBigUInt64BE(BigInt(counter))
   const digest = createHmac('sha1', Buffer.from(bytes)).update(message).digest()
-  const offset = digest[digest.length - 1] & 0x0f
+  const offset = digest.at(-1) & 0x0f
   const binary =
     ((digest[offset] & 0x7f) << 24) |
     ((digest[offset + 1] & 0xff) << 16) |
@@ -98,9 +94,13 @@ authorize.search = new URLSearchParams({
 const pageResponse = await fetch(authorize)
 const page = await pageResponse.text()
 requireOk(pageResponse, page, 'authorize page')
-if (/<script/i.test(page)) throw new Error('sign-in page contains a script')
+if (/<script/i.test(page)) {
+  throw new Error('sign-in page contains a script')
+}
 const form = readForm(page)
-if (!form.get('csrf')) throw new Error('sign-in page has no CSRF field')
+if (!form.get('csrf')) {
+  throw new Error('sign-in page has no CSRF field')
+}
 form.set('email', email)
 form.set('password', password)
 form.set('totp', totp(totpSecret))
@@ -116,9 +116,13 @@ if (approval.status !== 302) {
   throw new Error(`approval failed: HTTP ${approval.status} ${await approval.text()}`)
 }
 const callback = new URL(approval.headers.get('location') ?? '')
-if (callback.origin !== 'http://127.0.0.1:49152') throw new Error('unexpected callback origin')
+if (callback.origin !== 'http://127.0.0.1:49152') {
+  throw new Error('unexpected callback origin')
+}
 const code = callback.searchParams.get('code')
-if (!code) throw new Error(`no authorization code: ${callback.searchParams.get('error')}`)
+if (!code) {
+  throw new Error(`no authorization code: ${callback.searchParams.get('error')}`)
+}
 
 async function postJson(path, body, token) {
   const response = await fetch(`${baseUrl}${path}`, {
@@ -183,13 +187,19 @@ const minted = await postJson(
   refreshed.body.accessToken
 )
 requireOk(minted.response, minted.body, 'connector-token')
-if (minted.body.wakeToken !== undefined) throw new Error('unexpected wakeToken')
+if (minted.body.wakeToken !== undefined) {
+  throw new Error('unexpected wakeToken')
+}
 
 const payload = JSON.parse(
   Buffer.from(minted.body.connectorToken.split('.')[1], 'base64url').toString('utf8')
 )
-if (payload.sub !== refreshed.body.cloud.userId) throw new Error('connector sub != cloud.userId')
-if (payload.mid !== machineId) throw new Error('connector mid != machineId')
+if (payload.sub !== refreshed.body.cloud.userId) {
+  throw new Error('connector sub != cloud.userId')
+}
+if (payload.mid !== machineId) {
+  throw new Error('connector mid != machineId')
+}
 if (payload.aud !== 'kairo-connector' || payload.purpose !== 'connector') {
   throw new Error('connector token claims are wrong')
 }

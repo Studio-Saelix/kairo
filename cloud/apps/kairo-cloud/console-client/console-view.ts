@@ -59,7 +59,9 @@ function rememberedLook(): number {
 
 function rememberedReads(): Remembered {
   const stored = readStored(SEEN_KEY)
-  const { readUntil, read } = (typeof stored === 'object' && stored !== null ? stored : {}) as Partial<Remembered>
+  const { readUntil, read } = (
+    typeof stored === 'object' && stored !== null ? stored : {}
+  ) as Partial<Remembered>
   return {
     readUntil: typeof readUntil === 'number' ? readUntil : 0,
     read: Array.isArray(read) ? read.filter((key): key is string => typeof key === 'string') : []
@@ -70,7 +72,9 @@ function rememberedSnoozes(): Readonly<Record<string, number>> {
   const stored = readStored(SNOOZED_KEY)
   const entries = typeof stored === 'object' && stored !== null ? Object.entries(stored) : []
   return Object.fromEntries(
-    entries.filter((entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > Date.now())
+    entries.filter(
+      (entry): entry is [string, number] => typeof entry[1] === 'number' && entry[1] > Date.now()
+    )
   )
 }
 

@@ -206,7 +206,7 @@ it('superseding a started revision settles its existing dispatch before reusing 
   revision(t, 4)
   await t.engine.enqueueFrame(CONNECTION, DELIVERY_ID, frame({ revision: 4 }))
   await t.engine.whenIdle()
-  const oldTasks = t.context.db.listTasks({ runId: old.runId })
+  const oldTasks = t.context.db.tasks.listTasks({ runId: old.runId })
   expect(oldTasks.some((task) => task.status === 'dispatched')).toBe(false)
 })
 

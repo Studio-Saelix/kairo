@@ -1,7 +1,11 @@
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
 import type { Bot } from '../../shared/bot-types'
-import type { Delivered } from '../bots/bot-chat-delivery'
-import { requireStructuredHost, runtimeBotChats, type BotRunFields } from '../bots/bot-chat-session'
+import type { Delivered } from '../bots/chats/bot-chat-delivery'
+import {
+  requireStructuredHost,
+  runtimeBotChats,
+  type BotRunFields
+} from '../bots/chats/bot-chat-session'
 import { refusedBecause, type ConsoleOutcome } from '../console-actions/console-action-outcome'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'

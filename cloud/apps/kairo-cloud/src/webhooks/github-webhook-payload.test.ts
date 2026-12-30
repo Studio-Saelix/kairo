@@ -14,23 +14,109 @@ const load = (name: string): Record<string, unknown> =>
 
 const normalize = (name: string, event: string, payload = load(name)) => {
   const result = normalizeGitHubEvent(event, payload, NOW)
-  if (result.kind !== 'event') throw new Error(`${name} did not normalize: ${result.reason}`)
+  if (result.kind !== 'event') {
+    throw new Error(`${name} did not normalize: ${result.reason}`)
+  }
   return result.event
 }
 
-const MAPPINGS: Array<[string, string, string, string, string, string]> = [
-  ['pr-opened-owner.json', 'pull_request', 'pr_opened', `70001:opened:${SHA}`, 'saelix/kairo#7', '5001'],
-  ['pr-opened-stranger.json', 'pull_request', 'pr_opened', `70001:opened:${SHA}`, 'saelix/kairo#7', '6001'],
-  ['pr-synchronize.json', 'pull_request', 'pr_pushed', `70001:synchronize:${'c'.repeat(40)}`, 'saelix/kairo#7', '5001'],
-  ['pr-ready.json', 'pull_request', 'pr_ready', `70001:ready_for_review:${SHA}`, 'saelix/kairo#7', '5001'],
-  ['pr-closed-merged.json', 'pull_request', 'pr_merged', `70001:closed:${SHA}`, 'saelix/kairo#7', '5001'],
-  ['pr-closed-unmerged.json', 'pull_request', 'pr_closed', `70001:closed:${SHA}`, 'saelix/kairo#7', '5001'],
-  ['review-changes-requested.json', 'pull_request_review', 'review', '70001:submitted:80001', 'saelix/kairo#7', '5001'],
-  ['review-comment.json', 'pull_request_review_comment', 'review_comment', '70001:created:81001', 'saelix/kairo#7', '5001'],
-  ['check-run-failure.json', 'check_run', 'ci_failed', `9001:completed:${SHA}`, `saelix/kairo@${SHA}`, '5001'],
-  ['check-suite-failure.json', 'check_suite', 'ci_failed', `9001:completed:${SHA}`, `saelix/kairo@${SHA}`, '5001'],
-  ['labeled.json', 'pull_request', 'labeled', `70001:labeled:ready-for-review:${SHA}`, 'saelix/kairo#7', '5001'],
-  ['issue-comment.json', 'issue_comment', 'comment', '70001:created:84001', 'saelix/kairo#7', '5001']
+const MAPPINGS: [string, string, string, string, string, string][] = [
+  [
+    'pr-opened-owner.json',
+    'pull_request',
+    'pr_opened',
+    `70001:opened:${SHA}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'pr-opened-stranger.json',
+    'pull_request',
+    'pr_opened',
+    `70001:opened:${SHA}`,
+    'saelix/kairo#7',
+    '6001'
+  ],
+  [
+    'pr-synchronize.json',
+    'pull_request',
+    'pr_pushed',
+    `70001:synchronize:${'c'.repeat(40)}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'pr-ready.json',
+    'pull_request',
+    'pr_ready',
+    `70001:ready_for_review:${SHA}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'pr-closed-merged.json',
+    'pull_request',
+    'pr_merged',
+    `70001:closed:${SHA}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'pr-closed-unmerged.json',
+    'pull_request',
+    'pr_closed',
+    `70001:closed:${SHA}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'review-changes-requested.json',
+    'pull_request_review',
+    'review',
+    '70001:submitted:80001',
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'review-comment.json',
+    'pull_request_review_comment',
+    'review_comment',
+    '70001:created:81001',
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'check-run-failure.json',
+    'check_run',
+    'ci_failed',
+    `9001:completed:${SHA}`,
+    `saelix/kairo@${SHA}`,
+    '5001'
+  ],
+  [
+    'check-suite-failure.json',
+    'check_suite',
+    'ci_failed',
+    `9001:completed:${SHA}`,
+    `saelix/kairo@${SHA}`,
+    '5001'
+  ],
+  [
+    'labeled.json',
+    'pull_request',
+    'labeled',
+    `70001:labeled:ready-for-review:${SHA}`,
+    'saelix/kairo#7',
+    '5001'
+  ],
+  [
+    'issue-comment.json',
+    'issue_comment',
+    'comment',
+    '70001:created:84001',
+    'saelix/kairo#7',
+    '5001'
+  ]
 ]
 
 describe('GitHub webhook normalization', () => {
@@ -69,7 +155,11 @@ describe('GitHub webhook normalization', () => {
       reason: 'conclusion'
     })
     expect(
-      normalizeGitHubEvent('pull_request', { ...load('pr-opened-owner.json'), action: 'assigned' }, NOW)
+      normalizeGitHubEvent(
+        'pull_request',
+        { ...load('pr-opened-owner.json'), action: 'assigned' },
+        NOW
+      )
     ).toMatchObject({ kind: 'unsupported', reason: 'action' })
     const noInstallation = load('pr-opened-owner.json')
     delete noInstallation.installation
@@ -81,8 +171,10 @@ describe('GitHub webhook normalization', () => {
 
   it('strips control and bidi characters and caps attacker text', () => {
     const payload = load('pr-opened-owner.json')
-    ;(payload.pull_request as Record<string, unknown>).title = `bad\u202Etext\u0007 ${'x'.repeat(5000)}`
+    ;(payload.pull_request as Record<string, unknown>).title =
+      `bad\u202Etext\u0007 ${'x'.repeat(5000)}`
     const event = normalize('pr-opened-owner.json', 'pull_request', payload)
+    // oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
     expect(event.text).not.toMatch(/[\u0000-\u001f\u202a-\u202e]/)
     expect(event.text?.length).toBe(CONNECTOR_LIMITS.maxTriggerTextLength)
   })
@@ -101,9 +193,7 @@ describe('GitHub webhook normalization', () => {
     expect(normalize('labeled.json', 'pull_request', bug).contentKey).toBe(
       `70001:labeled:bug:${SHA}`
     )
-    expect(normalize('labeled.json', 'pull_request', p1).contentKey).toBe(
-      `70001:labeled:p1:${SHA}`
-    )
+    expect(normalize('labeled.json', 'pull_request', p1).contentKey).toBe(`70001:labeled:p1:${SHA}`)
   })
 
   it('uses the check PR for the conversation and falls back to the head sha', () => {

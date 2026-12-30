@@ -22,11 +22,11 @@ Two properties are part of the decision because the security review showed the d
 
 ## Options considered
 
-| Option | Why not now |
-|---|---|
+| Option                               | Why not now                                                                                                                                                                                                                                                                         |
+| ------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Zitadel / Keycloak / Authentik / Ory | Each still needs an adapter service to expose Orca's endpoint names, Orca's session object, `(sub, mid)` connector tokens and capability flags. That adapter is most of the work, plus a second database, a second upgrade path, and a much larger resource footprint on a 4 GB VM. |
-| GitHub as the only identity provider | Couples Kairo sign-in to a provider account, and the desktop's flow is provider-agnostic; also unusable when GitHub is down or for a user without GitHub |
-| Email magic links | Requires SMTP deliverability and a mail reputation we do not have |
+| GitHub as the only identity provider | Couples Kairo sign-in to a provider account, and the desktop's flow is provider-agnostic; also unusable when GitHub is down or for a user without GitHub                                                                                                                            |
+| Email magic links                    | Requires SMTP deliverability and a mail reputation we do not have                                                                                                                                                                                                                   |
 
 ## Consequences
 

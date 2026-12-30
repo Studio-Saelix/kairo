@@ -45,7 +45,9 @@ function LastRun({ entry }: { entry: AutomationEntry }): ReactNode {
   if (lastRun === undefined) {
     return 'Not run yet'
   }
-  return lastRun.state === 'running' ? 'Running' : `${RUNS[lastRun.state].word}, ${formatDay(lastRun.startedAt)}`
+  return lastRun.state === 'running'
+    ? 'Running'
+    : `${RUNS[lastRun.state].word}, ${formatDay(lastRun.startedAt)}`
 }
 
 function OnSwitch({ entry }: { entry: AutomationEntry }): ReactNode {
@@ -71,11 +73,16 @@ function Row({ entry }: { entry: AutomationEntry }): ReactNode {
   const { data, select, selection } = useConsole()
   const { project } = useView()
   const isOpen =
-    selection?.kind === 'automation' && selection.machineId === entry.machineId && selection.id === entry.id
+    selection?.kind === 'automation' &&
+    selection.machineId === entry.machineId &&
+    selection.id === entry.id
   const about = [automationOwner(data, entry), project === '' ? entry.project : undefined]
   return (
     <div className="table-row" data-on={isOpen || undefined}>
-      <button type="button" onClick={() => select({ kind: 'automation', machineId: entry.machineId, id: entry.id })}>
+      <button
+        type="button"
+        onClick={() => select({ kind: 'automation', machineId: entry.machineId, id: entry.id })}
+      >
         <Icon name={KIND_ICONS[automationKind(entry)]} size={16} />
         <span>
           <strong>{entry.title}</strong>
@@ -105,7 +112,11 @@ export function AutomationsPage(): ReactNode {
         title="Automations"
         lede="What starts your bots without you"
         end={
-          <button type="button" className="button" onClick={() => select({ kind: 'new-automation' })}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => select({ kind: 'new-automation' })}
+          >
             <Icon name="plus" size={15} />
             New automation
           </button>
@@ -118,7 +129,8 @@ export function AutomationsPage(): ReactNode {
               {all.length > 0
                 ? 'None of this kind.'
                 : project === ''
-                  ? (whyNoWork(data) ?? 'There is none yet. An automation made in Kairo appears here by itself.')
+                  ? (whyNoWork(data) ??
+                    'There is none yet. An automation made in Kairo appears here by itself.')
                   : 'None for this project.'}
             </p>
           ) : (
@@ -165,7 +177,12 @@ function Buttons({
     <>
       {isAway && <p className="muted note">It can be edited while its computer is on.</p>}
       <div className="buttons">
-        <button type="button" className="button" disabled={isBusy || isAway} onClick={() => void open()}>
+        <button
+          type="button"
+          className="button"
+          disabled={isBusy || isAway}
+          onClick={() => void open()}
+        >
           Edit
         </button>
         {lastRun?.state === 'running' && lastRun.canStop === true && (

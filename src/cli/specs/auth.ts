@@ -1,5 +1,5 @@
 import type { CommandSpec } from '../discovery/command-spec'
-import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
+import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '#shared/cli/cli-argument-boundary'
 
 // Separate from `kairo account` (agent accounts): this is the host's own Kairo account.
 export const AUTH_COMMAND_SPECS: CommandSpec[] = [

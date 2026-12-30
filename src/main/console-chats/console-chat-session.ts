@@ -1,8 +1,8 @@
 // Which of a bot's chats the console may show or act on, and the session running it now.
 import type { Bot } from '../../shared/bot-types'
-import type { BotChatRow } from '../../shared/bots/bot-chat-row'
-import { readBotChats } from '../runtime/rpc/methods/bots-chats'
-import { botChatForOpen } from '../runtime/rpc/methods/bots-chat-reach'
+import type { BotChatRow } from '../../shared/bots/chats/bot-chat-row'
+import { readBotChats } from '../runtime/rpc/methods/bots/chats/chat-list'
+import { botChatForOpen } from '../runtime/rpc/methods/bots/chats/chat-reach'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 
 export type ConsoleChat = { row: BotChatRow; sessionId: string }

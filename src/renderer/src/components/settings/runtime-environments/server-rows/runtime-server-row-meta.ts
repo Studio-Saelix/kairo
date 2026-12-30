@@ -3,6 +3,8 @@ import {
   getOrcadSshDeployment
 } from '../../../../../../shared/remote-runtime/host-catalog/runtime-environments'
 
+import { WSL_PROJECTS_NEED_APP_CODE } from '#shared/remote-runtime/protocol/runtime-capability-degradation'
+import type { RuntimeStatus } from '#shared/remote-runtime/session-graph/runtime-session-contracts'
 import type { SshTarget } from '../../../../../../shared/remote-runtime/ssh/ssh-types'
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
@@ -11,7 +13,12 @@ import type { RemoteServerUpdateEntry } from '../../../../../../shared/remote-ru
 import type { RuntimeServerRowState } from './runtime-server-row-state'
 import { isOldOrcadManualUpdate } from '../updates/RemoteServerUpdateStatus'
 
-export type RuntimeServerProblemLine = { text: string; destructive: boolean }
+export type RuntimeServerProblemLine = {
+  text: string
+  destructive: boolean
+  /** What to do about it, for the details; its row line isn't an error to copy. */
+  help?: string
+}
 
 export function getRuntimeServerRoute(
   environment: PublicKnownRuntimeEnvironment,
@@ -36,6 +43,40 @@ export function getRuntimeServerRoute(
     : null
 }
 
+/** `kairo serve` on Windows hosts no WSL distro; only the app on that computer does. */
+function wslProjectsNeedAppLine(
+  status: RuntimeStatus | null | undefined,
+  t: Translate
+): RuntimeServerProblemLine | null {
+  const notice = status?.degradations?.find(({ code }) => code === WSL_PROJECTS_NEED_APP_CODE)
+  if (!notice) {
+    return null
+  }
+  return notice.reason === 'moved'
+    ? {
+        text: t(
+          'auto.components.settings.serverList.wslProjectsMoved',
+          'Some WSL projects open only in its Kairo app'
+        ),
+        destructive: false,
+        help: t(
+          'auto.components.settings.serverList.wslProjectsMovedHelp',
+          'The Kairo app on that computer moved some projects to a WSL host, and kairo serve can’t open them. Stop kairo serve there and open the Kairo app to use them.'
+        )
+      }
+    : {
+        text: t(
+          'auto.components.settings.serverList.wslProjectsNeedApp',
+          'Its WSL projects need the Kairo app'
+        ),
+        destructive: false,
+        help: t(
+          'auto.components.settings.serverList.wslProjectsNeedAppHelp',
+          'This server has projects inside a WSL distro. WSL hosts run only in the Kairo app, so for these projects use the Kairo app on that computer as the server instead of kairo serve.'
+        )
+      }
+}
+
 /** Explain problems without repeating status; Last seen adds time to the Unreachable indicator. */
 export function getRuntimeServerProblemLine(
   {
@@ -52,7 +93,12 @@ export function getRuntimeServerProblemLine(
     environment: Pick<PublicKnownRuntimeEnvironment, 'lastUsedAt'>
     row: Pick<
       RuntimeServerRowState,
-      'accessRevoked' | 'serverReplaced' | 'problem' | 'probeFailed' | 'compatibilityBlocked'
+      | 'accessRevoked'
+      | 'serverReplaced'
+      | 'problem'
+      | 'probeFailed'
+      | 'compatibilityBlocked'
+      | 'effectiveDetails'
     >
     remoteUpdate: RemoteServerUpdateEntry | undefined
     managedStatusError: string | null
@@ -122,7 +168,7 @@ export function getRuntimeServerProblemLine(
       destructive: false
     }
   }
-  return null
+  return wslProjectsNeedAppLine(row.effectiveDetails?.runtimeStatus, t)
 }
 
 /** An older server needs one manual update before remote updates work; its row labels that. */

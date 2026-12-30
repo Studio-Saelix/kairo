@@ -26,7 +26,11 @@ export function stageOf(entry: WorkEntry): number | undefined {
   if (named !== undefined) {
     return named
   }
-  return state.type === 'backlog' || state.type === 'unstarted' ? 0 : state.type === 'canceled' ? undefined : 1
+  return state.type === 'backlog' || state.type === 'unstarted'
+    ? 0
+    : state.type === 'canceled'
+      ? undefined
+      : 1
 }
 
 /** Where the work stands: its most pressing step's stage, or its own. */
@@ -52,7 +56,9 @@ type StageCount = Readonly<{
 
 export function countStages(data: ConsoleData, entries: readonly WorkEntry[]): StageCount[] {
   return STAGES.map((name, index) => {
-    const here = entries.filter((entry) => currentStage(data, entry) === index).map((entry) => leadOf(data, entry))
+    const here = entries
+      .filter((entry) => currentStage(data, entry) === index)
+      .map((entry) => leadOf(data, entry))
     return {
       name,
       index,
@@ -66,8 +72,13 @@ export function countStages(data: ConsoleData, entries: readonly WorkEntry[]): S
 }
 
 /** The stage where most work waits. */
-export function slowestStage(data: ConsoleData, entries: readonly WorkEntry[]): StageCount | undefined {
-  const [slowest] = countStages(data, entries).toSorted((a, b) => b.waiting - a.waiting || b.longest - a.longest)
+export function slowestStage(
+  data: ConsoleData,
+  entries: readonly WorkEntry[]
+): StageCount | undefined {
+  const [slowest] = countStages(data, entries).toSorted(
+    (a, b) => b.waiting - a.waiting || b.longest - a.longest
+  )
   return slowest !== undefined && slowest.waiting > 0 ? slowest : undefined
 }
 
@@ -80,7 +91,9 @@ export function flowLine(data: ConsoleData, entries: readonly WorkEntry[]): stri
       ? `${spelled(waiting)} waiting for ${name}, longest ${formatSpan(longest)}.`
       : `${name} is the slowest step: ${running} running, ${waiting} waiting, longest ${formatSpan(longest)}.`
   }
-  const waiting = entries.map((entry) => leadOf(data, entry)).filter(({ state }) => state === 'waiting')
+  const waiting = entries
+    .map((entry) => leadOf(data, entry))
+    .filter(({ state }) => state === 'waiting')
   return waiting.length === 0
     ? 'Nothing is waiting in line.'
     : `${spelled(waiting.length)} waiting, longest ${formatSpan(Math.max(...waiting.map(sinceChange)))}.`

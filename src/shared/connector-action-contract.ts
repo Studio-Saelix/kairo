@@ -2,20 +2,21 @@
 import * as z from 'zod'
 import { lazyZodSchema } from './schema/lazy-zod-schema'
 import { SlackCardSchema } from './connector-slack-card'
+import {
+  CONNECTOR_REPLY_CHOICE_MAX_CHARS,
+  CONNECTOR_REPLY_MAX_CHOICES,
+  CONNECTOR_REPLY_MAX_FILES
+} from './connectors/connector-action-metadata'
+
+export {
+  CONNECTOR_POST_METHOD_NAMES,
+  CONNECTOR_REPLY_CHOICE_MAX_CHARS,
+  CONNECTOR_REPLY_MAX_CHOICES,
+  CONNECTOR_REPLY_MAX_FILES
+} from './connectors/connector-action-metadata'
 
 // POST {v:1, botId, verb, ref?, args}: a bot reacts, reads, posts, edits, deletes, finds, checks or sets in a source.
 export const CONNECTOR_ACTIONS_PATH = '/v1/connector/actions'
-
-/** Connector calls that post as a bot chat and say whom its turn acts for: the CLI sends its session
- *  and the host verifies it, so a chat can only speak for its own turn. A reaction too: the host
- *  tells the cloud it is the owner's only for a chat it verified. */
-export const CONNECTOR_POST_METHOD_NAMES = [
-  'connector.act',
-  'connector.reply',
-  'connector.react',
-  'connector.leaveThread',
-  'connector.wakeReplyPlace'
-] as const
 
 // A cloud without edit, delete or attach refuses them itself, as unsupported; set goes only to a cloud listing `set`.
 export const CONNECTOR_ACTION_VERBS = [
@@ -45,13 +46,6 @@ export type ConnectorActionVerb =
 // A whole workspace as a place (linear:<org>:workspace), which only a cloud listing `places` reads.
 const WORKSPACE_REF = /^[a-z]+:[^:\s]+:workspace$/
 export const isConnectorWorkspaceRef = (value: string): boolean => WORKSPACE_REF.test(value.trim())
-
-// The most files one `kairo bot reply` posts with its words.
-export const CONNECTOR_REPLY_MAX_FILES = 10
-// The most buttons one `kairo bot reply` offers, and the longest label each takes (Slack's own cap).
-export const CONNECTOR_REPLY_MAX_CHOICES = 10
-export const CONNECTOR_REPLY_CHOICE_MAX_CHARS = 75
-
 // A file the CLI uploads itself: its name and exact size, which the source's upload slot is cut for.
 // No Kairo cap; the source's own limits apply.
 export const ConnectorUpload = lazyZodSchema(() =>
@@ -115,6 +109,8 @@ export const ConnectorActionArgs = lazyZodSchema(() =>
       // reply and attach, with stage: a file the CLI uploads itself, straight to the source, to the
       // URL the answer gives. Sent only to a cloud listing `files.direct`.
       upload: ConnectorUpload.optional(),
+      // attach on a local desktop connector: validated file path on the calling host.
+      filePath: z.string().min(1).max(4096).optional(),
       // reply and attach: hold the uploaded file for the post that names its postId in `files`.
       stage: z.literal(true).optional(),
       // reply and attach: the postIds of files staged for it, posted with its text as one post.

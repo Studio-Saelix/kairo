@@ -25,9 +25,17 @@ function nodesOf(data: ConsoleData, entry: WorkEntry): Node[] {
   }
   return steps.map((step, index) => ({
     // A worker has no record of its own: it reads as its bot's work, with its own title and state.
-    entry: { ...entry, id: `${entry.id}/${index}`, title: step.title ?? 'Untitled step', state: step.state },
+    entry: {
+      ...entry,
+      id: `${entry.id}/${index}`,
+      title: step.title ?? 'Untitled step',
+      state: step.state
+    },
     key: `${entry.id}/${index}`,
-    who: step.agent === undefined ? `Worker of ${who(entry)}` : `Worker of ${who(entry)}, ${agentName(step.agent)}`
+    who:
+      step.agent === undefined
+        ? `Worker of ${who(entry)}`
+        : `Worker of ${who(entry)}, ${agentName(step.agent)}`
   }))
 }
 
@@ -60,7 +68,8 @@ function columnsOf(nodes: readonly Node[]): Column[] {
   return columns.map((column, index) => {
     // A stage is named only where all of it is in this one column.
     const whole = byStage.find(
-      (stage) => stage.nodes.length === column.length && column.every((node) => stage.nodes.includes(node))
+      (stage) =>
+        stage.nodes.length === column.length && column.every((node) => stage.nodes.includes(node))
     )
     return { heading: whole?.heading ?? `Step ${index + 1}`, nodes: column }
   })
@@ -93,7 +102,9 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
   const height = rows * ROW
   const middleOf = (column: readonly Node[], index: number): number =>
     (index + 0.5) * ROW + ((rows - column.length) * ROW) / 2
-  const placed = columns.flatMap(({ nodes }, x) => nodes.map((node, y) => ({ node, x, middle: middleOf(nodes, y) })))
+  const placed = columns.flatMap(({ nodes }, x) =>
+    nodes.map((node, y) => ({ node, x, middle: middleOf(nodes, y) }))
+  )
   const lines = placed.flatMap((to) =>
     placed
       .filter(({ node, x }) => x < to.x && to.node.entry.after?.includes(node.key))
@@ -111,7 +122,10 @@ export function WorkFlow({ entry }: { entry: WorkEntry }): ReactNode {
   return (
     <>
       <div className="flow-wide" aria-hidden="true">
-        <div className="flow-head" style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}>
+        <div
+          className="flow-head"
+          style={{ gridTemplateColumns: `repeat(${columns.length}, 1fr)` }}
+        >
           {columns.map(({ heading }) => (
             <span key={heading}>{heading}</span>
           ))}

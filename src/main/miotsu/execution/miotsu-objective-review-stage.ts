@@ -243,7 +243,7 @@ export async function advanceObjectiveReview(
     attempt: binding.attempts
   })
   if (recovered) {
-    reviewTask = db.getTask(reviewTask.id) ?? reviewTask
+    reviewTask = db.tasks.getTask(reviewTask.id) ?? reviewTask
   }
   let fresh = observed
   if (recovered && reviewTask.status === 'completed') {
@@ -308,7 +308,7 @@ export async function advanceObjectiveReview(
   }
   if (reviewTask.status === 'ready') {
     // A Task whose Dispatch ended returns to ready: it is a failed attempt, not a fresh one.
-    if (db.getDispatchContext(reviewTask.id) === undefined) {
+    if (db.dispatches.getDispatchContext(reviewTask.id) === undefined) {
       return { outcome: await dispatchReview(reviewTask) }
     }
     if (headSha === undefined) {

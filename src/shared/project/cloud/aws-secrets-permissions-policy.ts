@@ -3,7 +3,7 @@ import {
   buildAwsOidcTrustPolicyJson
 } from './project-cloud-oidc-contract'
 
-const AWS_ROLE_ARN_RE = /^arn:aws(?:-[a-z]+)?:iam::(\d{12}):role\/(.+)$/
+const AWS_ROLE_ARN_RE = /^arn:aws(?:-[a-z]+)*:iam::(\d{12}):role\/(.+)$/
 
 export function extractAwsAccountIdFromRoleArn(roleArn: string | undefined): string | undefined {
   if (!roleArn) {

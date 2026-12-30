@@ -41,8 +41,11 @@ export function createWebhookCounters(now = Date.now) {
       const second = Math.floor(now() / 1_000)
       const index = second % HOUR_SECONDS
       const bucket = buckets[index]
-      if (bucket?.second === second) bucket.count += 1
-      else buckets[index] = { second, count: 1 }
+      if (bucket?.second === second) {
+        bucket.count += 1
+      } else {
+        buckets[index] = { second, count: 1 }
+      }
     },
     count: (outcome: string) => outcomes.get(outcome) ?? 0,
     snapshot() {

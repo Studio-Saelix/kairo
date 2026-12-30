@@ -2,7 +2,12 @@ import { generateKeyPairSync, randomBytes, randomUUID } from 'node:crypto'
 import { setTimeout as delay } from 'node:timers/promises'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 import { CONNECTOR_LIMITS } from '@orca-cloud/connector-contract'
-import { CONNECTOR_AUDIENCE, CONNECTOR_PURPOSE, loadSigningKeys, signJwt } from '../auth/signing-keys.js'
+import {
+  CONNECTOR_AUDIENCE,
+  CONNECTOR_PURPOSE,
+  loadSigningKeys,
+  signJwt
+} from '../auth/signing-keys.js'
 import { parseConfig } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
@@ -147,14 +152,16 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     path: string,
     options: { method?: string; token?: string; body?: unknown } = {}
   ): Promise<Response> =>
-    Promise.resolve(target.request(path, {
-      method: options.method ?? 'POST',
-      headers: {
-        ...(options.token === undefined ? {} : { authorization: `Bearer ${options.token}` }),
-        ...(options.body === undefined ? {} : { 'content-type': 'application/json' })
-      },
-      ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
-    }))
+    Promise.resolve(
+      target.request(path, {
+        method: options.method ?? 'POST',
+        headers: {
+          ...(options.token === undefined ? {} : { authorization: `Bearer ${options.token}` }),
+          ...(options.body === undefined ? {} : { 'content-type': 'application/json' })
+        },
+        ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) })
+      })
+    )
 
   const call = (
     path: string,
@@ -175,7 +182,8 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     token: string,
     helloRev: number,
     holdMs = 0
-  ): Promise<Response> => requestOn(target, '/v1/connector/poll', { token, body: { v: 1, helloRev, holdMs } })
+  ): Promise<Response> =>
+    requestOn(target, '/v1/connector/poll', { token, body: { v: 1, helloRev, holdMs } })
 
   const poll = async (token: string, helloRev: number, holdMs = 0): Promise<Response> =>
     pollOn(app, token, helloRev, holdMs)
@@ -261,9 +269,13 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     expect(first.status).toBe(200)
     expect(await first.json()).toEqual({ helloRev: 1, features: ['triggers.own'] })
 
-    const bots = await db.query('SELECT bot_id FROM host_bots WHERE account_id = $1 ORDER BY 1', [accountA])
+    const bots = await db.query('SELECT bot_id FROM host_bots WHERE account_id = $1 ORDER BY 1', [
+      accountA
+    ])
     expect(bots.rows.map((row) => row.bot_id)).toEqual(['b-1'])
-    const triggers = await db.query('SELECT trigger_id FROM host_triggers WHERE account_id = $1', [accountA])
+    const triggers = await db.query('SELECT trigger_id FROM host_triggers WHERE account_id = $1', [
+      accountA
+    ])
     expect(triggers.rows.map((row) => row.trigger_id)).toEqual(['t-1'])
 
     const second = await helloFor(tokenA, hello({ bots: [bot('b-2')], triggers: [] }))
@@ -286,7 +298,10 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
   })
 
   it('answers 400 over 20 bots, 413 over the request cap and 426 for another contract', async () => {
-    const tooMany = await helloFor(tokenA, hello({ bots: Array.from({ length: 21 }, (_, i) => bot(`b-${i}`)) }))
+    const tooMany = await helloFor(
+      tokenA,
+      hello({ bots: Array.from({ length: 21 }, (_, i) => bot(`b-${i}`)) })
+    )
     expect(tooMany.status).toBe(400)
     expect(await tooMany.json()).toEqual({ error: 'invalid_request' })
 
@@ -305,16 +320,23 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     const send = await enqueue(sendDelivery('c-1', 'github:two'))
 
     const first = await poll(tokenA, 1)
-    const firstBody = (await first.json()) as { deliveries: Array<{ deliveryId: string; seq: number }> }
+    const firstBody = (await first.json()) as { deliveries: { deliveryId: string; seq: number }[] }
     expect(firstBody.deliveries.map((delivery) => delivery.seq)).toEqual([1])
     expect(firstBody.deliveries[0]?.deliveryId).toBe(start.id)
 
     const second = await poll(tokenA, 1)
     expect(((await second.json()) as { deliveries: unknown[] }).deliveries).toEqual([])
 
-    expect(await ack(tokenA, 1, [{ deliveryId: start.id, step: 'received' }])).toHaveProperty('status', 204)
+    expect(await ack(tokenA, 1, [{ deliveryId: start.id, step: 'received' }])).toHaveProperty(
+      'status',
+      204
+    )
     const third = await poll(tokenA, 1)
-    expect(((await third.json()) as { deliveries: Array<{ deliveryId: string }> }).deliveries.map((delivery) => delivery.deliveryId)).toEqual([send.id])
+    expect(
+      ((await third.json()) as { deliveries: { deliveryId: string }[] }).deliveries.map(
+        (delivery) => delivery.deliveryId
+      )
+    ).toEqual([send.id])
   })
 
   it('hands out only the lowest seq and releases the next on received', async () => {
@@ -323,13 +345,18 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     const two = await enqueue(startDelivery('c-1', 'github:two'))
 
     const first = await poll(tokenA, 1)
-    const firstBody = (await first.json()) as { deliveries: Array<{ deliveryId: string; seq: number }> }
+    const firstBody = (await first.json()) as { deliveries: { deliveryId: string; seq: number }[] }
     expect(firstBody.deliveries.map((delivery) => delivery.seq)).toEqual([1])
     expect(firstBody.deliveries[0]?.deliveryId).toBe(one.id)
 
-    expect(await ack(tokenA, 1, [{ deliveryId: one.id, step: 'received' }])).toHaveProperty('status', 204)
+    expect(await ack(tokenA, 1, [{ deliveryId: one.id, step: 'received' }])).toHaveProperty(
+      'status',
+      204
+    )
     const second = await poll(tokenA, 1)
-    const secondBody = (await second.json()) as { deliveries: Array<{ deliveryId: string; seq: number }> }
+    const secondBody = (await second.json()) as {
+      deliveries: { deliveryId: string; seq: number }[]
+    }
     expect(secondBody.deliveries.map((delivery) => delivery.seq)).toEqual([2])
 
     expect(
@@ -348,13 +375,22 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
       machineId: 'm-b'
     })
 
-    expect(await ack(tokenA, 1, [{ deliveryId: 'missing', step: 'received' }])).toHaveProperty('status', 204)
-    expect(await ack(tokenA, 1, [{ deliveryId: foreign.id, step: 'done', result: { outcome: 'accepted' } }])).toHaveProperty('status', 204)
+    expect(await ack(tokenA, 1, [{ deliveryId: 'missing', step: 'received' }])).toHaveProperty(
+      'status',
+      204
+    )
+    expect(
+      await ack(tokenA, 1, [
+        { deliveryId: foreign.id, step: 'done', result: { outcome: 'accepted' } }
+      ])
+    ).toHaveProperty('status', 204)
     const untouched = await db.query('SELECT state FROM deliveries WHERE id = $1', [foreign.id])
     expect(untouched.rows[0]?.state).toBe('queued')
 
     await ack(tokenA, 1, [{ deliveryId: one.id, step: 'done', result: { outcome: 'accepted' } }])
-    await ack(tokenA, 1, [{ deliveryId: one.id, step: 'done', result: { outcome: 'failed', reason: 'late' } }])
+    await ack(tokenA, 1, [
+      { deliveryId: one.id, step: 'done', result: { outcome: 'failed', reason: 'late' } }
+    ])
     const settled = await db.query('SELECT result FROM deliveries WHERE id = $1', [one.id])
     expect(settled.rows[0]?.result).toEqual({ outcome: 'accepted' })
   })
@@ -363,10 +399,10 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor()
     const queued = await enqueue(triggerDelivery('c-1', 'github:trigger'))
     const first = await poll(tokenA, 1)
-    const firstBody = (await first.json()) as { deliveries: Array<{ deliveryId: string }> }
+    const firstBody = (await first.json()) as { deliveries: { deliveryId: string }[] }
     expect(firstBody.deliveries.map((delivery) => delivery.deliveryId)).toEqual([queued.id])
     const lease = await db.query(
-      "SELECT extract(epoch FROM (lease_until - now())) AS seconds FROM deliveries WHERE id = $1",
+      'SELECT extract(epoch FROM (lease_until - now())) AS seconds FROM deliveries WHERE id = $1',
       [queued.id]
     )
     expect(Number(lease.rows[0]?.seconds)).toBeGreaterThan(28)
@@ -375,14 +411,23 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     expect(((await leased.json()) as { deliveries: unknown[] }).deliveries).toEqual([])
 
     // A trigger is done-only: a received confirmation must not turn it into an unsettled delivery.
-    expect(await ack(tokenA, 1, [{ deliveryId: queued.id, step: 'received' }])).toHaveProperty('status', 204)
+    expect(await ack(tokenA, 1, [{ deliveryId: queued.id, step: 'received' }])).toHaveProperty(
+      'status',
+      204
+    )
     const stillQueued = await db.query('SELECT state FROM deliveries WHERE id = $1', [queued.id])
     expect(stillQueued.rows[0]?.state).toBe('queued')
 
-    await db.query("UPDATE deliveries SET lease_until = now() - interval '1 second' WHERE id = $1", [queued.id])
+    await db.query(
+      "UPDATE deliveries SET lease_until = now() - interval '1 second' WHERE id = $1",
+      [queued.id]
+    )
     await helloFor(tokenA, hello({ bots: [bot('b-1')], triggers: [rule('t-1')] }))
     const again = await poll(tokenA, 2)
-    const againBody = (await again.json()) as { deliveries: Array<{ deliveryId: string }>; unsettled?: unknown }
+    const againBody = (await again.json()) as {
+      deliveries: { deliveryId: string }[]
+      unsettled?: unknown
+    }
     expect(againBody.deliveries.map((delivery) => delivery.deliveryId)).toEqual([queued.id])
     expect(againBody.unsettled).toBeUndefined()
   })
@@ -390,10 +435,14 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
   it('expires a leased delivery when a hello removes its rule', async () => {
     await helloFor()
     const queued = await enqueue(triggerDelivery('c-1', 'github:trigger'))
-    const delivered = (await (await poll(tokenA, 1)).json()) as { deliveries: Array<{ deliveryId: string }> }
+    const delivered = (await (await poll(tokenA, 1)).json()) as {
+      deliveries: { deliveryId: string }[]
+    }
     expect(delivered.deliveries.map((delivery) => delivery.deliveryId)).toEqual([queued.id])
     expect((await helloFor(tokenA, hello({ triggers: [] }))).status).toBe(200)
-    const row = await db.query('SELECT state, lease_until FROM deliveries WHERE id = $1', [queued.id])
+    const row = await db.query('SELECT state, lease_until FROM deliveries WHERE id = $1', [
+      queued.id
+    ])
     expect(row.rows[0]).toMatchObject({ state: 'expired', lease_until: null })
   })
 
@@ -401,11 +450,19 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor()
     const one = await enqueue(startDelivery('c-1', 'github:one'))
     const two = await enqueue(startDelivery('c-1', 'github:two'))
-    expect(((await (await poll(tokenA, 1)).json()) as { deliveries: Array<{ deliveryId: string }> }).deliveries.map((delivery) => delivery.deliveryId)).toEqual([one.id])
+    expect(
+      (
+        (await (await poll(tokenA, 1)).json()) as { deliveries: { deliveryId: string }[] }
+      ).deliveries.map((delivery) => delivery.deliveryId)
+    ).toEqual([one.id])
     expect(
       await ack(tokenA, 1, [{ deliveryId: one.id, step: 'done', result: { outcome: 'accepted' } }])
     ).toHaveProperty('status', 204)
-    expect(((await (await poll(tokenA, 1)).json()) as { deliveries: Array<{ deliveryId: string }> }).deliveries.map((delivery) => delivery.deliveryId)).toEqual([two.id])
+    expect(
+      (
+        (await (await poll(tokenA, 1)).json()) as { deliveries: { deliveryId: string }[] }
+      ).deliveries.map((delivery) => delivery.deliveryId)
+    ).toEqual([two.id])
   })
 
   it('lists received deliveries as unsettled only in the first poll after a hello', async () => {
@@ -416,7 +473,7 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor(tokenA, hello())
 
     const first = await poll(tokenA, 2)
-    const firstBody = (await first.json()) as { unsettled?: Array<{ deliveryId: string }> }
+    const firstBody = (await first.json()) as { unsettled?: { deliveryId: string }[] }
     expect(firstBody.unsettled?.map((entry) => entry.deliveryId)).toEqual([queued.id])
 
     const second = await poll(tokenA, 2)
@@ -428,15 +485,25 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor(tokenA2, hello())
     const bHello = await helloFor(tokenB, hello({ bots: [bot('b-b')] }))
     expect(((await bHello.json()) as { helloRev: number }).helloRev).toBe(1)
-    const aHost = await db.query('SELECT hello_rev FROM connector_hosts WHERE account_id = $1 AND machine_id = $2', [accountA, 'm-a'])
+    const aHost = await db.query(
+      'SELECT hello_rev FROM connector_hosts WHERE account_id = $1 AND machine_id = $2',
+      [accountA, 'm-a']
+    )
     expect(Number(aHost.rows[0]?.hello_rev)).toBe(1)
     const other = await enqueue(startDelivery('c-2', 'github:other'), { machineId: 'm-a2' })
     const mine = await poll(tokenA, 1)
     expect(((await mine.json()) as { deliveries: unknown[] }).deliveries).toEqual([])
     const theirs = await poll(tokenA2, 1)
-    expect(((await theirs.json()) as { deliveries: Array<{ deliveryId: string }> }).deliveries.map((d) => d.deliveryId)).toEqual([other.id])
+    expect(
+      ((await theirs.json()) as { deliveries: { deliveryId: string }[] }).deliveries.map(
+        (d) => d.deliveryId
+      )
+    ).toEqual([other.id])
 
-    expect(await ack(tokenA, 1, [{ deliveryId: other.id, step: 'received' }])).toHaveProperty('status', 204)
+    expect(await ack(tokenA, 1, [{ deliveryId: other.id, step: 'received' }])).toHaveProperty(
+      'status',
+      204
+    )
     const stillQueued = await db.query('SELECT state FROM deliveries WHERE id = $1', [other.id])
     expect(stillQueued.rows[0]?.state).toBe('queued')
   })
@@ -462,7 +529,10 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor()
     const held = poll(tokenA, 1, 5_000)
     await delay(100)
-    await db.query("UPDATE machines SET revoked_at = now() WHERE account_id = $1 AND machine_id = 'm-a'", [accountA])
+    await db.query(
+      "UPDATE machines SET revoked_at = now() WHERE account_id = $1 AND machine_id = 'm-a'",
+      [accountA]
+    )
     const stopped = await held
     expect(stopped.status).toBe(403)
     expect(await stopped.json()).toEqual({ error: 'machine_mismatch' })
@@ -480,7 +550,10 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
       body: { v: 2, helloRev: 0, seq: 1, events: [{ kind: 'snapshot', conversations: [] }] }
     })
     expect(stale.status).toBe(409)
-    const watermark = await db.query('SELECT events_seq FROM connector_hosts WHERE account_id = $1', [accountA])
+    const watermark = await db.query(
+      'SELECT events_seq FROM connector_hosts WHERE account_id = $1',
+      [accountA]
+    )
     expect(Number(watermark.rows[0]?.events_seq)).toBe(0)
 
     const replies = await call('/v1/connector/replies', {
@@ -496,7 +569,9 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     })
     expect(replies.status).toBe(200)
     expect(await replies.json()).toEqual({ status: 'queued' })
-    const audit = await db.query("SELECT detail FROM audit_events WHERE kind = 'connector_reply_settled'")
+    const audit = await db.query(
+      "SELECT detail FROM audit_events WHERE kind = 'connector_reply_settled'"
+    )
     expect(JSON.stringify(audit.rows)).not.toContain('agent prose')
 
     const unreadable = await call('/v1/connector/replies', {
@@ -505,7 +580,10 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     })
     expect(unreadable.status).toBe(400)
 
-    const actions = await call('/v1/connector/actions', { token: tokenA, body: { v: 1, botId: 'b-1', verb: 'find' } })
+    const actions = await call('/v1/connector/actions', {
+      token: tokenA,
+      body: { v: 1, botId: 'b-1', verb: 'find' }
+    })
     expect(await actions.json()).toEqual({
       ok: false,
       refusal: 'unsupported',
@@ -536,7 +614,11 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
       expect(response.status).toBe(204)
     }
 
-    const botPages = await call('/v1/connector/bot-pages', { method: 'PUT', token: tokenA, body: {} })
+    const botPages = await call('/v1/connector/bot-pages', {
+      method: 'PUT',
+      token: tokenA,
+      body: {}
+    })
     expect(botPages.status).toBe(404)
     const wake = await call('/v1/connector/wake', { method: 'GET', token: tokenA })
     expect(wake.status).toBe(404)
@@ -637,10 +719,12 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await helloFor()
     const queued = []
     for (let index = 0; index < 5; index++) {
-      queued.push(await enqueue(startDelivery(`c-${index}`, `github:big-${index}`, 'x'.repeat(3_000_000))))
+      queued.push(
+        await enqueue(startDelivery(`c-${index}`, `github:big-${index}`, 'x'.repeat(3_000_000)))
+      )
     }
     const response = await poll(tokenA, 1)
-    const body = (await response.json()) as { deliveries: Array<{ deliveryId: string }> }
+    const body = (await response.json()) as { deliveries: { deliveryId: string }[] }
     expect(body.deliveries.length).toBe(2)
     expect(body.deliveries.length).toBeLessThan(queued.length)
 
@@ -658,7 +742,9 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
         expect(row.lease_until).toBeNull()
       }
     }
-    expect(rows.rows.filter((row) => row.lease_until === null)).toHaveLength(queued.length - returned.size)
+    expect(rows.rows.filter((row) => row.lease_until === null)).toHaveLength(
+      queued.length - returned.size
+    )
   })
 
   it('settles and audits a payload the cloud cannot parse', async () => {
@@ -678,8 +764,14 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     const response = await poll(tokenA, 1)
     expect(((await response.json()) as { deliveries: unknown[] }).deliveries).toEqual([])
 
-    const row = await db.query('SELECT state, result, lease_until FROM deliveries WHERE id = $1', [malformed.id])
-    expect(row.rows[0]).toMatchObject({ state: 'expired', result: { refused: 'unsupported' }, lease_until: null })
+    const row = await db.query('SELECT state, result, lease_until FROM deliveries WHERE id = $1', [
+      malformed.id
+    ])
+    expect(row.rows[0]).toMatchObject({
+      state: 'expired',
+      result: { refused: 'unsupported' },
+      lease_until: null
+    })
     const audit = await db.query(
       "SELECT detail FROM audit_events WHERE kind = 'connector_delivery_settled' AND detail->>'deliveryId' = $1",
       [malformed.id]
@@ -703,7 +795,7 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
       locked()
       await releasePromise
       await tx.query(
-        "UPDATE deliveries SET state = 'done', settled_at = now(), lease_until = NULL, result = '{\"outcome\":\"accepted\"}'::jsonb WHERE id = $1",
+        'UPDATE deliveries SET state = \'done\', settled_at = now(), lease_until = NULL, result = \'{"outcome":"accepted"}\'::jsonb WHERE id = $1',
         [queued.id]
       )
     })
@@ -731,7 +823,9 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     await holder
     const result = await leased
     expect(result.kind).toBe('ok')
-    if (result.kind === 'ok') expect(result.deliveries).toEqual([])
+    if (result.kind === 'ok') {
+      expect(result.deliveries).toEqual([])
+    }
     const row = await db.query('SELECT state FROM deliveries WHERE id = $1', [queued.id])
     expect(row.rows[0]?.state).toBe('done')
   })
@@ -764,7 +858,9 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
     )
     const response = await poll(tokenA, 1)
     expect(((await response.json()) as { deliveries: unknown[] }).deliveries).toEqual([])
-    const row = await db.query("SELECT state, result FROM deliveries WHERE dedupe_key = 'github:backstop'")
+    const row = await db.query(
+      "SELECT state, result FROM deliveries WHERE dedupe_key = 'github:backstop'"
+    )
     expect(row.rows[0]).toMatchObject({ state: 'expired', result: { refused: 'unsupported' } })
     const audit = await db.query(
       "SELECT detail FROM audit_events WHERE kind = 'connector_delivery_settled' AND detail->>'reason' = 'source'"
@@ -828,12 +924,18 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
   it('frees the poll slot when the client disconnects mid-hold', async () => {
     const { serve } = await import('@hono/node-server')
     const server = serve({ fetch: app.fetch, hostname: '127.0.0.1', port: 0 })
-    if (!server.listening) await new Promise<void>((resolve) => server.once('listening', resolve))
+    if (!server.listening) {
+      await new Promise<void>((resolve) => server.once('listening', resolve))
+    }
     const port = (server.address() as { port: number }).port
     const base = `http://127.0.0.1:${port}`
     const headers = { authorization: `Bearer ${tokenA}`, 'content-type': 'application/json' }
     try {
-      await fetch(`${base}/v1/connector/hello`, { method: 'PUT', headers, body: JSON.stringify(hello()) })
+      await fetch(`${base}/v1/connector/hello`, {
+        method: 'PUT',
+        headers,
+        body: JSON.stringify(hello())
+      })
       const controller = new AbortController()
       const held = fetch(`${base}/v1/connector/poll`, {
         method: 'POST',
@@ -858,5 +960,4 @@ describe.skipIf(!databaseUrl)('connector service against PostgreSQL', () => {
       server.close()
     }
   })
-
 })

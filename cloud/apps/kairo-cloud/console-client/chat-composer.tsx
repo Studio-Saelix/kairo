@@ -31,7 +31,12 @@ export function ChatQueue({ view, chat }: { view: BotView; chat: OpenChat }): Re
             <li key={id}>
               <Icon name="automations" size={14} />
               <span title={text}>{text}</span>
-              <button type="button" className="link" disabled={isBusy} onClick={() => void act({ ...change, now: true })}>
+              <button
+                type="button"
+                className="link"
+                disabled={isBusy}
+                onClick={() => void act({ ...change, now: true })}
+              >
                 Send now
               </button>
               <button
@@ -97,7 +102,10 @@ export function Composer({
       ...(isRunning && how === 'now' ? { now: true as const } : {})
     })
     if (result.ok) {
-      const place = result.action.state === 'waiting' ? `Held until ${machineLabel(data, machineId)} is back` : 'Sent'
+      const place =
+        result.action.state === 'waiting'
+          ? `Held until ${machineLabel(data, machineId)} is back`
+          : 'Sent'
       noteMessage({ machineId, id }, words, `${place}, ${formatClock(Date.now())}`)
       setText('')
       onSent()
@@ -126,7 +134,12 @@ export function Composer({
           onChange={(event) => setText(event.target.value)}
           onKeyDown={(event) => {
             const isPhone = window.matchMedia('(pointer: coarse)').matches
-            if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing && !isPhone) {
+            if (
+              event.key === 'Enter' &&
+              !event.shiftKey &&
+              !event.nativeEvent.isComposing &&
+              !isPhone
+            ) {
               event.preventDefault()
               void send(event.metaKey || event.ctrlKey ? 'now' : when)
             }
@@ -136,13 +149,22 @@ export function Composer({
           {isRunning && why === null ? (
             <span className="read-when" role="radiogroup" aria-label="When it reads this">
               {WHENS.map(({ key, label }) => (
-                <button key={key} type="button" role="radio" aria-checked={when === key} onClick={() => setWhen(key)}>
+                <button
+                  key={key}
+                  type="button"
+                  role="radio"
+                  aria-checked={when === key}
+                  onClick={() => setWhen(key)}
+                >
                   {label}
                 </button>
               ))}
             </span>
           ) : (
-            <small>{why ?? (isAway ? 'Waits up to 24 hours' : `Goes to ${machineLabel(data, machineId)}`)}</small>
+            <small>
+              {why ??
+                (isAway ? 'Waits up to 24 hours' : `Goes to ${machineLabel(data, machineId)}`)}
+            </small>
           )}
           {isRunning && chatId !== null && why === null && (
             <button

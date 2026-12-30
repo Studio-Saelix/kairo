@@ -17,7 +17,9 @@ const automation = {
 
 describe('console actions', () => {
   it('takes only the actions it names', () => {
-    expect(ConsoleActionSchema.safeParse({ do: 'automation.run', automationId: 'a1' }).success).toBe(true)
+    expect(
+      ConsoleActionSchema.safeParse({ do: 'automation.run', automationId: 'a1' }).success
+    ).toBe(true)
     expect(ConsoleActionSchema.safeParse({ do: 'terminal.open' }).success).toBe(false)
   })
 
@@ -28,15 +30,22 @@ describe('console actions', () => {
 
   it('refuses an empty answer, an empty message and a bot change that changes nothing', () => {
     const answer = { do: 'question.answer', itemId: 'i1', questionId: 'e4' }
-    expect(ConsoleActionSchema.safeParse({ ...answer, answers: [{ options: [] }] }).success).toBe(false)
-    expect(ConsoleActionSchema.safeParse({ ...answer, answers: [{ options: [0] }] }).success).toBe(true)
-    expect(ConsoleActionSchema.safeParse({ do: 'bot.message', botId: 'b1', text: '  ' }).success).toBe(false)
+    expect(ConsoleActionSchema.safeParse({ ...answer, answers: [{ options: [] }] }).success).toBe(
+      false
+    )
+    expect(ConsoleActionSchema.safeParse({ ...answer, answers: [{ options: [0] }] }).success).toBe(
+      true
+    )
+    expect(
+      ConsoleActionSchema.safeParse({ do: 'bot.message', botId: 'b1', text: '  ' }).success
+    ).toBe(false)
     expect(ConsoleActionSchema.safeParse({ do: 'bot.update', botId: 'b1' }).success).toBe(false)
   })
 
   it('caps what a person can write', () => {
     const message = (length: number) =>
-      ConsoleActionSchema.safeParse({ do: 'bot.message', botId: 'b1', text: 'x'.repeat(length) }).success
+      ConsoleActionSchema.safeParse({ do: 'bot.message', botId: 'b1', text: 'x'.repeat(length) })
+        .success
     expect(message(CONSOLE_ACTION_LIMITS.text)).toBe(true)
     expect(message(CONSOLE_ACTION_LIMITS.text + 1)).toBe(false)
   })
@@ -52,11 +61,20 @@ describe('console actions', () => {
     }
     expect(ConnectorDeliverySchema.safeParse(delivery).success).toBe(true)
     expect(
-      ConnectorDeliverySchema.safeParse({ ...delivery, conversation: { source: 'slack', externalId: 'x' } }).success
+      ConnectorDeliverySchema.safeParse({
+        ...delivery,
+        conversation: { source: 'slack', externalId: 'x' }
+      }).success
     ).toBe(false)
     const opened = {
       outcome: 'accepted',
-      console: { bot: { name: 'Ada', purpose: { text: '', version: 'v' }, notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true } } }
+      console: {
+        bot: {
+          name: 'Ada',
+          purpose: { text: '', version: 'v' },
+          notifications: { needsPermission: true, taskComplete: false, couldNotFinish: true }
+        }
+      }
     }
     expect(ConnectorDeliveryResultSchema.parse(opened)).toEqual(opened)
   })

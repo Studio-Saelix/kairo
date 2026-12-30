@@ -7,7 +7,10 @@ import { State } from './console-icons.js'
 import { ACTION_NAMES } from './console-text.js'
 import { CodeField } from './step-up-form.js'
 
-export type Act = (action: ConsoleAction, options?: { totp?: string | undefined; done?: string }) => Promise<ActionResult>
+export type Act = (
+  action: ConsoleAction,
+  options?: { totp?: string | undefined; done?: string }
+) => Promise<ActionResult>
 
 /** Sends actions to one computer, and keeps what went wrong with the last one. */
 export function useAction(machineId: string): {
@@ -136,7 +139,12 @@ export function AskFirst({
       {withCode && <CodeField input={code} isWrong={problem !== null} />}
       <Problem>{problem}</Problem>
       <div className="buttons">
-        <button ref={confirm} type="submit" className={withCode ? 'button danger' : 'button'} disabled={isBusy}>
+        <button
+          ref={confirm}
+          type="submit"
+          className={withCode ? 'button danger' : 'button'}
+          disabled={isBusy}
+        >
           {isBusy ? 'One moment' : yes}
         </button>
         <button
@@ -156,7 +164,13 @@ export function AskFirst({
 }
 
 /** What was asked of this from here and hasn't simply been done, newest first. */
-export function SentLately({ machineId, target }: { machineId: string; target: string }): ReactNode {
+export function SentLately({
+  machineId,
+  target
+}: {
+  machineId: string
+  target: string
+}): ReactNode {
   const { data } = useConsole()
   const sent = (data.actions.body?.actions ?? [])
     .filter((action) => action.machineId === machineId && action.target === target)

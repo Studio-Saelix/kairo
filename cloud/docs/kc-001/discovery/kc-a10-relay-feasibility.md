@@ -16,15 +16,15 @@ and an ingress that cannot front this server. Estimated work is 3–5 days `[U]`
 
 `EnvSchema` is `cloud/apps/relay/src/config.ts:39-176`. These have **no default**:
 
-| Variable | Constraint | Kairo source | Status |
-| --- | --- | --- | --- |
-| `ORCA_RELAY_PUBLIC_URL` | HTTPS origin, loopback HTTP only in dev (`:41`, `:276-284`) | Relay hostname | Configurable |
-| `ORCA_RELAY_CELL_URL` | Same; the cell origin clients dial (`:42`) | Same origin as public for `combined` | Configurable |
-| `ORCA_RELAY_AUTH_ISSUER` | Origin (`:43`) | `PUBLIC_BASE_URL` (`cloud/apps/kairo-cloud/src/identity/identity-service.ts:216`) | Satisfied |
-| `ORCA_RELAY_JWKS_URL` | URL (`:45`) | `<identity>/.well-known/jwks.json` (`identity-service.ts:943`) | Satisfied |
-| `ORCA_RELAY_ASSIGNMENT_SIGNING_KEY` | ≥32 chars (`:46`) | New random secret; HS256 lease key (`relay-server.ts:467-481`) | Satisfied, new secret |
-| `ORCA_RELAY_ADMIN_AUDIENCE` | URL (`:68`) | Any URL; only admin verifier reads it | Placeholder |
-| `ORCA_RELAY_DEPLOY_SERVICE_ACCOUNT` | Email (`:69`) | Must be a Google identity (`admin-token-verifier.ts:65-71`) | **Not satisfiable** |
+| Variable                            | Constraint                                                  | Kairo source                                                                      | Status                |
+| ----------------------------------- | ----------------------------------------------------------- | --------------------------------------------------------------------------------- | --------------------- |
+| `ORCA_RELAY_PUBLIC_URL`             | HTTPS origin, loopback HTTP only in dev (`:41`, `:276-284`) | Relay hostname                                                                    | Configurable          |
+| `ORCA_RELAY_CELL_URL`               | Same; the cell origin clients dial (`:42`)                  | Same origin as public for `combined`                                              | Configurable          |
+| `ORCA_RELAY_AUTH_ISSUER`            | Origin (`:43`)                                              | `PUBLIC_BASE_URL` (`cloud/apps/kairo-cloud/src/identity/identity-service.ts:216`) | Satisfied             |
+| `ORCA_RELAY_JWKS_URL`               | URL (`:45`)                                                 | `<identity>/.well-known/jwks.json` (`identity-service.ts:943`)                    | Satisfied             |
+| `ORCA_RELAY_ASSIGNMENT_SIGNING_KEY` | ≥32 chars (`:46`)                                           | New random secret; HS256 lease key (`relay-server.ts:467-481`)                    | Satisfied, new secret |
+| `ORCA_RELAY_ADMIN_AUDIENCE`         | URL (`:68`)                                                 | Any URL; only admin verifier reads it                                             | Placeholder           |
+| `ORCA_RELAY_DEPLOY_SERVICE_ACCOUNT` | Email (`:69`)                                               | Must be a Google identity (`admin-token-verifier.ts:65-71`)                       | **Not satisfiable**   |
 
 `ORCA_RELAY_AUTH_AUDIENCE` is fixed to the literal `orca-relay` (`:44`), so our token must use
 that audience, not a URL.
@@ -44,14 +44,14 @@ therefore a code change**, not configuration.
 
 GCP/Cloud Run assumptions:
 
-| Assumption | Where | Effect for Kairo |
-| --- | --- | --- |
-| Admin identity is Google OIDC (`iss=accounts.google.com`, RS256, `email_verified`) | `authentication/admin-token-verifier.ts:57-75` | `/v1/admin/*` unusable; data plane unaffected |
-| Cell heartbeat uses GCP metadata identity | `cell-heartbeat-client.ts:33`, `google-metadata-identity-token.ts:1` | Blocks split cells; `combined` never starts it (`:33`) |
-| Admission takes the penultimate `X-Forwarded-For` hop, assuming Google Front End | `relay-server.ts:111-119` | Wrong behind one proxy; see §3 |
-| `K_SERVICE` triggers Cloud Run zone/TCP labels | `index.ts:86-90` | Cosmetic only |
-| Edge is Cloudflare Durable Objects + Hyperdrive | `relay-edge/wrangler.jsonc:12-30`, `relay-edge/src/env.ts:2-10` | Edge path cannot run on a VM |
-| Public CI builds `linux/amd64` only | prior assessment `kc-a5-security-infrastructure.md:157-162` | ARM image build unverified |
+| Assumption                                                                         | Where                                                                | Effect for Kairo                                       |
+| ---------------------------------------------------------------------------------- | -------------------------------------------------------------------- | ------------------------------------------------------ |
+| Admin identity is Google OIDC (`iss=accounts.google.com`, RS256, `email_verified`) | `authentication/admin-token-verifier.ts:57-75`                       | `/v1/admin/*` unusable; data plane unaffected          |
+| Cell heartbeat uses GCP metadata identity                                          | `cell-heartbeat-client.ts:33`, `google-metadata-identity-token.ts:1` | Blocks split cells; `combined` never starts it (`:33`) |
+| Admission takes the penultimate `X-Forwarded-For` hop, assuming Google Front End   | `relay-server.ts:111-119`                                            | Wrong behind one proxy; see §3                         |
+| `K_SERVICE` triggers Cloud Run zone/TCP labels                                     | `index.ts:86-90`                                                     | Cosmetic only                                          |
+| Edge is Cloudflare Durable Objects + Hyperdrive                                    | `relay-edge/wrangler.jsonc:12-30`, `relay-edge/src/env.ts:2-10`      | Edge path cannot run on a VM                           |
+| Public CI builds `linux/amd64` only                                                | prior assessment `kc-a5-security-infrastructure.md:157-162`          | ARM image build unverified                             |
 
 Placeholders boot: `createRemoteJWKSet` is lazy, so only an admin request touches Google.
 
@@ -59,13 +59,13 @@ Placeholders boot: `createRemoteJWKSet` is lazy, so only an admin request touche
 
 `createRelayTokenVerifier` (`authentication/relay-token-verifier.ts:6-31`) checks:
 
-| Check | Value |
-| --- | --- |
-| Algorithm | `ES256` only |
-| Issuer | `ORCA_RELAY_AUTH_ISSUER` |
-| Audience | `orca-relay` |
+| Check           | Value                                                                                      |
+| --------------- | ------------------------------------------------------------------------------------------ |
+| Algorithm       | `ES256` only                                                                               |
+| Issuer          | `ORCA_RELAY_AUTH_ISSUER`                                                                   |
+| Audience        | `orca-relay`                                                                               |
 | Required claims | `sub`, `prof`, `relayHostId` (16 base64url chars), `purpose="host-control"`, numeric `exp` |
-| Optional claim | `org` (if present, non-empty) |
+| Optional claim  | `org` (if present, non-empty)                                                              |
 
 Our mint must emit exactly that. With the existing signer:
 
@@ -92,13 +92,13 @@ the broker with `not_entitled` when false. The relay itself only sees the minted
 
 ## 3. Topology on one small ARM VM
 
-| Shape | Works today? | Reason |
-| --- | --- | --- |
-| One process, `ORCA_RELAY_ROLE=combined` | **Yes** | Director routes answer when `role !== 'cell'`; cell routes when `role !== 'director'` (`app.ts:424-425`, `relay-server.ts:677-764,841`) |
-| Two containers, director + cell | **No, without code** | Cell heartbeat needs GCP metadata (`cell-heartbeat-client.ts:33`); director requires live cells (`relay-server.ts:165`) |
-| Relay edge (Cloudflare) | **No** | Durable Objects + Hyperdrive (`wrangler.jsonc:12-30`) |
-| `relay-ingress` in front | **No** | It only fronts the edge Worker |
-| Caddy / nginx in front | **Yes**, with an XFF fix | Plain HTTP upstream, WebSocket upgrade |
+| Shape                                   | Works today?             | Reason                                                                                                                                  |
+| --------------------------------------- | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------- |
+| One process, `ORCA_RELAY_ROLE=combined` | **Yes**                  | Director routes answer when `role !== 'cell'`; cell routes when `role !== 'director'` (`app.ts:424-425`, `relay-server.ts:677-764,841`) |
+| Two containers, director + cell         | **No, without code**     | Cell heartbeat needs GCP metadata (`cell-heartbeat-client.ts:33`); director requires live cells (`relay-server.ts:165`)                 |
+| Relay edge (Cloudflare)                 | **No**                   | Durable Objects + Hyperdrive (`wrangler.jsonc:12-30`)                                                                                   |
+| `relay-ingress` in front                | **No**                   | It only fronts the edge Worker                                                                                                          |
+| Caddy / nginx in front                  | **Yes**, with an XFF fix | Plain HTTP upstream, WebSocket upgrade                                                                                                  |
 
 `relay-ingress` is not a general TLS terminator. It requires an **HTTPS** upstream, a ≥32-character
 secret shared with the edge, and certificate/key files; it routes only `/health` and `/v1/*`, strips
@@ -135,12 +135,12 @@ branch (`profile-cloud-auth-config.ts:49-65` vs `:120-126`).
 
 Desktop flow:
 
-| Step | Request | Credential |
-| --- | --- | --- |
-| Mint | `POST <auth>/v1/desktop/auth/relay-token`, body `{relayHostId, hostPublicKeyB64}` | Cloud session bearer (`relay-http-client.ts:173-200`) |
-| Assign | `POST <relayDirectorUrl>/v1/assign`, body `v:1, relayHostId, reconnect, preferredRegion` | Relay JWT (`relay-http-client.ts:245-260`) |
-| Host control | `wss://<cellUrl>/v1/host/control` | `Authorization: Bearer <relayJwt>` (`control-channel/relay-control-url.ts:1-20`, `relay-server.ts:845-849`) |
-| Phone connect | `wss://<directorOrCell>/v1/connect/<relayHostId>` | Invite or resume token in the first `relay-auth` frame (`relay-server.ts:677-770`, `mobile/src/transport/relay/mobile-relay-connect-url.ts:1-7`) |
+| Step          | Request                                                                                  | Credential                                                                                                                                       |
+| ------------- | ---------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Mint          | `POST <auth>/v1/desktop/auth/relay-token`, body `{relayHostId, hostPublicKeyB64}`        | Cloud session bearer (`relay-http-client.ts:173-200`)                                                                                            |
+| Assign        | `POST <relayDirectorUrl>/v1/assign`, body `v:1, relayHostId, reconnect, preferredRegion` | Relay JWT (`relay-http-client.ts:245-260`)                                                                                                       |
+| Host control  | `wss://<cellUrl>/v1/host/control`                                                        | `Authorization: Bearer <relayJwt>` (`control-channel/relay-control-url.ts:1-20`, `relay-server.ts:845-849`)                                      |
+| Phone connect | `wss://<directorOrCell>/v1/connect/<relayHostId>`                                        | Invite or resume token in the first `relay-auth` frame (`relay-server.ts:677-770`, `mobile/src/transport/relay/mobile-relay-connect-url.ts:1-7`) |
 
 Mobile pairing expects **no certificate or pinning UI**. The QR is
 `orca://pair?code=<base64url JSON>` (`src/shared/remote-runtime/pairing/pairing.ts:8-20`). The
@@ -155,12 +155,12 @@ HTTPS/WSS reachability.
 
 What crosses the relay:
 
-| The relay sees | The relay cannot see |
-| --- | --- |
-| Account id, profile id, org, relay host id (`sub`, `prof`, `org`, `relayHostId`) | Terminal output, prompts, files, chat, credentials entered in sessions |
-| Pairing graph: host, phone device ids, invite/resume tokens in flight (hashes at rest), timestamps | Plaintext of any spliced frame |
-| Source addresses, byte counts, frame sizes/timing, close codes | E2EE private keys |
-| The plaintext E2EE hello/ready public keys and nonces (`mobile-e2ee-v2-physical-channel.ts:73,98-141`) | Content of E2EE v2 frames |
+| The relay sees                                                                                         | The relay cannot see                                                   |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| Account id, profile id, org, relay host id (`sub`, `prof`, `org`, `relayHostId`)                       | Terminal output, prompts, files, chat, credentials entered in sessions |
+| Pairing graph: host, phone device ids, invite/resume tokens in flight (hashes at rest), timestamps     | Plaintext of any spliced frame                                         |
+| Source addresses, byte counts, frame sizes/timing, close codes                                         | E2EE private keys                                                      |
+| The plaintext E2EE hello/ready public keys and nonces (`mobile-e2ee-v2-physical-channel.ts:73,98-141`) | Content of E2EE v2 frames                                              |
 
 The payload is sealed with NaCl (`e2ee-crypto.ts:1-50`) or E2EE v2
 (`mobile-e2ee-v2-framing.ts:1-65`) before splicing; the relay forwards opaque bytes
@@ -169,24 +169,24 @@ confidentiality: it can deny service, move a host, or log metadata, but not read
 
 ## 5. Missing pieces
 
-| Missing | Side | Where | Change |
-| --- | --- | --- | --- |
-| Relay-token mint | Cloud | `cloud/apps/kairo-cloud/src/identity/identity-service.ts` | Add `POST /v1/desktop/auth/relay-token`; validate host key/id; entitlement check; sign claims in §2 |
-| `relay.use` capability | Cloud | `identity-service.ts:181-186` | Add flag to `sessionFlags` (only when rollout is intended) |
-| Desktop gate | Desktop | `src/main/runtime/mobile-cloud-relay/relay-host-install.ts:39-47` | Replace `ORCA_HOSTED_CLOUD_CONFIGURED` with `KAIRO_CLOUD_CONFIGURED`, or both |
-| Relay URL override | Desktop | `profile-cloud-auth-config.ts:49-65` | Only if relay is not on the identity origin |
-| Admin verification | Relay | `authentication/admin-token-verifier.ts` | Optional; otherwise admin routes stay 401 |
-| Proxy hop handling | Relay + deploy | `relay-server.ts:111-119` | Last-hop/configurable trust; Caddy overwrite header |
-| Deployment | Ops | — | No relay Compose/runbook exists; only a Dockerfile |
-| ARM image proof | CI | `.github` workflow | Build/scan `linux/arm64`, not only amd64 |
+| Missing                | Side           | Where                                                             | Change                                                                                              |
+| ---------------------- | -------------- | ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| Relay-token mint       | Cloud          | `cloud/apps/kairo-cloud/src/identity/identity-service.ts`         | Add `POST /v1/desktop/auth/relay-token`; validate host key/id; entitlement check; sign claims in §2 |
+| `relay.use` capability | Cloud          | `identity-service.ts:181-186`                                     | Add flag to `sessionFlags` (only when rollout is intended)                                          |
+| Desktop gate           | Desktop        | `src/main/runtime/mobile-cloud-relay/relay-host-install.ts:39-47` | Replace `ORCA_HOSTED_CLOUD_CONFIGURED` with `KAIRO_CLOUD_CONFIGURED`, or both                       |
+| Relay URL override     | Desktop        | `profile-cloud-auth-config.ts:49-65`                              | Only if relay is not on the identity origin                                                         |
+| Admin verification     | Relay          | `authentication/admin-token-verifier.ts`                          | Optional; otherwise admin routes stay 401                                                           |
+| Proxy hop handling     | Relay + deploy | `relay-server.ts:111-119`                                         | Last-hop/configurable trust; Caddy overwrite header                                                 |
+| Deployment             | Ops            | —                                                                 | No relay Compose/runbook exists; only a Dockerfile                                                  |
+| ARM image proof        | CI             | `.github` workflow                                                | Build/scan `linux/arm64`, not only amd64                                                            |
 
 ## 6. Minimal deployment, risks, alternative
 
-| Piece | Image | Published | Volume |
-| --- | --- | --- | --- |
-| Caddy | official | 80/443 | cert/data |
+| Piece              | Image                         | Published          | Volume                               |
+| ------------------ | ----------------------------- | ------------------ | ------------------------------------ |
+| Caddy              | official                      | 80/443             | cert/data                            |
 | Relay (`combined`) | `cloud/apps/relay/Dockerfile` | No (internal 8080) | `ORCA_RELAY_DATA_DIR` only if SQLite |
-| PostgreSQL 17 | official | No | `pgdata` |
+| PostgreSQL 17      | official                      | No                 | `pgdata`                             |
 
 Secrets: assignment signing key (new, ≥32 chars), database password, TLS material via Caddy, and the
 existing identity signing key. Set `ORCA_RELAY_AUTH_ISSUER=PUBLIC_BASE_URL`,

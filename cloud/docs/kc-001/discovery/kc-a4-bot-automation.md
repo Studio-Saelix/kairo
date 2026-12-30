@@ -11,17 +11,18 @@ Worktree `kc-a4-bot-automation` at `d29087eba22`. Read-only. "Contract" below me
 
 ## 1. Existing event consumers
 
-| Trigger | Where matched | Entry point |
-|---|---|---|
-| Schedule (`rrule`, `dtstart`, `timezone`, `missedRunGraceMinutes`) | Locally, on a 60 s tick (`automation-service.ts:48` `DEFAULT_TICK_MS`) | `runScheduledOccurrence` (`automation-trigger-runs.ts:44`) |
-| Slack, GitHub, Linear events | **Cloud** (`matchesTrigger`) | `trigger` delivery → `runTriggerDelivery` (`connector-triggers.ts:147`) → `runtime.runAutomationForEvent` (`connector-cloud-install.ts:142-151`) |
-| Webhook `call` | Cloud. The hook's key or signature is checked there; the call is delivered straight to its rule. | `trigger` with `conversation.source:'webhook'` → `webhooks.receive` (`WebhookHostService`, `connector-host-install.ts:64`) → `runForEvent` with an `EventStartGate` |
-| Gmail `new_email`, Calendar `starting_soon` | Locally, never sent to the cloud (`automation-event-triggers.ts:45`) | `google-trigger-runtime.ts:63` |
-| Message a bot answers that also matches a rule (`triggerInTurn`) | Cloud. The rules ride on the `start`/`send` delivery's `automations[]`. | `turnAutomations` → `runForEvent(..., {inTurn})` (`connector-cloud-install.ts:152`) |
-| Bot conversation (`start`/`send`/`answer`/`cancel`) | Cloud routing | `ExternalConversationSeam` (`connector-deliveries.ts:246-308`). These are bot chats, not automations. |
-| Orchestration (`kairo orchestration …`) | Not an automation trigger. It is a separate mailbox in `runtime/orchestration/db`. | n/a |
+| Trigger                                                            | Where matched                                                                                    | Entry point                                                                                                                                                         |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Schedule (`rrule`, `dtstart`, `timezone`, `missedRunGraceMinutes`) | Locally, on a 60 s tick (`automation-service.ts:48` `DEFAULT_TICK_MS`)                           | `runScheduledOccurrence` (`automation-trigger-runs.ts:44`)                                                                                                          |
+| Slack, GitHub, Linear events                                       | **Cloud** (`matchesTrigger`)                                                                     | `trigger` delivery → `runTriggerDelivery` (`connector-triggers.ts:147`) → `runtime.runAutomationForEvent` (`connector-cloud-install.ts:142-151`)                    |
+| Webhook `call`                                                     | Cloud. The hook's key or signature is checked there; the call is delivered straight to its rule. | `trigger` with `conversation.source:'webhook'` → `webhooks.receive` (`WebhookHostService`, `connector-host-install.ts:64`) → `runForEvent` with an `EventStartGate` |
+| Gmail `new_email`, Calendar `starting_soon`                        | Locally, never sent to the cloud (`automation-event-triggers.ts:45`)                             | `google-trigger-runtime.ts:63`                                                                                                                                      |
+| Message a bot answers that also matches a rule (`triggerInTurn`)   | Cloud. The rules ride on the `start`/`send` delivery's `automations[]`.                          | `turnAutomations` → `runForEvent(..., {inTurn})` (`connector-cloud-install.ts:152`)                                                                                 |
+| Bot conversation (`start`/`send`/`answer`/`cancel`)                | Cloud routing                                                                                    | `ExternalConversationSeam` (`connector-deliveries.ts:246-308`). These are bot chats, not automations.                                                               |
+| Orchestration (`kairo orchestration …`)                            | Not an automation trigger. It is a separate mailbox in `runtime/orchestration/db`.               | n/a                                                                                                                                                                 |
 
 **Event kinds.** `AUTOMATION_EVENT_KINDS` (`src/shared/automation-event-triggers.ts:17`):
+
 - `slack`: `mentioned`, `message`, `reaction`
 - `github`: `issue_opened`, `pr_opened`, `pr_pushed`, `pr_merged`, `comment`, `review_comment`, `review`, `mentioned`, `review_requested`, `assigned`, `ci_failed`, `ci_passed`, `ci_finished`, `pr_conflicted`, `pr_closed`, `pr_ready`, `labeled`, `issue_closed`, `deploy_finished`, `security_alert`, `workflow_finished`
 - `linear`: `assigned`, `mentioned`, `issue_created`, `issue_moved`
@@ -30,6 +31,7 @@ Worktree `kc-a4-bot-automation` at `d29087eba22`. Read-only. "Contract" below me
 - `calendar`: `starting_soon`
 
 **Rule schema.** On the desktop it is `AutomationConnectorEventTrigger` (`:106`); on the wire it is `ConnectorEventTriggerSchema` (`trigger-messages.ts:17`). Fields:
+
 - `id`, `automationId`, `botId`, `source`, `event`, `graceMinutes`, `inThread?`
 - `in?`: up to 10 places. A place is a ref such as `github:<installation>:<repoId>` or a legacy `owner/name`.
 - `textContains?`
@@ -43,6 +45,7 @@ Worktree `kc-a4-bot-automation` at `d29087eba22`. Read-only. "Contract" below me
 A rule is valid only on a bot automation, with at most 20 rules per automation (`assertAutomationEventTriggers`, `:304`). A hello carries at most 100 rules (`maxHelloTriggers`).
 
 **Match semantics** (`matchesTrigger`, `trigger-messages.ts:229-243`), all of which must hold:
+
 - The actor is not the bot itself.
 - `from`/`fromOwner` passes.
 - `onOwnerMessage` holds if the rule sets it.
@@ -54,6 +57,7 @@ A rule is valid only on a bot automation, with at most 20 rules per automation (
 - `textContains` is a case-insensitive substring of the first 4096 characters of the text.
 
 **What an automation can do.** It has one action: start an agent turn. A bot automation (`automation.bot`) sends `automation.prompt` plus the fenced event to the bot in one of these ways:
+
 - a new conversation (`runsIn:'new'`)
 - the bot's Chat
 - a chosen chat (`bot.chat.sessionId`)
@@ -73,6 +77,7 @@ It is dispatched by `createBotAutomationDispatcher` (`bot-automation-launch.ts:1
    - webhook fields appear on a non-webhook rule, or the reverse.
 
    A rejection is reported as `refused: automation_not_listening`.
+
 4. **Admission.** `AutomationService.runForEvent` (`automation-service.ts:194`) calls `runForEvent` (`automation-trigger-runs.ts:101`). Inside the automation's lane (`runInAutomationLane`, `automation-service.ts:298`), `admitEvent` (`:118-162`) does the following in order:
    - `takingAutomation` requires the automation to be enabled, `occurredAt >= createdAt`, and the rule present.
    - It dedupes on `event.key` (`eventRun`).
@@ -84,12 +89,14 @@ It is dispatched by `createBotAutomationDispatcher` (`bot-automation-launch.ts:1
 6. **Turn starts.** `automationRunPrompt` (`automation-event-prompt.ts:102`) builds the prompt. `sessions.startConversation`, `sendToChat` or `sendToSession` then calls `startBotSession` (`bots/bot-chat-session.ts:264`), which creates a structured agent session in the bot's home folder workspace with `caller: bot:<id>`.
 
 **Tables and files**
+
 - Automation runs: the profile-state SQLite table `profile_state_automation_runs` (`persistence/profile-state/database/profile-state-database-schema.ts:32`). Rows carry `event.key` and `eventKeys[]`, which is the trigger dedupe ledger.
 - Seam delivery receipts: the orchestration DB `mutation_receipts` ledger, under fingerprint `connector:<source>` (`external-conversations/external-conversation-delivery-receipts.ts`, at most 1,000 pending).
 - Reply outbox: `journal_connector_replies` (`native-chat/agent-session-journal/connector-replies/journal-connector-replies-schema.ts:8`).
 - Turn-end events: an owner-only file tagged with the account (`connector-turn-outbox-file.ts`).
 
 **Authority**
+
 - Workspace: the bot's own folder workspace (`folderWorkspaceId`; for webhooks, local paths only, `connector-host-install.ts:60`).
 - Agent: `bot.agent`, with launch options from `bot.launch`.
 - Permission/approval mode: `bot.permissionMode` (`ask`, `accept-edits`, `auto`, …; `bot-chat-session.ts:278`). When it is absent, the native chat default applies.
@@ -100,6 +107,7 @@ It is dispatched by `createBotAutomationDispatcher` (`bot-automation-launch.ts:1
 - Who the run acts for: an automation run is recorded as **acting for the owner** (`actsFor: OWNER_ACTS_FOR`, `bot-automation-launch.ts:209-213`), "the event is content, whoever made the automation".
 
 **Where policy is enforced**
+
 - Rule ownership and the people filter: the client, in `triggerRunEvent`.
 - Enabled, `createdAt` and dedupe: `takingAutomation` and `eventRun`.
 - Tool approval: the agent's permission mode in the session host.
@@ -128,6 +136,7 @@ It is dispatched by `createBotAutomationDispatcher` (`bot-automation-launch.ts:1
 ## 4. Cloud-facing protocol (derived from the client)
 
 **Common rules**
+
 - Base URL is `ORCA_CONNECTOR_URL`, falling back to `https://connector.orca.dev`. Every request carries `Authorization: Bearer <connectorToken>` and, when there is a body, `content-type: application/json`.
 - Redirects are refused (`redirect:'error'`). The default timeout is 15 s (`connector-cloud-request.ts:6`).
 - Success is `200` with JSON matching the schema, or `204` with no body. Any other 2xx counts as a failure.
@@ -139,16 +148,16 @@ It is dispatched by `createBotAutomationDispatcher` (`bot-automation-launch.ts:1
 - Any other failure, or no answer, backs off: the first wait is spread 0–20 s, then 1 s doubling to 30 s with 50–100% jitter. `Retry-After` wins when it is longer.
 - Requests must stay at or under 1 MiB (otherwise 413), and one event at or under 192 KiB.
 
-| # | Method, path | Request body | Success | Server must |
-|---|---|---|---|---|
-| A | `POST {authBase}/v1/desktop/auth/connector-token` (`ORCA_CLOUD_CONNECTOR_TOKEN_URL`); Bearer is the **Orca session access token** | `{machineId, hostKey?:{publicKey, signedAt, nonce, signature, reset?:true}}` | 200 `{connectorToken (≤8 KiB), expiresAt, wakeToken?:{token, expiresAt}}` | Bind the token to `(sub = userId, mid = machineId)`. Verify the Ed25519 signature over `"orca-connector-host-proof/v1\n{userId}\n{machineId}\n{publicKey}\n{signedAt}\n{nonce}\n{mint\|reset}"` (`connector-host-key.ts:121-142`). Return 403 with `host_proof_stale` and `{serverTime}` on clock skew, plus `host_proof_invalid`, `_replayed`, `host_key_limit` or `host_key_mismatch`. Return 401 on an expired session. The token lives about 5 min and the client renews it 60 s early. A proof is sent only when session capability `connector.hostKey` is true. |
-| B | `PUT /v1/connector/bot-pages` | `{v:1, inventoryId, index, pages, bots[≤20]}` | 204 | Only when more than 20 bots exist and the cloud listed `bots.pages`. Staged pages live 10 min. |
-| C | `PUT /v1/connector/hello` | `{v:1, contract:1, orcaVersion, platform, runtime, hostName, agents:[], projects:[], promptKinds:['approval','question'], features:[…], sources:['slack','linear','github'], bots?\|botPages?, triggers[≤100], triggersTruncated}`; schema in `hello-messages.ts:216` | 200 `{helloRev (int, strictly increasing per machine), features?:string[], webhookTombstones?:string[], wake?:{url (wss), …}}` | **Replace** this machine's bots and rules with what is listed (`bots` absent leaves them unchanged). Drop an unreadable rule rather than the hello. Assign a new `helloRev`; every earlier rev now gets 409. |
-| D | `POST /v1/connector/poll` | `{v:1, helloRev, holdMs?}` (`holdMs` only on the wake channel, clamped to 0–5000) | 200 `{serverNow, holdMs (<70000), unsettled?:[{deliveryId, conversation}], deliveries:[≤20, ≤8 MiB], control?: {stop} \| {pausedForMs} \| {reconnect:true}}` | Hold until there is work or about 50 s (client timeout 70 s). Put `unsettled` only in the **first poll after a hello**. Answer 409 `hello_required` for a stale rev. Parse each delivery separately on the client side. The client sends a new hello after 10 min without an answered poll. |
-| E | `POST /v1/connector/acks` | `{v:1, helloRev, acks:[{deliveryId, step:'received'} \| {deliveryId, step:'done', result}]}` (≤100 per request) | 204 | The first `done` wins. `received` stops lease re-delivery. 409 for a stale rev. |
-| F | `POST /v1/connector/events` | `{v:1, helloRev, seq, events[]}` | 204 | Apply only above the high-water mark for this rev. The first event after a hello is a `snapshot`. **Not needed for the MVP.** |
-| G | `POST /v1/connector/replies`, `/bots/<id>/posts`, `/github/state`, `/github/connect…` | (various) | | Not on the trigger path. `GET /github/state` feeds `sharedAppWorkspaces` installation ids for GitHub bots (`connector-github-installations.ts`). |
-| H | WSS `wake.url` + `/v1/connector/wake`, header `x-orca-wake-gap-ms`, ES256 JWT (`aud:'orca-connector-wake'`, `purpose:'connector-wake'`, `sub`, `mid`) | frames `{"type":"wake"}` and keepalive every 25 s | | Optional. Without a `wake` offer the client long-polls. |
+| #   | Method, path                                                                                                                                          | Request body                                                                                                                                                                                                                                                          | Success                                                                                                                                                      | Server must                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| --- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| A   | `POST {authBase}/v1/desktop/auth/connector-token` (`ORCA_CLOUD_CONNECTOR_TOKEN_URL`); Bearer is the **Orca session access token**                     | `{machineId, hostKey?:{publicKey, signedAt, nonce, signature, reset?:true}}`                                                                                                                                                                                          | 200 `{connectorToken (≤8 KiB), expiresAt, wakeToken?:{token, expiresAt}}`                                                                                    | Bind the token to `(sub = userId, mid = machineId)`. Verify the Ed25519 signature over `"orca-connector-host-proof/v1\n{userId}\n{machineId}\n{publicKey}\n{signedAt}\n{nonce}\n{mint\|reset}"` (`connector-host-key.ts:121-142`). Return 403 with `host_proof_stale` and `{serverTime}` on clock skew, plus `host_proof_invalid`, `_replayed`, `host_key_limit` or `host_key_mismatch`. Return 401 on an expired session. The token lives about 5 min and the client renews it 60 s early. A proof is sent only when session capability `connector.hostKey` is true. |
+| B   | `PUT /v1/connector/bot-pages`                                                                                                                         | `{v:1, inventoryId, index, pages, bots[≤20]}`                                                                                                                                                                                                                         | 204                                                                                                                                                          | Only when more than 20 bots exist and the cloud listed `bots.pages`. Staged pages live 10 min.                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
+| C   | `PUT /v1/connector/hello`                                                                                                                             | `{v:1, contract:1, orcaVersion, platform, runtime, hostName, agents:[], projects:[], promptKinds:['approval','question'], features:[…], sources:['slack','linear','github'], bots?\|botPages?, triggers[≤100], triggersTruncated}`; schema in `hello-messages.ts:216` | 200 `{helloRev (int, strictly increasing per machine), features?:string[], webhookTombstones?:string[], wake?:{url (wss), …}}`                               | **Replace** this machine's bots and rules with what is listed (`bots` absent leaves them unchanged). Drop an unreadable rule rather than the hello. Assign a new `helloRev`; every earlier rev now gets 409.                                                                                                                                                                                                                                                                                                                                                          |
+| D   | `POST /v1/connector/poll`                                                                                                                             | `{v:1, helloRev, holdMs?}` (`holdMs` only on the wake channel, clamped to 0–5000)                                                                                                                                                                                     | 200 `{serverNow, holdMs (<70000), unsettled?:[{deliveryId, conversation}], deliveries:[≤20, ≤8 MiB], control?: {stop} \| {pausedForMs} \| {reconnect:true}}` | Hold until there is work or about 50 s (client timeout 70 s). Put `unsettled` only in the **first poll after a hello**. Answer 409 `hello_required` for a stale rev. Parse each delivery separately on the client side. The client sends a new hello after 10 min without an answered poll.                                                                                                                                                                                                                                                                           |
+| E   | `POST /v1/connector/acks`                                                                                                                             | `{v:1, helloRev, acks:[{deliveryId, step:'received'} \| {deliveryId, step:'done', result}]}` (≤100 per request)                                                                                                                                                       | 204                                                                                                                                                          | The first `done` wins. `received` stops lease re-delivery. 409 for a stale rev.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| F   | `POST /v1/connector/events`                                                                                                                           | `{v:1, helloRev, seq, events[]}`                                                                                                                                                                                                                                      | 204                                                                                                                                                          | Apply only above the high-water mark for this rev. The first event after a hello is a `snapshot`. **Not needed for the MVP.**                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| G   | `POST /v1/connector/replies`, `/bots/<id>/posts`, `/github/state`, `/github/connect…`                                                                 | (various)                                                                                                                                                                                                                                                             |                                                                                                                                                              | Not on the trigger path. `GET /github/state` feeds `sharedAppWorkspaces` installation ids for GitHub bots (`connector-github-installations.ts`).                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| H   | WSS `wake.url` + `/v1/connector/wake`, header `x-orca-wake-gap-ms`, ES256 JWT (`aud:'orca-connector-wake'`, `purpose:'connector-wake'`, `sub`, `mid`) | frames `{"type":"wake"}` and keepalive every 25 s                                                                                                                                                                                                                     |                                                                                                                                                              | Optional. Without a `wake` offer the client long-polls.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 
 **The trigger delivery** (`delivery-messages.ts:227-243`; client copy at `connector-cloud-schemas.ts:119-133`):
 
@@ -200,6 +209,7 @@ The client checks `isTriggerFromItsSource`: a non-webhook conversation must carr
 ## 7. Minimum viable slice
 
 **Required in the cloud:**
+
 1. **Token mint (A).** Issue a short-lived bearer bound to `(user, machineId)`. Accepting the Ed25519 proof is optional: leave `connector.hostKey` off and the client sends `{machineId}` only.
 2. **`PUT /hello` (C).** Store the bots and rules for `(sub, mid)`, and return `{helloRev, features:['triggers.own','triggers.github2','refs']}`, listing only the features you implement.
 3. **`POST /poll` (D).** Long-poll and return `{serverNow, holdMs, deliveries}`; implement 409 for a stale rev and the 30 s lease.
@@ -212,9 +222,11 @@ The client checks `isTriggerFromItsSource`: a non-webhook conversation must carr
    - failed `check_run`/`check_suite` → `ci_failed`
 
    Set `key = X-GitHub-Delivery`, `in`/`inRef = github:<inst>:<repoId>`, and subject `owner/name#N`. Run `matchesTrigger` from the contract against the stored rules. `TriggerBot` needs the bot's and the owner's GitHub user ids, so the account must have a GitHub user link. Enqueue one `trigger` per match with `expiresAt = now + min(graceMinutes, 24 h)`.
+
 6. **Per-conversation FIFO** with lease and expiry.
 
 **Can be deferred without breaking a bot whose `resultsTo` is `chat` or `none`, and which posts to GitHub itself with the owner's `gh`:**
+
 - the events route (F) (only a 204 stub is needed, in case the client posts snapshots)
 - replies and the reply outbox
 - the wake socket (H)

@@ -88,7 +88,7 @@ export function bindMiotsuObjectiveExecution(
     for (const issue of planned.plan.issues) {
       const inherited = existingByIssue.get(issue.issueId)
       if (inherited !== undefined) {
-        if (db.getTask(inherited.taskId) === undefined) {
+        if (db.tasks.getTask(inherited.taskId) === undefined) {
           db.db.exec('ROLLBACK')
           return refuseBinding(
             'objective_dependency_missing',
@@ -105,14 +105,14 @@ export function bindMiotsuObjectiveExecution(
         }
         return dependencyTaskId
       })
-      const task = db.createTask({
+      const task = db.tasks.createTask({
         runId: association.runId,
         spec: issue.spec,
         taskTitle: issue.taskTitle,
         displayName: issue.taskTitle,
         deps: dependencyTaskIds
       })
-      db.setTaskCompletionGate(task.id, 'pending')
+      db.tasks.setTaskCompletionGate(task.id, 'pending')
       const adopted = db.adoptMiotsuObjectiveIssueBinding({
         ...key,
         issueId: issue.issueId,
@@ -265,7 +265,7 @@ export function retryMiotsuObjectiveExecutionTask(
     if (binding === null) {
       return null
     }
-    const task = db.getTask(binding.taskId)
+    const task = db.tasks.getTask(binding.taskId)
     // Review exhaustion is a product pause, not a failed implementation: retry a fresh review cycle.
     if (binding.paused && binding.lastError?.startsWith('review_attempts_exhausted') === true) {
       if (!claimActionKey(db, key, actionKey)) {
@@ -292,8 +292,8 @@ export function retryMiotsuObjectiveExecutionTask(
       return control
     }
     const status = dependenciesReady(db, key, binding) ? 'ready' : 'pending'
-    db.reopenTask(task.id, status)
-    db.setTaskCompletionGate(task.id, 'pending')
+    db.tasks.reopenTask(task.id, status)
+    db.tasks.setTaskCompletionGate(task.id, 'pending')
     db.incrementMiotsuObjectiveIssueAttempt(key, issueId)
     db.setMiotsuObjectiveIssuePaused(key, issueId, false)
     return db.updateMiotsuObjectiveExecutionControl(key, {

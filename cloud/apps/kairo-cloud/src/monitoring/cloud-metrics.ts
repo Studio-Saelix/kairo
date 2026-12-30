@@ -7,7 +7,9 @@ export function formatCloudMetrics(status: CloudStatus): string {
   const { queue, webhooks, hosts, artifacts } = status
   const lines: string[] = []
   const metric = (name: string, value: number | null | undefined, type = 'gauge') => {
-    if (value == null) return
+    if (value == null) {
+      return
+    }
     lines.push(`# TYPE kairo_${name} ${type}`, `kairo_${name} ${value}`)
   }
   metric('ready', Number(status.ready))
@@ -39,5 +41,5 @@ export function formatCloudMetrics(status: CloudStatus): string {
   metric('hosts_oldest_poll_seconds', hosts?.oldestPollSeconds)
   metric('artifacts_count', artifacts?.count)
   metric('artifacts_bytes', artifacts?.bytes)
-  return lines.join('\n') + '\n'
+  return `${lines.join('\n')}\n`
 }

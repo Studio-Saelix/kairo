@@ -21,7 +21,8 @@ function Named({ name, entity }: { name: string; entity: PreviewEntity }): React
       </button>
     )
   }
-  const href = entity.kind === 'pull-request' ? entity.url : summarizeEntity(data, entity)?.open?.href
+  const href =
+    entity.kind === 'pull-request' ? entity.url : summarizeEntity(data, entity)?.open?.href
   return (
     <a {...mention(entity)} href={href} tabIndex={0} target="_blank" rel="noreferrer noopener">
       {name}
@@ -33,7 +34,9 @@ function Named({ name, entity }: { name: string; entity: PreviewEntity }): React
 export function NamedText({ text, names }: { text: string; names: NameFinder | null }): ReactNode {
   return names === null
     ? text
-    : names.inText(text).map((part, index) => (typeof part === 'string' ? part : <Named key={index} {...part} />))
+    : names
+        .inText(text)
+        .map((part, index) => (typeof part === 'string' ? part : <Named key={index} {...part} />))
 }
 
 function Inline({ text, names }: { text: string; names: NameFinder | null }): ReactNode {
@@ -54,7 +57,13 @@ function Inline({ text, names }: { text: string; names: NameFinder | null }): Re
     const [, label = part, href = ''] = /^\[([^\]]+)\]\((.+)\)$/.exec(part) ?? []
     const entity = names?.atLink(href)
     return (
-      <a key={index} {...(entity && mention(entity))} href={href} target="_blank" rel="noreferrer noopener">
+      <a
+        key={index}
+        {...(entity && mention(entity))}
+        href={href}
+        target="_blank"
+        rel="noreferrer noopener"
+      >
         {label}
       </a>
     )
@@ -64,7 +73,13 @@ function Inline({ text, names }: { text: string; names: NameFinder | null }): Re
 type Block = { kind: 'text' | 'code' | 'bullets' | 'numbers' | 'heading'; lines: string[] }
 
 const kindOf = (line: string): Block['kind'] =>
-  BULLET.test(line) ? 'bullets' : NUMBER.test(line) ? 'numbers' : HEADING.test(line) ? 'heading' : 'text'
+  BULLET.test(line)
+    ? 'bullets'
+    : NUMBER.test(line)
+      ? 'numbers'
+      : HEADING.test(line)
+        ? 'heading'
+        : 'text'
 
 function blocksOf(text: string): Block[] {
   const blocks: Block[] = []
@@ -86,7 +101,12 @@ function blocksOf(text: string): Block[] {
       const last = blocks.at(-1)
       if (last && last.kind === kind && kind !== 'heading' && (!isNew || kind !== 'text')) {
         last.lines.push(line)
-      } else if (last && !isNew && kind === 'text' && (last.kind === 'bullets' || last.kind === 'numbers')) {
+      } else if (
+        last &&
+        !isNew &&
+        kind === 'text' &&
+        (last.kind === 'bullets' || last.kind === 'numbers')
+      ) {
         last.lines.push(`${last.lines.pop() ?? ''} ${line.trim()}`)
       } else {
         blocks.push({ kind, lines: [line] })
@@ -113,7 +133,10 @@ export function ChatWords({ text, names }: { text: string; names: NameFinder | n
           <List key={index} className={kind}>
             {lines.map((line, item) => (
               <li key={item}>
-                <Inline text={line.replace(kind === 'bullets' ? BULLET : NUMBER, '')} names={names} />
+                <Inline
+                  text={line.replace(kind === 'bullets' ? BULLET : NUMBER, '')}
+                  names={names}
+                />
               </li>
             ))}
           </List>

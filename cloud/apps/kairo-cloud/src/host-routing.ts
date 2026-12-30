@@ -8,9 +8,13 @@ const DEFAULT_PORTS = new Set(['80', '443'])
  * `https://example.test` the same origin.
  */
 export function hostKey(value: string | null | undefined): string | null {
-  if (value === null || value === undefined) return null
+  if (value === null || value === undefined) {
+    return null
+  }
   const raw = value.trim().toLowerCase().replace(/\.$/, '')
-  if (raw.length === 0) return null
+  if (raw.length === 0) {
+    return null
+  }
   try {
     const url = new URL(raw.includes('://') ? raw : `http://${raw}`)
     const port = DEFAULT_PORTS.has(url.port) ? '' : url.port
@@ -33,9 +37,12 @@ export function requestHostKey(c: Context, trustedProxyHops: number): string | n
         .split(',')
         .map((part) => part.trim())
         .filter((part) => part.length > 0)
-      const candidate = hops.length >= trustedProxyHops ? hops[hops.length - trustedProxyHops] : undefined
+      const candidate =
+        hops.length >= trustedProxyHops ? hops[hops.length - trustedProxyHops] : undefined
       const key = hostKey(candidate)
-      if (key !== null) return key
+      if (key !== null) {
+        return key
+      }
     }
   }
   return hostKey(c.req.header('host'))

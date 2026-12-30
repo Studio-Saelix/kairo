@@ -5,8 +5,11 @@ on:
     types: [opened, synchronize, reopened, ready_for_review, converted_to_draft]
     paths:
       - 'mobile/**'
+      # The iOS app icon.
+      - 'resources/icon-source/**'
       # Mobile's pnpm install links this local workspace package.
       - 'src/packages/process-host/**'
+      - 'src/shared/text/base64-url.ts'
       - 'package.json'
       - 'pnpm-lock.yaml'
       - 'pnpm-workspace.yaml'
@@ -34,6 +37,7 @@ jobs:
         .github/actions/setup-pnpm
         config
         mobile
+        resources/icon-source
         src/packages
 
     defaults:

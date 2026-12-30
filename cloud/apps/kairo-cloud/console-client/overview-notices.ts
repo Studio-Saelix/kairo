@@ -1,4 +1,11 @@
-import { artifactLabel, countedHosts, hostLabel, hostState, type ConsoleData, type Selection } from './console-data.js'
+import {
+  artifactLabel,
+  countedHosts,
+  hostLabel,
+  hostState,
+  type ConsoleData,
+  type Selection
+} from './console-data.js'
 import type { Tone } from './console-icons.js'
 import { ago, count, formatDay, formatSpan, formatUntil } from './console-text.js'
 import { slowestStage } from './work-stages.js'
@@ -40,7 +47,10 @@ export function noticesFrom(data: ConsoleData): Notice[] {
           host.lastHeardAt === null
             ? `${hostLabel(host)} has not been heard from yet`
             : `${hostLabel(host)} has been away since ${formatDay(Date.parse(host.lastHeardAt))}`,
-        detail: waiting === 0 ? 'Nothing waits for it' : `${count(waiting, 'event waits', 'events wait')} for it`,
+        detail:
+          waiting === 0
+            ? 'Nothing waits for it'
+            : `${count(waiting, 'event waits', 'events wait')} for it`,
         selection
       })
     } else if (queue?.oldestOpenAt && now - Date.parse(queue.oldestOpenAt) > SLOW_DELIVERY_MS) {

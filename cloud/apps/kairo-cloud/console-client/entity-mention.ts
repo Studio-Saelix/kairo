@@ -22,7 +22,8 @@ export function mentionFrom(target: EventTarget | null): Mention | null {
   }
   const selector = `[${ATTRIBUTE}]`
   const element =
-    target.closest<HTMLElement>(selector) ?? target.closest('button')?.querySelector<HTMLElement>(selector)
+    target.closest<HTMLElement>(selector) ??
+    target.closest('button')?.querySelector<HTMLElement>(selector)
   const stored = element?.getAttribute(ATTRIBUTE)
   if (!element || !stored) {
     return null

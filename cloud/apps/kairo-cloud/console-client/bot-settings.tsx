@@ -35,14 +35,21 @@ function SettingsForm({
     }
     const change = {
       ...(name === opened.name ? {} : { name }),
-      ...(NOTICES.every(({ key }) => notifications[key] === opened.notifications[key]) ? {} : { notifications }),
-      ...(text === opened.purpose.text ? {} : { purpose: { text, version: opened.purpose.version } })
+      ...(NOTICES.every(({ key }) => notifications[key] === opened.notifications[key])
+        ? {}
+        : { notifications }),
+      ...(text === opened.purpose.text
+        ? {}
+        : { purpose: { text, version: opened.purpose.version } })
     }
     if (isBusy || Object.keys(change).length === 0) {
       onClose()
       return
     }
-    const result = await act({ do: 'bot.update', botId: bot.botId, ...change }, { done: 'Saved in Kairo.' })
+    const result = await act(
+      { do: 'bot.update', botId: bot.botId, ...change },
+      { done: 'Saved in Kairo.' }
+    )
     if (result.ok) {
       onClose()
     } else if (result.answer.bot) {
@@ -107,7 +114,9 @@ export function BotSettings({ bot }: { bot: Bot }): ReactNode {
     return (
       <>
         <p className="muted note" role="status">
-          {isBusy ? 'Reading its settings from its computer.' : 'Its settings can be read while its computer is on.'}
+          {isBusy
+            ? 'Reading its settings from its computer.'
+            : 'Its settings can be read while its computer is on.'}
         </p>
         <Problem>{problem}</Problem>
         {!isBusy && (

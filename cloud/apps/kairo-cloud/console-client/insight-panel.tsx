@@ -49,7 +49,10 @@ export function InsightPanel({ page }: { page: Page }): ReactNode {
         )}
         <section className="no-ai">
           <strong>No AI is connected</strong>
-          <p>Kairo Cloud can’t connect one yet. Then you can ask about this page here and get reports.</p>
+          <p>
+            Kairo Cloud can’t connect one yet. Then you can ask about this page here and get
+            reports.
+          </p>
           <button type="button" className="button" onClick={() => go('/admin/page-insight')}>
             What it will read
           </button>

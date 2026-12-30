@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 import { inCredentialFileOrder, stageCredentialFile } from '../../credentials/credential-file-io'
 import type { MiotsuBuildStatus } from '../../../shared/miotsu/miotsu-build-types'
 
@@ -143,7 +144,7 @@ export class MiotsuBuildStore {
     try {
       text = await readFile(this.path, 'utf-8')
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return null
       }
       throw error
@@ -228,8 +229,4 @@ function isBuildRecord(value: unknown, connectionKey: string): value is MiotsuBu
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isMissingFile(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 }

@@ -1,7 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import type { IconName } from './console-icons.js'
 
-export type AreaKey = 'overview' | 'inbox' | 'board' | 'bots' | 'automations' | 'insights' | 'cloud' | 'settings'
+export type AreaKey =
+  | 'overview'
+  | 'inbox'
+  | 'board'
+  | 'bots'
+  | 'automations'
+  | 'insights'
+  | 'cloud'
+  | 'settings'
 export type Page = Readonly<{
   path: string
   label: string
@@ -26,10 +34,12 @@ export const RAIL_AREAS: readonly Area[] = [
 /** The rest of the areas are under More on a phone. */
 export const PHONE_AREAS = 4
 
-export const areaLabel = (key: AreaKey): string => RAIL_AREAS.find((area) => area.key === key)?.label ?? 'Settings'
+export const areaLabel = (key: AreaKey): string =>
+  RAIL_AREAS.find((area) => area.key === key)?.label ?? 'Settings'
 
 /** Pages about the work itself, which the project picker narrows. */
-export const hasProjects = (page: Page): boolean => page.area !== 'cloud' && page.area !== 'settings'
+export const hasProjects = (page: Page): boolean =>
+  page.area !== 'cloud' && page.area !== 'settings'
 
 export const PAGES: readonly Page[] = [
   { path: '/admin', label: 'Today', title: 'Overview', icon: 'overview', area: 'overview' },
@@ -151,8 +161,10 @@ export const PAGES: readonly Page[] = [
 /** One bot or one piece of work, by the computer it is on. */
 export type Target = Readonly<{ machineId: string; id: string }>
 
-export const targetPath = (path: '/admin/work' | '/admin/bot' | '/admin/inbox', { machineId, id }: Target): string =>
-  `${path}?${new URLSearchParams({ on: machineId, id }).toString()}`
+export const targetPath = (
+  path: '/admin/work' | '/admin/bot' | '/admin/inbox',
+  { machineId, id }: Target
+): string => `${path}?${new URLSearchParams({ on: machineId, id }).toString()}`
 
 export const isTarget = (target: Target | null, machineId: string, id: string): boolean =>
   target?.machineId === machineId && target.id === id

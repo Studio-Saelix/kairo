@@ -6,13 +6,25 @@ export const WSL_HOST_ADD_REFUSAL_COPY = {
   serverFilesMissing: 'This build of Kairo can’t run WSL hosts (server files missing).',
   alreadyAdded: '{{distro}} is already a host.',
   distroStopped: '{{distro}} stopped since the list was read. Choose Start and add to start it.',
+  distroStoppedInSetUp:
+    '{{distro}} stopped while Kairo was setting it up. Add it again to start it.',
   distroUnverifiable:
     'WSL didn’t answer whether {{distro}} is running. Refresh the list, or add it from the dialog, which starts it if needed.',
+  distroListUnavailable:
+    'Windows didn’t give Kairo its list of installed WSL distros. Try again in a moment.',
   wsl1: '{{distro}} runs WSL 1, which Kairo no longer supports. Convert it to WSL 2 in a Windows terminal with: {{command}}',
   notRegistered:
     '{{distro}} is not an installed WSL distro. Run {{command}} in a Windows terminal to see the installed ones, or reinstall it and try again.',
   sshManaged:
-    '{{distro}} already runs the Kairo server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.'
+    '{{distro}} already runs the Kairo server for “{{server}}”, which this computer reaches over SSH. Remove that server first; moving it to a WSL host isn’t supported yet.',
+  nodeDownload:
+    'Kairo couldn’t download Node.js for the {{distro}} host. Check your network or proxy, or set a Node.js download mirror.',
+  nodeDownloadMirrorTried:
+    'Kairo couldn’t download Node.js for the {{distro}} host, including from your Node.js download mirror. Check your network or proxy, and the mirror setting.',
+  nodeDownloadNoMirror:
+    'Kairo couldn’t download Node.js for the {{distro}} host. Check your network or proxy, then try again.',
+  diskFull:
+    '{{distro}} doesn’t have enough free disk space for Kairo’s server. Free up space in {{distro}}, then try again.'
 } as const
 
 export type WslHostAddRefusalCode = keyof typeof WSL_HOST_ADD_REFUSAL_COPY
@@ -43,7 +55,34 @@ export const WSL_HOST_STATUS_DETAIL_COPY = {
       'Waiting for another Kairo install in this distro to finish. If it doesn’t, Kairo stops waiting in about {{count}} minutes.'
   },
   installLockWaitHolderGone:
-    'The other Kairo install in this distro stopped. Kairo takes over in a few seconds.'
+    'The other Kairo install in this distro stopped. Kairo takes over in a few seconds.',
+  downloadingNode:
+    'Downloading Node.js, which the Kairo server needs. This can take several minutes on a slow connection.',
+  downloadingNodeSized:
+    'Downloading Node.js ({{mb}} MB), which the Kairo server needs. This can take several minutes on a slow connection.',
+  setAsideServerRunning:
+    'A Kairo server is still running in {{distro}} (process {{pid}}). Close Kairo anywhere else it’s connected to {{distro}}. If the server keeps running, stop it with `kill {{pid}}` in {{distro}}. That also ends its open terminals and agents. Then try again.',
+  setAsidePortHere: 'A program in {{distro}} is using port {{port}}. Close it, then try again.',
+  setAsidePortOtherDistro:
+    'A program in another WSL distro is using port {{port}}. Close it, then try again.',
+  setAsidePortInUse:
+    'A program in {{distro}} or another WSL distro is using port {{port}}. Close it, then try again.',
+  setAsideHolderUnproven:
+    'Kairo can’t confirm that the last server using this data has stopped. Close Kairo anywhere else it’s connected to {{distro}}, then try again.',
+  setAsideOtherDisk:
+    'Kairo’s data for {{distro}} is on a separate disk that another distro may be using. Move {{folder}} to the distro’s own disk, then try again.',
+  setAsideNoNetworkList:
+    'Kairo couldn’t check {{distro}}: its network connections couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
+  setAsideNoProcessList:
+    'Kairo couldn’t check {{distro}}: its running programs couldn’t be read. Nothing was changed. If this keeps happening, try `wsl --shutdown` in Windows, then connect again. That also stops every other distro and Docker Desktop.',
+  setAsideContainer:
+    'Kairo couldn’t check {{distro}}: Kairo is also running in a container there. Nothing was changed. Close it in the container, then try again.',
+  setAsideUnanswered:
+    'Kairo couldn’t check {{distro}}: the earlier server didn’t give a clear answer. Nothing was changed. Close Kairo anywhere else it’s connected to {{distro}}, then try again. If this keeps happening, run `wsl --shutdown` in Windows and connect again. That also stops every other distro and Docker Desktop.',
+  setAsideMoveFailed:
+    'Kairo couldn’t check {{distro}}: the old files couldn’t be moved. Nothing was changed. Make sure its disk isn’t full or read-only, then try again.',
+  setAsideUnfinished:
+    'Kairo couldn’t check {{distro}}: something changed during the check. Nothing was changed. Try again.'
 } as const
 
 export type WslHostStatusDetailCode = keyof typeof WSL_HOST_STATUS_DETAIL_COPY
@@ -56,7 +95,7 @@ export type WslHostCodedText = { text: string; code: string; params?: WslHostCop
 export const WSL_LIST_DISTROS_COMMAND = 'wsl --list --verbose'
 
 export function wslSetVersion2Command(distro: string): string {
-  return `wsl --set-version ${distro} 2`
+  return `wsl --set-version ${/^[\w.-]+$/.test(distro) ? distro : `"${distro}"`} 2`
 }
 
 // One pass, so a distro name containing "{{detail}}" stays verbatim.
@@ -111,6 +150,14 @@ export function wslHostInstallLockWaitText(wait: {
   return wait.takeoverInMs === null
     ? wslHostStatusDetailText('installLockWaitGivesUp', { count: minutes(wait.givesUpInMs) })
     : wslHostStatusDetailText('installLockWait', { count: minutes(wait.takeoverInMs) })
+}
+
+export function wslHostNodeDownloadText(totalBytes: number | null): WslHostCodedText {
+  return totalBytes === null
+    ? wslHostStatusDetailText('downloadingNode')
+    : wslHostStatusDetailText('downloadingNodeSized', {
+        mb: Math.max(1, Math.round(totalBytes / 1_000_000))
+      })
 }
 
 /** A coded Remove stop reason: English `reason` for older readers, code and params to translate it. */

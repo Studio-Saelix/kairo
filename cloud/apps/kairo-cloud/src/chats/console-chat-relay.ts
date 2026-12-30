@@ -81,7 +81,10 @@ export class ConsoleChatRelay {
     }
   }
 
-  take(host: Pick<AskedChat, 'accountId' | 'machineId'>, update: ConsoleChatUpdate): ConsoleChatAnswer {
+  take(
+    host: Pick<AskedChat, 'accountId' | 'machineId'>,
+    update: ConsoleChatUpdate
+  ): ConsoleChatAnswer {
     const watch = this.byId.get(update.watchId)
     if (watch?.asked.accountId !== host.accountId || watch.asked.machineId !== host.machineId) {
       return { watching: false }
@@ -129,7 +132,7 @@ export class ConsoleChatRelay {
   }
 
   private tell(watch: Held, change: ChatChange): void {
-    for (const reader of [...watch.readers]) {
+    for (const reader of watch.readers) {
       reader(change)
     }
   }

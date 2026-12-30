@@ -1,36 +1,37 @@
 import { basename } from 'node:path'
 import { RuntimeClientError } from '../../runtime/connection/types'
+import { isKairoDevProfile } from '#shared/cli/kairo-dev-profile'
 import {
   CLI_COMMAND_NAME,
-  CLI_DEV_COMMAND_NAME,
-  isDevProfileUserDataPath
+  CLI_DEV_COMMAND_NAME
 } from '../../../shared/app-lifecycle/identity/product-identity'
 
+type CompatibilityCliCommand = 'kairo' | 'kairo-dev'
+
 // A packaged launcher and a shared tool process publish KAIRO_CLI_COMMAND as their executable's path.
-function compatibilityCommand(
-  raw: string | undefined
-): typeof CLI_COMMAND_NAME | typeof CLI_DEV_COMMAND_NAME | undefined {
+function compatibilityCommand(raw: string | undefined): CompatibilityCliCommand | undefined {
   const name = basename((raw ?? '').trim().replaceAll('\\', '/'))
     .replace(/\.(exe|cmd)$/i, '')
     .toLowerCase()
-  return name === CLI_COMMAND_NAME || name === CLI_DEV_COMMAND_NAME ? name : undefined
+  if (name === CLI_COMMAND_NAME) {
+    return 'kairo'
+  }
+  if (name === CLI_DEV_COMMAND_NAME) {
+    return 'kairo-dev'
+  }
+  return undefined
 }
 
-export function resolveCompatibilityCliCommand():
-  | typeof CLI_COMMAND_NAME
-  | typeof CLI_DEV_COMMAND_NAME {
-  return compatibilityCommand(process.env.KAIRO_CLI_COMMAND) ?? CLI_COMMAND_NAME
+export function resolveCompatibilityCliCommand(): CompatibilityCliCommand {
+  return compatibilityCommand(process.env.KAIRO_CLI_COMMAND) ?? 'kairo'
 }
 
-export function resolvePackagedWindowsCompatibilityCommand():
-  | typeof CLI_COMMAND_NAME
-  | typeof CLI_DEV_COMMAND_NAME
-  | undefined {
+export function resolvePackagedWindowsCompatibilityCommand(): 'kairo' | undefined {
   if (process.env.ORCA_WINDOWS_PACKAGED_CLI_LAUNCHER !== '1') {
     return undefined
   }
   const command = compatibilityCommand(process.env.KAIRO_CLI_COMMAND)
-  if (command === CLI_COMMAND_NAME) {
+  if (command === 'kairo') {
     return command
   }
   throw new RuntimeClientError(
@@ -52,10 +53,7 @@ export async function flushOrchestrationStdout(): Promise<void> {
 }
 
 export function isDevCliInvocation(): boolean {
-  return (
-    process.env.ORCA_DEV_CLI_INVOCATION === '1' ||
-    isDevProfileUserDataPath(process.env.ORCA_USER_DATA_PATH)
-  )
+  return process.env.ORCA_DEV_CLI_INVOCATION === '1' || isKairoDevProfile(process.env)
 }
 
 // Kairo terminals advertise their launcher via KAIRO_CLI_COMMAND; dev launchers are `kairo-dev`,

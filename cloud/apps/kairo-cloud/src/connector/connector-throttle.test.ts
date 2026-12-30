@@ -13,12 +13,16 @@ describe('TokenBucket bounds', () => {
       maxEntries: 1_000,
       now: () => now
     })
-    for (let i = 0; i < 50; i += 1) bucket.take(`ip-${i}`)
+    for (let i = 0; i < 50; i += 1) {
+      bucket.take(`ip-${i}`)
+    }
     expect(bucket.size).toBe(50)
 
     now = 5_000
     // The sweep runs once every 512 takes.
-    for (let i = 0; i < 512; i += 1) bucket.take('hot')
+    for (let i = 0; i < 512; i += 1) {
+      bucket.take('hot')
+    }
     expect(bucket.size).toBe(1)
   })
 

@@ -76,7 +76,14 @@ const PluginManifestSchema = z
     name: z.string().min(1).max(64).regex(BUNDLE_NAME),
     version: z.string().optional(),
     description: z.string().optional(),
-    author: z.object({ name: z.string().optional(), email: z.string().optional(), url: z.string().optional() }).strict().optional(),
+    author: z
+      .object({
+        name: z.string().optional(),
+        email: z.string().optional(),
+        url: z.string().optional()
+      })
+      .strict()
+      .optional(),
     homepage: z.string().optional(),
     repository: z.string().optional(),
     license: z.string().optional(),
@@ -106,19 +113,28 @@ function refuse(reason: string): never {
 // same grammar the database and route 6 use, or a legacy name like `legacy-` would pass the archive
 // grammar (which allows a trailing hyphen) and fail the insert with a 500.
 export function validatePackageName(name: string): void {
-  if (!BUNDLE_NAME.test(name) || /[\r\n]/.test(name)) refuse('package_name_invalid')
+  if (!BUNDLE_NAME.test(name) || /[\r\n]/.test(name)) {
+    refuse('package_name_invalid')
+  }
 }
 
 // Mirrors the client's installer rules so anything accepted here also installs on a stock client.
 export function validateSkillName(name: string): void {
-  if (!SKILL_NAME.test(name) || WINDOWS_RESERVED_SEGMENT.test(name)) refuse('skill_name_invalid')
+  if (!SKILL_NAME.test(name) || WINDOWS_RESERVED_SEGMENT.test(name)) {
+    refuse('skill_name_invalid')
+  }
 }
 
 export function validateSkillPath(path: string): void {
-  if (path !== path.normalize('NFC') || Buffer.byteLength(path, 'utf8') > SKILL_LIMITS.maxPathBytes) {
+  if (
+    path !== path.normalize('NFC') ||
+    Buffer.byteLength(path, 'utf8') > SKILL_LIMITS.maxPathBytes
+  ) {
     refuse('path_invalid')
   }
-  if (path.startsWith('/') || path.includes('\\') || path.includes('\0')) refuse('path_invalid')
+  if (path.startsWith('/') || path.includes('\\') || path.includes('\0')) {
+    refuse('path_invalid')
+  }
   const segments = path.split('/')
   if (
     segments.length > SKILL_LIMITS.maxPathDepth ||
@@ -160,42 +176,65 @@ export function computePackageDigest(files: readonly SkillPackageFile[]): string
 
 export function computeBundleDigest(skills: readonly BundleSkill[]): string {
   return createHash('sha256')
-    .update(JSON.stringify(skills.map((skill) => ({ id: skill.id, name: skill.name, digest: skill.digest }))))
+    .update(
+      JSON.stringify(
+        skills.map((skill) => ({ id: skill.id, name: skill.name, digest: skill.digest }))
+      )
+    )
     .digest('hex')
 }
 
-function validateFileList(files: readonly SkillPackageFile[], seen: Set<string>): { bytes: number; count: number } {
+function validateFileList(
+  files: readonly SkillPackageFile[],
+  seen: Set<string>
+): { bytes: number; count: number } {
   let previous: string | null = null
   let bytes = 0
   for (const file of files) {
     validateSkillPath(file.path)
-    if (previous !== null && file.path <= previous) refuse('path_order_invalid')
+    if (previous !== null && file.path <= previous) {
+      refuse('path_order_invalid')
+    }
     previous = file.path
     const key = folded(file.path)
-    if (seen.has(key)) refuse('path_collision')
+    if (seen.has(key)) {
+      refuse('path_collision')
+    }
     seen.add(key)
     bytes += file.size
   }
-  if (!files.some((file) => file.path === 'SKILL.md')) refuse('skill_markdown_missing')
+  if (!files.some((file) => file.path === 'SKILL.md')) {
+    refuse('skill_markdown_missing')
+  }
   return { bytes, count: files.length }
 }
 
 export function parseLegacyManifest(value: unknown): LegacyManifest {
   const parsed = LegacyManifestSchema.safeParse(value)
-  if (!parsed.success) refuse('manifest_invalid')
+  if (!parsed.success) {
+    refuse('manifest_invalid')
+  }
   validateSkillName(parsed.data.name)
   validatePackageName(parsed.data.name)
   const seen = new Set<string>()
   const total = validateFileList(parsed.data.files, seen)
-  if (total.bytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
-  if (total.count > SKILL_LIMITS.maxFiles) refuse('file_count_limit')
-  if (computePackageDigest(parsed.data.files) !== parsed.data.packageDigest) refuse('digest_mismatch')
+  if (total.bytes > SKILL_LIMITS.maxPayloadBytes) {
+    refuse('payload_limit')
+  }
+  if (total.count > SKILL_LIMITS.maxFiles) {
+    refuse('file_count_limit')
+  }
+  if (computePackageDigest(parsed.data.files) !== parsed.data.packageDigest) {
+    refuse('digest_mismatch')
+  }
   return parsed.data
 }
 
 export function parseBundleManifest(value: unknown): BundleManifest {
   const parsed = BundleManifestSchema.safeParse(value)
-  if (!parsed.success) refuse('manifest_invalid')
+  if (!parsed.success) {
+    refuse('manifest_invalid')
+  }
   validatePackageName(parsed.data.bundleName)
   const names = new Set<string>()
   const ids = new Set<string>()
@@ -203,36 +242,58 @@ export function parseBundleManifest(value: unknown): BundleManifest {
   let totalBytes = 0
   let totalFiles = 0
   for (const skill of parsed.data.skills) {
-    if (previousName !== null && skill.name <= previousName) refuse('skill_order_invalid')
+    if (previousName !== null && skill.name <= previousName) {
+      refuse('skill_order_invalid')
+    }
     previousName = skill.name
     validateSkillName(skill.name)
     const key = folded(skill.name)
-    if (names.has(key) || ids.has(skill.id)) refuse('skill_collision')
+    if (names.has(key) || ids.has(skill.id)) {
+      refuse('skill_collision')
+    }
     names.add(key)
     ids.add(skill.id)
     // Uniqueness and ordering are per skill: two skills may both contain SKILL.md.
     const totals = validateFileList(skill.files, new Set<string>())
     totalBytes += totals.bytes
     totalFiles += totals.count
-    if (computePackageDigest(skill.files) !== skill.digest) refuse('skill_digest_mismatch')
-    if (totalBytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
-    if (totalFiles > SKILL_LIMITS.maxFiles) refuse('file_count_limit')
+    if (computePackageDigest(skill.files) !== skill.digest) {
+      refuse('skill_digest_mismatch')
+    }
+    if (totalBytes > SKILL_LIMITS.maxPayloadBytes) {
+      refuse('payload_limit')
+    }
+    if (totalFiles > SKILL_LIMITS.maxFiles) {
+      refuse('file_count_limit')
+    }
   }
-  if (totalBytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
-  if (totalFiles > SKILL_LIMITS.maxFiles) refuse('file_count_limit')
-  if (computeBundleDigest(parsed.data.skills) !== parsed.data.bundleDigest) refuse('digest_mismatch')
+  if (totalBytes > SKILL_LIMITS.maxPayloadBytes) {
+    refuse('payload_limit')
+  }
+  if (totalFiles > SKILL_LIMITS.maxFiles) {
+    refuse('file_count_limit')
+  }
+  if (computeBundleDigest(parsed.data.skills) !== parsed.data.bundleDigest) {
+    refuse('digest_mismatch')
+  }
   return parsed.data
 }
 
 export function parsePluginManifest(value: unknown): PluginManifest {
   const parsed = PluginManifestSchema.safeParse(value)
-  if (!parsed.success) refuse('plugin_manifest_invalid')
+  if (!parsed.success) {
+    refuse('plugin_manifest_invalid')
+  }
   return parsed.data
 }
 
 export function applyPluginConsistency(plugin: PluginManifest, manifest: BundleManifest): void {
-  if (plugin.name !== manifest.bundleName) refuse('plugin_manifest_inconsistent')
-  if (plugin.version !== manifest.versionId) refuse('plugin_manifest_inconsistent')
+  if (plugin.name !== manifest.bundleName) {
+    refuse('plugin_manifest_inconsistent')
+  }
+  if (plugin.version !== manifest.versionId) {
+    refuse('plugin_manifest_inconsistent')
+  }
 }
 
 export type ObservedFile = Readonly<{
@@ -294,7 +355,10 @@ function stripQuotePair(value: string): string {
 // and falls back to the first level-one heading when it is empty. Duplicate `name:` keys are
 // ambiguous — the installer's map would silently keep the last — so they are refused outright.
 export function skillMarkdownName(markdown: string): string | null {
-  const normalized = markdown.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').replace(/\r$/, '')
+  const normalized = markdown
+    .replace(/^\uFEFF/, '')
+    .replace(/\r\n/g, '\n')
+    .replace(/\r$/, '')
   const frontmatter = /^---\s*\n([\s\S]*?)\n---\s*(?:\n|$)/.exec(normalized)
   let declared: string | null = null
   if (frontmatter !== null) {
@@ -302,18 +366,27 @@ export function skillMarkdownName(markdown: string): string | null {
     let seen = 0
     for (let index = 0; index < lines.length; index += 1) {
       const match = /^name:\s*(.*)$/.exec(lines[index] ?? '')
-      if (match === null) continue
+      if (match === null) {
+        continue
+      }
       seen += 1
-      if (seen > 1) refuse('skill_markdown_name_duplicate')
+      if (seen > 1) {
+        refuse('skill_markdown_name_duplicate')
+      }
       const value = (match[1] ?? '').trim()
       if (value === '|' || value === '|-' || value === '>' || value === '>-') {
         const block: string[] = []
         for (index += 1; index < lines.length; index += 1) {
           const line = lines[index] ?? ''
-          if (!/^(?:\s{2,}|\s*$)/.test(line)) break
+          if (!/^(?:\s{2,}|\s*$)/.test(line)) {
+            break
+          }
           block.push(line.replace(/^\s{2}/, ''))
         }
-        const joined = block.join(value.startsWith('>') ? ' ' : '\n').replace(/\s+/g, ' ').trim()
+        const joined = block
+          .join(value.startsWith('>') ? ' ' : '\n')
+          .replace(/\s+/g, ' ')
+          .trim()
         declared = joined.length > 0 ? joined : null
         continue
       }
@@ -323,7 +396,9 @@ export function skillMarkdownName(markdown: string): string | null {
       declared = name.length > 0 ? name : null
     }
   }
-  if (declared !== null) return declared
+  if (declared !== null) {
+    return declared
+  }
   const body = frontmatter === null ? normalized : normalized.slice(frontmatter[0].length)
   const heading = /^#\s+(.+)$/m.exec(body)
   const name = heading?.[1]?.trim() ?? ''

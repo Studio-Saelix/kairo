@@ -11,6 +11,22 @@ export const TERMINAL_PERSISTENCE_UNAVAILABLE_MESSAGE =
   'restart: the terminal daemon is not running or cannot take new terminals. Terminals already ' +
   "in the daemon keep working. The server's log has the cause."
 
+export const WSL_PROJECTS_NEED_APP_CODE = 'wsl_projects_need_app' as const
+
+export const WSL_PROJECTS_DEGRADATION_CAPABILITY = 'wsl.projects.v1' as const
+
+/** `moved` wins: those projects can't be opened here, while ones still in a distro can. */
+export type RuntimeWslProjectsNeedAppReason = 'in_distro' | 'moved'
+
+export const WSL_PROJECTS_NEED_APP_MESSAGES: Record<RuntimeWslProjectsNeedAppReason, string> = {
+  in_distro:
+    'This server has projects inside a WSL distro. WSL hosts run only in the Kairo app, so for ' +
+    'these projects use the Kairo app on this computer as the server instead of `kairo serve`.',
+  moved:
+    "The Kairo app moved some projects to a WSL host, and `kairo serve` can't open them. Stop " +
+    '`kairo serve` and open the Kairo app on this computer to use them.'
+}
+
 export type RuntimeBrowserUnavailableReason =
   | 'unconfigured'
   | 'driver_missing'
@@ -42,12 +58,17 @@ export type RuntimeDegradation = {
     | 'browser_unavailable'
     | typeof TERMINAL_UNAVAILABLE_ERROR_CODE
     | typeof TERMINAL_PERSISTENCE_UNAVAILABLE_CODE
+    | typeof WSL_PROJECTS_NEED_APP_CODE
   capability:
     | 'browser.headless.v1'
     | typeof TERMINAL_PTY_DEGRADATION_CAPABILITY
     | typeof TERMINAL_PERSISTENCE_DEGRADATION_CAPABILITY
+    | typeof WSL_PROJECTS_DEGRADATION_CAPABILITY
   message: string
-  reason?: RuntimeBrowserUnavailableReason | RuntimeTerminalUnavailableReason
+  reason?:
+    | RuntimeBrowserUnavailableReason
+    | RuntimeTerminalUnavailableReason
+    | RuntimeWslProjectsNeedAppReason
   /** Underlying error text when the host has one. Diagnostic only; never load-bearing. */
   detail?: string
 }

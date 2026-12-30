@@ -175,8 +175,12 @@ it('keeps the last known state, with its time, while Miotsu is away', async () =
 
 it('ties an objective step to its issue and the pull request Kairo saw it open', () => {
   const db = new OrchestrationDb(':memory:')
-  const run = db.createRun({ objective: 'Usage', coordinatorHandle: 't', coordinatorPaneKey: null })
-  const task = db.createTask({
+  const run = db.runs.createRun({
+    objective: 'Usage',
+    coordinatorHandle: 't',
+    coordinatorPaneKey: null
+  })
+  const task = db.tasks.createTask({
     runId: run.id,
     spec: 'SECRET line\nIdentifier: KAI-42',
     taskTitle: 'Add the page'

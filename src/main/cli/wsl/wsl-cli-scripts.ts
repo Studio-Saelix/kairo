@@ -1,5 +1,5 @@
-import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
-import { quotePowerShellLiteral } from '../../../shared/shell/launch/powershell-native-argument'
+import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
+import { quotePowerShellLiteral } from '#shared/shell/launch/powershell-native-argument'
 
 // Kairo-specific so a Kairo guest CLI never reads as ours and is never replaced.
 const MANAGED_MARKER = '# Kairo managed WSL CLI launcher'

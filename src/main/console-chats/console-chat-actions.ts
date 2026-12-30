@@ -57,7 +57,7 @@ export async function runChatAction(
   switch (action.do) {
     case 'chat.stop': {
       const { turnId } = action
-      const stopped = await host.cancel(caller, {
+      const stopped = await host.mutations.cancel(caller, {
         envelope: asked('agentSession.cancel', { turnId }),
         turnId
       })
@@ -68,7 +68,7 @@ export async function runChatAction(
       if (action.now) {
         return sendQueuedNow(host, sessionId, messageId)
       }
-      const taken = await host.queuedMessageDelete(caller, {
+      const taken = await host.queued.queuedMessageDelete(caller, {
         envelope: asked('agentSession.queuedMessageDelete', { messageId }),
         messageId
       })
@@ -101,7 +101,7 @@ export async function runChatAction(
         expectedEpoch,
         ...(files === undefined ? {} : { restoreFiles: true })
       }
-      const back = await host.rewind(caller, {
+      const back = await host.mutations.rewind(caller, {
         envelope: asked('agentSession.rewind', fields),
         ...fields
       })
@@ -126,7 +126,10 @@ export async function sendQueuedNow(
   if (!envelope) {
     return refusedBecause('not_found')
   }
-  const sent = await host.queuedMessageSend(callerFor({ sessionId }), { envelope, messageId })
+  const sent = await host.queued.queuedMessageSend(callerFor({ sessionId }), {
+    envelope,
+    messageId
+  })
   return sent.ok ? { ok: true } : refusedSaying('invalid', sent.refusal.message)
 }
 
@@ -155,6 +158,10 @@ function refusedRewind(reason: AgentSessionRewindReason | null): ConsoleOutcome 
       return refusedSaying('invalid', 'Kairo has no copy of the files from that moment.')
     case 'file-restore-failed':
       return refusedSaying('invalid', 'The files could not be restored, so nothing changed.')
+    case 'folder-changed':
+      return refusedBecause('changed')
+    case 'folder-unverified':
+      return refusedBecause('failed')
     case 'provider-refused':
     case 'proof-mismatch':
     case 'outcome-unknown':

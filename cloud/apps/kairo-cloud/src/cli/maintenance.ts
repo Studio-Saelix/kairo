@@ -10,7 +10,9 @@ async function main(): Promise<number> {
   try {
     databaseUrl = parseDatabaseUrl(process.env)
   } catch (error) {
-    if (!(error instanceof ConfigError)) throw error
+    if (!(error instanceof ConfigError)) {
+      throw error
+    }
     process.stderr.write(`${error.message}\n`)
     return 2
   }

@@ -258,7 +258,7 @@ export function completeObjectiveReview(
   },
   implementationTaskId: string
 ): string {
-  const task = context.db.createTask({
+  const task = context.db.tasks.createTask({
     runId: binding.runId,
     parentId: implementationTaskId,
     spec: objectiveReviewTaskSpec({
@@ -273,16 +273,16 @@ export function completeObjectiveReview(
       baseBranch: binding.baseBranch
     })
   })
-  const dispatch = context.db.createStartingWorkerDispatch({
+  const dispatch = context.db.workerStarts.createStartingWorkerDispatch({
     taskId: task.id,
     taskRunId: binding.runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'reviewer-test-agent' }
   })
-  context.db.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
+  context.db.workerAbandonment.abandonWorkerDispatch(dispatch.dispatch.id, 'test-runtime')
   const nonce = objectiveReviewTaskNonce(task)
-  context.db.updateTaskStatus(
+  context.db.taskStatus.updateTaskStatus(
     task.id,
     'completed',
     JSON.stringify({
@@ -307,6 +307,6 @@ export function completeObjectiveIssueTask(
   },
   result: unknown
 ): void {
-  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
+  context.db.taskStatus.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
   completeObjectiveReview(context, binding, binding.taskId)
 }

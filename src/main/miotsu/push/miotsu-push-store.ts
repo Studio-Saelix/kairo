@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 import { inCredentialFileOrder, stageCredentialFile } from '../../credentials/credential-file-io'
 import type { MiotsuPushReceivedObjective } from '../../../shared/miotsu/miotsu-push-types'
 
@@ -101,7 +102,7 @@ export class MiotsuPushStore {
     try {
       text = await readFile(this.path, 'utf-8')
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return null
       }
       throw error
@@ -197,8 +198,4 @@ function isReceivedObjective(value: unknown): value is MiotsuPushReceivedObjecti
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === 'object' && value !== null && !Array.isArray(value)
-}
-
-function isMissingFile(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 }

@@ -1,11 +1,19 @@
-/** Kairo's Claude status hooks as a plugin folder, for a Claude whose config folder Kairo never hooked. */
+/** Kairo's Claude status hooks as a plugin folder, for a Claude whose config folder has no Kairo hooks. */
 export const CLAUDE_HOOK_PLUGIN_DIR_ENV = 'ORCA_CLAUDE_HOOK_PLUGIN_DIR'
 
 export const CLAUDE_HOOK_PLUGIN_NAME = 'kairo-status-hooks'
 
-// Base64 of the fixed `$ProgressPreference='SilentlyContinue'; ` lead every Kairo -EncodedCommand hook starts with.
-const ORCA_ENCODED_HOOK_LEAD =
-  'JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9ACcAUwBpAGwAZQBuAHQAbAB5AEMAbwBuAHQAaQBuAHUAZQAnADsA'
+// Base64 of `$ProgressPreference=`, which every Kairo -EncodedCommand hook starts with.
+const ORCA_ENCODED_HOOK_LEAD = 'JABQAHIAbwBnAHIAZQBzAHMAUAByAGUAZgBlAHIAZQBuAGMAZQA9'
 
-/** Matches any Kairo-managed hook command in a settings file: script paths with either separator (JSON-escaped), the native .exe, encoded PowerShell. */
-export const CLAUDE_MANAGED_HOOK_COMMAND_PATTERN = String.raw`\.kairo.{1,2}agent-hooks|[\\/](?:Kairo|kairo)[\\/][^"\r\n]*kairo-agent-hook\.exe|-EncodedCommand ${ORCA_ENCODED_HOOK_LEAD}`
+/** Matches any Kairo-managed hook command in a settings file: script paths with either separator (JSON-escaped), the native .exe, encoded PowerShell.
+ * Kairo's statusLine must not match: it shares the script folder, and its command embeds an encoded branch run from `${SYSTEMROOT-}/System32`. */
+export const CLAUDE_MANAGED_HOOK_COMMAND_PATTERN = String.raw`\.kairo.{1,2}agent-hooks.{1,2}(kairo-)?claude-hook\.|kairo-agent-hook\.exe|[^}]/System32/[^}]*-EncodedCommand ${ORCA_ENCODED_HOOK_LEAD}`
+
+/** The same rule for findstr, which has no alternation or `{1,2}`. */
+export const CLAUDE_MANAGED_HOOK_FINDSTR_PATTERNS = [
+  '[.]kairo.agent-hooks.*claude-hook[.]',
+  '[.]kairo..agent-hooks..*claude-hook[.]',
+  'kairo-agent-hook[.]exe',
+  `[^}]/System32/[^}]*-EncodedCommand ${ORCA_ENCODED_HOOK_LEAD}`
+]

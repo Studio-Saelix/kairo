@@ -12,7 +12,7 @@ function normalizeApostrophes(input: string): string {
 }
 
 // Keep contractions/possessives from creating stray t/s words or branch segments.
-function removeIntraWordApostrophes(input: string): string {
+export function removeIntraWordApostrophes(input: string): string {
   return normalizeApostrophes(input).replace(/([\p{L}\p{N}])'(?=[\p{L}\p{N}])/gu, '$1')
 }
 
@@ -100,8 +100,11 @@ function getLinkedWorkItemTitleSubject(item: LinkedWorkItemTitle): string {
     .replace(/^#\d+\s*[:-]\s*/, '')
   // GitLab merge requests use !N, so #N can refer to a separate issue.
   const ownReference = item.number && item.type !== 'mr' ? `#${item.number}` : null
+  const ownParenthesized = item.number ? `(${item.number})` : null
   const subject = title.replace(/\([#!]?\d+\)|(?<!\S)#\d+(?!\S)/g, (reference) =>
-    reference.startsWith('(') || reference === ownReference ? '' : reference
+    /^\([#!]/.test(reference) || reference === ownReference || reference === ownParenthesized
+      ? ''
+      : reference
   )
   return subject === title ? title : subject.replace(/\s+/g, ' ').trim()
 }
@@ -179,8 +182,9 @@ function compactWorkItemTitle(title: string, item: WorkspaceIntentWorkItem): str
     title
       .trim()
       .replace(LEADING_WORK_ITEM_REFERENCE, '')
-      .replace(/\([#!]?\d+\)/g, '')
-      .replace(/^[^:]{1,32}:\s*/, '')
+      .replace(/\([#!]\d+\)/g, '')
+      // Why: a URL scheme colon (https://) or a 16:9 / 09:30 colon is subject text, not a "Bug:" style prefix.
+      .replace(/^(?![^:]{0,31}\d:\d)[^:]{1,32}:(?!\/\/)\s*/, '')
       .trim() || title
   if (item.number > 0) {
     // Only references to this item are redundant; bare numbers are title content (Node 18.2, 2 users).
@@ -190,6 +194,7 @@ function compactWorkItemTitle(title: string, item: WorkspaceIntentWorkItem): str
         `^${ownNumber}\\s*[:-]\\s+`,
         `(?<![\\w-])${WORK_ITEM_REFERENCE_KEYWORDS}[\\s-]*[#!]?${ownNumber}[\\s.:,-]*`,
         `\\[[#!]?${ownNumber}\\]`,
+        `\\(${ownNumber}\\)`,
         `(?:[#!]|(?<![\\w-])gh-)${ownNumber}`
       ].join('|'),
       'gi'
@@ -226,6 +231,26 @@ function workItemIdentity(item: WorkspaceIntentWorkItem): string {
   return `Issue ${item.number}`
 }
 
+const LEADING_TITLE_LABELS =
+  /^(?:(?:\[[^\]]*\]|\u3010[^\u3011]*\u3011|[\w-]+(?:\([^)]*\))?!?(?=[:\uff1a]))[:\uff1a]?\s*)+/
+
+// `[Bug]: 登录失败` would be named only `bug`.
+function onlyLabelSurvivesSlug(subject: string): boolean {
+  const text = subject.replace(LEADING_TITLE_LABELS, '')
+  return !/[a-z]/i.test(foldLatinAccents(text)) && /\p{L}/u.test(text)
+}
+
+function hasNonLatinLetters(text: string): boolean {
+  return Array.from(text).some(
+    (character) => /\p{L}/u.test(character) && !/\p{Script=Latin}/u.test(character)
+  )
+}
+
+function needsIssueIdentity(subject: string, seedName: string): boolean {
+  // A non-Latin title that leaves one Latin word (Ошибка API при входе -> api) still needs the item.
+  return onlyLabelSurvivesSlug(subject) || (hasNonLatinLetters(subject) && !seedName.includes('-'))
+}
+
 export function getLinkedWorkItemWorkspaceName(
   item: WorkspaceIntentWorkItem,
   options: WorkspaceSeedNameOptions = {}
@@ -237,7 +262,8 @@ export function getLinkedWorkItemWorkspaceName(
       .replace(new RegExp(`^${escapeRegex(identifier)}\\s*[:-]?\\s*`, 'i'), '')
       .trim()
   }
-  const displayName = [identifier, subject].filter(Boolean).join(' ') || workItemIdentity(item)
+  const identity = workItemIdentity(item)
+  const displayName = [identifier, subject].filter(Boolean).join(' ') || identity
   const seedName = applyJiraIssueKeyCasing(
     slugifyForWorkspaceName(displayName),
     item.provider === 'jira' || (!item.provider && !item.linearIdentifier)
@@ -245,8 +271,18 @@ export function getLinkedWorkItemWorkspaceName(
       : undefined,
     options.jiraIssueKeyCasing
   )
-  // Titles with no ASCII-sluggable text (CJK, Cyrillic, emoji) fall back to the item identity.
-  return { displayName, seedName: seedName || slugifyForWorkspaceName(workItemIdentity(item)) }
+  // Non-ASCII titles whose letters all drop out of the slug fall back to the item identity.
+  const lostLetters = !/[a-z]/i.test(seedName) && /\p{L}/u.test(displayName)
+  if (!seedName || lostLetters) {
+    return { displayName, seedName: slugifyForWorkspaceName(identity) }
+  }
+  return {
+    displayName,
+    seedName:
+      !identifier && needsIssueIdentity(subject, seedName)
+        ? slugifyForWorkspaceName(`${identity} ${seedName}`)
+        : seedName
+  }
 }
 
 function defaultActionForWorkItem(item: WorkspaceIntentWorkItem): string | null {

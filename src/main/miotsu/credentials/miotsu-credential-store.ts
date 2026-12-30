@@ -1,5 +1,6 @@
 import { readFile, rm } from 'node:fs/promises'
 import { join } from 'node:path'
+import { isFileMissing } from '../../../shared/errors/errno-code'
 import { inCredentialFileOrder, stageCredentialFile } from '../../credentials/credential-file-io'
 import {
   getSecretStore,
@@ -124,7 +125,7 @@ export class MiotsuCredentialStore {
       await readFile(this.credentialPath(key))
       return true
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return false
       }
       throw new MiotsuCredentialStoreError(
@@ -177,7 +178,7 @@ export class MiotsuCredentialStore {
     try {
       sealed = await readFile(this.credentialPath(key))
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return null
       }
       throw new MiotsuCredentialStoreError(
@@ -228,7 +229,7 @@ export class MiotsuCredentialStore {
     try {
       text = await readFile(this.connectionsPath(), 'utf-8')
     } catch (error) {
-      if (isMissingFile(error)) {
+      if (isFileMissing(error)) {
         return []
       }
       throw new MiotsuCredentialStoreError(
@@ -269,8 +270,4 @@ export class MiotsuCredentialStore {
 
 function defaultSecretStore(): SecretStore | null {
   return hasSecretStore() ? getSecretStore() : null
-}
-
-function isMissingFile(error: unknown): boolean {
-  return typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT'
 }

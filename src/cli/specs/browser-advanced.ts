@@ -1,39 +1,24 @@
 import type { CommandSpec } from '../discovery/command-spec'
 import { CLI_GLOBAL_FLAGS as GLOBAL_FLAGS } from '../../shared/cli/cli-argument-boundary'
 import { withBrowserPageTarget } from './browser-page-target'
+import { BROWSER_EXTENSION_SPECS } from './browser-extension'
 import { BROWSER_COOKIE_IMPORT_SPECS } from './browser-cookie-import'
 
 export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarget([
+  ...BROWSER_EXTENSION_SPECS,
   {
-    path: ['extension', 'list'],
-    summary: 'List installed browser extensions and their enabled state',
-    usage: 'kairo extension list [--profile <id>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'profile'],
-    notes: ['Desktop only. Defaults to the default browser profile on this Kairo host.']
-  },
-  {
-    path: ['extension', 'reload'],
-    summary: 'Reload an installed unpacked browser extension',
-    usage:
-      'kairo extension reload <extension-id> [--json] | orca extension reload --path <folder> [--json]',
-    positionalArgs: ['extension-id'],
-    allowedFlags: [...GLOBAL_FLAGS, 'extension-id', 'path'],
-    notes: [
-      'Desktop only. --path selects an already installed unpacked source folder; it never installs one.',
-      'Like the Settings reload button, this restarts the extension in every profile where it is enabled.'
-    ]
-  },
-  {
-    path: ['cookie', 'get'],
+    path: ['browser', 'cookie', 'get'],
+    retiredPaths: [['cookie', 'get']],
     summary: 'Get cookies for the active tab (optionally filter by URL)',
-    usage: 'kairo cookie get [--url <url>] [--worktree <selector>] [--json]',
+    usage: 'kairo browser cookie get [--url <url>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'url', 'worktree']
   },
   {
-    path: ['cookie', 'set'],
+    path: ['browser', 'cookie', 'set'],
+    retiredPaths: [['cookie', 'set']],
     summary: 'Set a cookie',
     usage:
-      'kairo cookie set --name <n> --value <v> [--domain <d>] [--path <p>] [--secure] [--httpOnly] [--sameSite <s>] [--expires <epoch>] [--worktree <selector>] [--json]',
+      'kairo browser cookie set --name <n> --value <v> [--domain <d>] [--path <p>] [--secure] [--httpOnly] [--sameSite <s>] [--expires <epoch>] [--worktree <selector>] [--json]',
     allowedFlags: [
       ...GLOBAL_FLAGS,
       'name',
@@ -49,222 +34,263 @@ export const BROWSER_ADVANCED_COMMAND_SPECS: CommandSpec[] = withBrowserPageTarg
     booleanFlags: ['secure', 'httpOnly']
   },
   {
-    path: ['cookie', 'delete'],
+    path: ['browser', 'cookie', 'delete'],
+    retiredPaths: [['cookie', 'delete']],
     destructive: true,
     summary: 'Delete a cookie by name',
     usage:
-      'kairo cookie delete --name <n> [--domain <d>] [--url <u>] [--worktree <selector>] [--json]',
+      'kairo browser cookie delete --name <n> [--domain <d>] [--url <u>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'domain', 'url', 'worktree']
   },
   ...BROWSER_COOKIE_IMPORT_SPECS,
   {
-    path: ['viewport'],
+    path: ['browser', 'viewport'],
+    retiredPaths: [['viewport']],
     summary: 'Set browser viewport size; it holds across loads and pane resizes until --reset',
     usage:
-      'kairo viewport (--width <w> --height <h> [--scale <n>] [--mobile] | --reset) [--worktree <selector>] [--json]',
+      'kairo browser viewport (--width <w> --height <h> [--scale <n>] [--mobile] | --reset) [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'width', 'height', 'scale', 'mobile', 'reset', 'worktree'],
     booleanFlags: ['reset']
   },
   {
-    path: ['geolocation'],
+    path: ['browser', 'geolocation'],
+    retiredPaths: [['geolocation']],
     summary: 'Override browser geolocation',
     usage:
-      'kairo geolocation --latitude <lat> --longitude <lon> [--accuracy <n>] [--worktree <selector>] [--json]',
+      'kairo browser geolocation --latitude <lat> --longitude <lon> [--accuracy <n>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'latitude', 'longitude', 'accuracy', 'worktree']
   },
   {
-    path: ['intercept', 'enable'],
+    path: ['browser', 'intercept', 'enable'],
+    retiredPaths: [['intercept', 'enable']],
     summary: 'Enable request interception (pause matching requests)',
-    usage: 'kairo intercept enable [--patterns <glob,...>] [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser intercept enable [--patterns <glob,...>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'patterns', 'worktree']
   },
   {
-    path: ['intercept', 'disable'],
+    path: ['browser', 'intercept', 'disable'],
+    retiredPaths: [['intercept', 'disable']],
     summary: 'Disable request interception',
-    usage: 'kairo intercept disable [--worktree <selector>] [--json]',
+    usage: 'kairo browser intercept disable [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['intercept', 'list'],
+    path: ['browser', 'intercept', 'list'],
+    retiredPaths: [['intercept', 'list']],
     summary: 'List paused (intercepted) requests',
-    usage: 'kairo intercept list [--worktree <selector>] [--json]',
+    usage: 'kairo browser intercept list [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['capture', 'start'],
+    path: ['browser', 'capture', 'start'],
+    retiredPaths: [['capture', 'start']],
     summary: 'Start capturing console and network events',
-    usage: 'kairo capture start [--worktree <selector>] [--json]',
+    usage: 'kairo browser capture start [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['capture', 'stop'],
+    path: ['browser', 'capture', 'stop'],
+    retiredPaths: [['capture', 'stop']],
     summary: 'Stop capturing console and network events',
-    usage: 'kairo capture stop [--worktree <selector>] [--json]',
+    usage: 'kairo browser capture stop [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['console'],
+    path: ['browser', 'console'],
+    retiredPaths: [['console']],
     summary: 'Show captured console log entries',
-    usage: 'kairo console [--limit <n>] [--worktree <selector>] [--json]',
+    usage: 'kairo browser console [--limit <n>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'limit', 'worktree']
   },
   {
-    path: ['network'],
+    path: ['browser', 'network'],
+    retiredPaths: [['network']],
     summary: 'Show captured network requests',
-    usage: 'kairo network [--limit <n>] [--worktree <selector>] [--json]',
+    usage: 'kairo browser network [--limit <n>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'limit', 'worktree']
   },
   {
-    path: ['dblclick'],
+    path: ['browser', 'dblclick'],
+    retiredPaths: [['dblclick']],
     summary: 'Double-click element by ref or CSS/XPath selector',
     usage:
-      'kairo dblclick (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
+      'kairo browser dblclick (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'element', 'selector', 'worktree']
   },
   {
-    path: ['forward'],
+    path: ['browser', 'forward'],
+    retiredPaths: [['forward']],
     summary: 'Navigate forward in browser history',
-    usage: 'kairo forward [--worktree <selector>] [--json]',
+    usage: 'kairo browser forward [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['scrollintoview'],
+    path: ['browser', 'scrollintoview'],
+    retiredPaths: [['scrollintoview']],
     summary: 'Scroll element into view',
     usage:
-      'kairo scrollintoview (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
+      'kairo browser scrollintoview (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'element', 'selector', 'worktree']
   },
   {
-    path: ['get'],
+    path: ['browser', 'get'],
+    retiredPaths: [['get']],
     summary: 'Get element property (text, html, value, url, title, count, box)',
     usage:
-      'kairo get --what <property> [--element <ref|selector> | --selector <css|xpath>] [--worktree <selector>] [--json]',
+      'kairo browser get --what <property> [--element <ref|selector> | --selector <css|xpath>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'what', 'element', 'selector', 'worktree']
   },
   {
-    path: ['is'],
+    path: ['browser', 'is'],
+    retiredPaths: [['is']],
     summary: 'Check element state (visible, enabled, checked)',
     usage:
-      'kairo is --what <state> (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
+      'kairo browser is --what <state> (--element <ref|selector> | --selector <css|xpath>) [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'what', 'element', 'selector', 'worktree']
   },
   {
-    path: ['inserttext'],
+    path: ['browser', 'inserttext'],
+    retiredPaths: [['inserttext']],
     summary: 'Insert text without key events',
-    usage: 'kairo inserttext --text <text> [--worktree <selector>] [--json]',
+    usage: 'kairo browser inserttext --text <text> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'worktree']
   },
   {
-    path: ['find'],
+    path: ['browser', 'find'],
+    retiredPaths: [['find']],
     summary: 'Find element by semantic locator and perform action',
     usage:
-      'kairo find --locator <type> --value <text> --action <action> [--text <text>] [--worktree <selector>] [--json]',
+      'kairo browser find --locator <type> --value <text> --action <action> [--text <text>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'locator', 'value', 'action', 'text', 'worktree']
   },
   {
-    path: ['set', 'device'],
+    path: ['browser', 'set', 'device'],
+    retiredPaths: [['set', 'device']],
     summary: 'Emulate a device',
-    usage: 'kairo set device --name <device> [--worktree <selector>] [--json]',
+    usage: 'kairo browser set device --name <device> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'name', 'worktree']
   },
   {
-    path: ['set', 'offline'],
+    path: ['browser', 'set', 'offline'],
+    retiredPaths: [['set', 'offline']],
     summary: 'Toggle offline mode',
-    usage: 'kairo set offline [--state <on|off>] [--worktree <selector>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'state', 'worktree']
+    usage: 'kairo browser set offline [--state <on|off>] [--worktree <selector>] [--json]',
+    allowedFlags: [...GLOBAL_FLAGS, 'state', 'worktree'],
+    notes: [
+      'If Chromium stays open after an orcad crash, run kairo browser set offline --state off to reconnect or use --state on to keep it offline.'
+    ]
   },
   {
-    path: ['set', 'headers'],
+    path: ['browser', 'set', 'headers'],
+    retiredPaths: [['set', 'headers']],
     summary: 'Set extra HTTP headers',
-    usage: 'kairo set headers --headers <json> [--worktree <selector>] [--json]',
+    usage: 'kairo browser set headers --headers <json> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'headers', 'worktree']
   },
   {
-    path: ['set', 'credentials'],
+    path: ['browser', 'set', 'credentials'],
+    retiredPaths: [['set', 'credentials']],
     summary: 'Set HTTP auth credentials',
-    usage: 'kairo set credentials --user <user> --pass <pass> [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser set credentials --user <user> --pass <pass> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'user', 'pass', 'worktree']
   },
   {
-    path: ['set', 'media'],
+    path: ['browser', 'set', 'media'],
+    retiredPaths: [['set', 'media']],
     summary:
       'Set color scheme and reduced motion preferences (omitted ones reset to no preference)',
     usage:
-      'kairo set media [--color-scheme <dark|light>] [--reduced-motion <reduce|no-preference>] [--worktree <selector>] [--json]',
+      'kairo browser set media [--color-scheme <dark|light>] [--reduced-motion <reduce|no-preference>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'color-scheme', 'reduced-motion', 'worktree']
   },
   {
-    path: ['clipboard', 'read'],
+    path: ['browser', 'clipboard', 'read'],
+    retiredPaths: [['clipboard', 'read']],
     summary: 'Read clipboard contents',
-    usage: 'kairo clipboard read [--worktree <selector>] [--json]',
+    usage: 'kairo browser clipboard read [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['clipboard', 'write'],
+    path: ['browser', 'clipboard', 'write'],
+    retiredPaths: [['clipboard', 'write']],
     summary: 'Write text to clipboard',
-    usage: 'kairo clipboard write --text <text> [--worktree <selector>] [--json]',
+    usage: 'kairo browser clipboard write --text <text> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'worktree']
   },
   {
-    path: ['dialog', 'accept'],
+    path: ['browser', 'dialog', 'accept'],
+    retiredPaths: [['dialog', 'accept']],
     summary: 'Accept a browser dialog',
-    usage: 'kairo dialog accept [--text <text>] [--worktree <selector>] [--json]',
+    usage: 'kairo browser dialog accept [--text <text>] [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'text', 'worktree']
   },
   {
-    path: ['dialog', 'dismiss'],
+    path: ['browser', 'dialog', 'dismiss'],
+    retiredPaths: [['dialog', 'dismiss']],
     summary: 'Dismiss a browser dialog',
-    usage: 'kairo dialog dismiss [--worktree <selector>] [--json]',
+    usage: 'kairo browser dialog dismiss [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['storage', 'local', 'get'],
+    path: ['browser', 'storage', 'local', 'get'],
+    retiredPaths: [['storage', 'local', 'get']],
     summary: 'Get a localStorage value by key',
-    usage: 'kairo storage local get --key <key> [--worktree <selector>] [--json]',
+    usage: 'kairo browser storage local get --key <key> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'worktree']
   },
   {
-    path: ['storage', 'local', 'set'],
+    path: ['browser', 'storage', 'local', 'set'],
+    retiredPaths: [['storage', 'local', 'set']],
     summary: 'Set a localStorage value',
-    usage: 'kairo storage local set --key <key> --value <value> [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser storage local set --key <key> --value <value> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'value', 'worktree']
   },
   {
-    path: ['storage', 'local', 'clear'],
+    path: ['browser', 'storage', 'local', 'clear'],
+    retiredPaths: [['storage', 'local', 'clear']],
     destructive: true,
     summary: 'Clear all localStorage',
-    usage: 'kairo storage local clear [--worktree <selector>] [--json]',
+    usage: 'kairo browser storage local clear [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['storage', 'session', 'get'],
+    path: ['browser', 'storage', 'session', 'get'],
+    retiredPaths: [['storage', 'session', 'get']],
     summary: 'Get a sessionStorage value by key',
-    usage: 'kairo storage session get --key <key> [--worktree <selector>] [--json]',
+    usage: 'kairo browser storage session get --key <key> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'worktree']
   },
   {
-    path: ['storage', 'session', 'set'],
+    path: ['browser', 'storage', 'session', 'set'],
+    retiredPaths: [['storage', 'session', 'set']],
     summary: 'Set a sessionStorage value',
-    usage: 'kairo storage session set --key <key> --value <value> [--worktree <selector>] [--json]',
+    usage:
+      'kairo browser storage session set --key <key> --value <value> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'key', 'value', 'worktree']
   },
   {
-    path: ['storage', 'session', 'clear'],
+    path: ['browser', 'storage', 'session', 'clear'],
+    retiredPaths: [['storage', 'session', 'clear']],
     destructive: true,
     summary: 'Clear all sessionStorage',
-    usage: 'kairo storage session clear [--worktree <selector>] [--json]',
+    usage: 'kairo browser storage session clear [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
-    path: ['download'],
+    path: ['browser', 'download'],
+    retiredPaths: [['download']],
     summary: 'Download a file by clicking a selector',
-    usage: 'kairo download --selector <ref> --path <path> [--worktree <selector>] [--json]',
+    usage: 'kairo browser download --selector <ref> --path <path> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'selector', 'path', 'worktree']
   },
   {
-    path: ['highlight'],
+    path: ['browser', 'highlight'],
+    retiredPaths: [['highlight']],
     summary: 'Highlight an element by selector',
-    usage: 'kairo highlight --selector <ref> [--worktree <selector>] [--json]',
+    usage: 'kairo browser highlight --selector <ref> [--worktree <selector>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'selector', 'worktree']
   }
 ])

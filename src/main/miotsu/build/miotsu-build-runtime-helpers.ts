@@ -88,7 +88,7 @@ export async function listBuildProjects(
   runtime: OrcaRuntimeService
 ): Promise<readonly { repoId: string; displayName: string; origin: string | null }[]> {
   const projects: { repoId: string; displayName: string; origin: string | null }[] = []
-  for (const repo of runtime.listRepos()) {
+  for (const repo of runtime.parts.catalog.listRepos()) {
     const origin = await originIdentity(repo)
     projects.push({
       repoId: repo.id,
@@ -182,7 +182,7 @@ export async function repositoryCandidates(
   repoIds: readonly string[]
 ): Promise<readonly Candidate[]> {
   const wanted = new Set(repoIds)
-  const repos = runtime.listRepos().filter((repo) => wanted.has(repo.id))
+  const repos = runtime.parts.catalog.listRepos().filter((repo) => wanted.has(repo.id))
   const candidates: Candidate[] = []
   for (const repo of repos) {
     const local = getRepoExecutionHostId(repo) === 'local'

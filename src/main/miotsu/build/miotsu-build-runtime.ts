@@ -50,7 +50,7 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
     },
     findWorkspaceByBranch: async (branch) => {
       try {
-        const listed = await runtime.listWorkspaceReferences(`branch:${branch}`)
+        const listed = await runtime.parts.catalog.listWorkspaceReferences(`branch:${branch}`)
         return {
           workspaceId: listed.worktree.id,
           path: listed.worktree.path,
@@ -62,7 +62,7 @@ export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBui
       }
     },
     createWorkspace: async (input) => {
-      const result = await runtime.createManagedWorktree({
+      const result = await runtime.parts.workspaceCreation.createManagedWorktree({
         repoSelector: input.repo.repoId,
         name: input.name,
         nameWasGenerated: false,

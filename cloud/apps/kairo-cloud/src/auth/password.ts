@@ -54,9 +54,13 @@ export function serializePasswordHash(salt: Buffer, hash: Buffer): string {
 
 export function parsePasswordHash(stored: string): PasswordHash | null {
   const [format, N, r, p, keylen, salt, hash] = stored.split('$')
-  if (format !== 'scrypt' || !salt || !hash) return null
+  if (format !== 'scrypt' || !salt || !hash) {
+    return null
+  }
   const params = { N: Number(N), r: Number(r), p: Number(p), keylen: Number(keylen) }
-  if (![params.N, params.r, params.p, params.keylen].every(Number.isSafeInteger)) return null
+  if (![params.N, params.r, params.p, params.keylen].every(Number.isSafeInteger)) {
+    return null
+  }
   return {
     format,
     params,
@@ -73,7 +77,9 @@ export async function hashPassword(password: string): Promise<string> {
 // Constant-time over equal-length digests; a malformed stored hash is a failed verification.
 export async function verifyPassword(password: string, stored: string): Promise<boolean> {
   const parsed = parsePasswordHash(stored)
-  if (!parsed) return false
+  if (!parsed) {
+    return false
+  }
   const derived = await derive(password, parsed.salt, {
     N: parsed.params.N,
     r: parsed.params.r,

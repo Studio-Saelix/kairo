@@ -9,7 +9,20 @@ import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, Outside, PageHead, Section } from './page-parts.js'
 import { PullRequests } from './pull-requests.js'
 import { AnswerTrack, Answers, questionKey, questionText, sentAnswer } from './question-answers.js'
-import { blockerOf, botName, findWork, hostWord, isClosed, isInLine, issuesIn, ownerLabel, shortKey, stamp, tasksOf, toolOf } from './work-data.js'
+import {
+  blockerOf,
+  botName,
+  findWork,
+  hostWord,
+  isClosed,
+  isInLine,
+  issuesIn,
+  ownerLabel,
+  shortKey,
+  stamp,
+  tasksOf,
+  toolOf
+} from './work-data.js'
 import { WorkFlow } from './work-flow.js'
 import { Story, WorkRows } from './work-parts.js'
 import { STAGES, currentStage } from './work-stages.js'
@@ -40,10 +53,17 @@ function Help({ entry }: { entry: WorkEntry }): ReactNode {
   const why = whyNoActions(data, machineId)
   const name = botId === undefined ? undefined : (botName(data, machineId, botId) ?? 'the bot')
   if (botId === undefined) {
-    return <p className="muted">Its host doesn’t say which bot works on it, so there is nobody to message.</p>
+    return (
+      <p className="muted">
+        Its host doesn’t say which bot works on it, so there is nobody to message.
+      </p>
+    )
   }
   const tell = async (text: string): Promise<void> => {
-    const result = await act({ do: 'bot.message', botId, text }, { done: `${name} has your message.` })
+    const result = await act(
+      { do: 'bot.message', botId, text },
+      { done: `${name} has your message.` }
+    )
     if (result.ok) {
       setSaid(text)
     }
@@ -160,7 +180,10 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
     <>
       <PageHead
         title={entry.title}
-        lede={[projectOf(data, entry), entry.kind === 'objective' ? `${toolOf(entry)} objective` : ownerLabel(data, entry)]
+        lede={[
+          projectOf(data, entry),
+          entry.kind === 'objective' ? `${toolOf(entry)} objective` : ownerLabel(data, entry)
+        ]
           .filter(Boolean)
           .join(', ')}
         end={

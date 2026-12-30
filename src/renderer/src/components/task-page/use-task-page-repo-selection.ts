@@ -1,4 +1,6 @@
-import type { TaskPageStoreBindingsModel } from './use-task-page-store-bindings'
+import { recomputeOn } from '@/lib/recompute-on'
+import type { TaskPageGroups } from './task-page-groups'
+import { appStoreActions } from '@/store/actions'
 import { useMemo, useState, useRef, useEffect, useCallback } from 'react'
 import {
   getTaskEligibleRepos,
@@ -32,12 +34,26 @@ import { getTaskPageRepoSourceContext } from '../../lib/work-items/task-repo-sou
 import { runtimeTargetForOwnerEnvironment } from '@/runtime/rpc/targets/runtime-client-target'
 import { miotsuTargetKey } from '@/runtime/miotsu/runtime-miotsu-client'
 import { useMiotsuTaskConnection } from './miotsu/use-miotsu-task-connection'
-export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
+
+const readLocalizedOptions = () => ({
+  sourceOptions: getSourceOptions(),
+  githubModeButtons: getGitHubModeButtons(),
+  linearModeOptions: getLinearModeOptions(),
+  jiraPresets: getJiraPresets(),
+  gitLabIssueFilters: getGitLabIssueFilters(),
+  gitLabMRFilters: getGitLabMRFilters(),
+  linearViewOptions: getLinearViewOptions(),
+  linearGroupOptions: getLinearGroupOptions(),
+  linearOrderOptions: getLinearOrderOptions(),
+  linearDisplayPropertyOptions: getLinearDisplayProperties()
+})
+
+export function useTaskPageRepoSelection(
+  groups: Pick<TaskPageGroups, 'taskPage' | 'repoCatalog' | 'providerStatus'>
+) {
+  const { languageRevision, settings, pageData } = groups.taskPage
+  const { repos } = groups.repoCatalog
   const {
-    settings,
-    pageData,
-    repos,
-    updateSettings,
     linearStatus,
     preflightStatus,
     jiraStatus,
@@ -48,7 +64,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     miotsuStatusContextKey,
     checkMiotsuConnection,
     providerRuntimeContextKey
-  } = model
+  } = groups.providerStatus
+  const { updateSettings } = appStoreActions
   const eligibleRepos = useMemo(() => getTaskEligibleRepos(repos), [repos])
 
   const resolvedInitialSelection = useMemo<ReadonlySet<string>>(
@@ -104,7 +121,7 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
   )
 
   // Reuse this provider-independent key while GitLab supplies no projectRef; adding one requires GitLab provider identity in the key.
-  const selectedReposKey = useMemo(
+  const repoSelectionKey = useMemo(
     () => buildSelectedReposKey(selectedRepos, (r) => getTaskPageRepoSourceContext(r, 'github')),
     [selectedRepos]
   )
@@ -170,16 +187,8 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
       preflightStatus?.glab?.installed
     ]
   )
-  const sourceOptions = getSourceOptions()
-  const githubModeButtons = getGitHubModeButtons()
-  const linearModeOptions = getLinearModeOptions()
-  const jiraPresets = getJiraPresets()
-  const gitLabIssueFilters = getGitLabIssueFilters()
-  const gitLabMRFilters = getGitLabMRFilters()
-  const linearViewOptions = getLinearViewOptions()
-  const linearGroupOptions = getLinearGroupOptions()
-  const linearOrderOptions = getLinearOrderOptions()
-  const linearDisplayPropertyOptions = getLinearDisplayProperties()
+  const localizedOptions = recomputeOn([languageRevision], readLocalizedOptions)
+  const { sourceOptions } = localizedOptions
   const visibleSourceOptions = useMemo(
     () => sourceOptions.filter((source) => visibleTaskProviders.includes(source.id)),
     [sourceOptions, visibleTaskProviders]
@@ -210,88 +219,41 @@ export function useTaskPageRepoSelection(model: TaskPageStoreBindingsModel) {
     [defaultTaskSource, preferredVisibleTaskProviders, updateSettings]
   )
 
-  // Seed preset/query synchronously to avoid a throwaway initial empty-query request.
-  // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: every added field is assigned below before the model is returned.
-  const nextModel = model as typeof model & {
-    eligibleRepos: typeof eligibleRepos
-    resolvedInitialSelection: typeof resolvedInitialSelection
-    repoSelection: typeof repoSelection
-    setRepoSelection: typeof setRepoSelection
-    taskPickerGroups: typeof taskPickerGroups
-    taskPickerRepos: typeof taskPickerRepos
-    prevTaskPickerCountRef: typeof prevTaskPickerCountRef
-    selectedRepos: typeof selectedRepos
-    selectedReposKey: typeof selectedReposKey
-    primaryRepo: typeof primaryRepo
-    linearWorkspaces: typeof linearWorkspaces
-    selectedLinearWorkspaceId: typeof selectedLinearWorkspaceId
-    selectedLinearWorkspace: typeof selectedLinearWorkspace
-    jiraSites: typeof jiraSites
-    selectedJiraSiteId: typeof selectedJiraSiteId
-    selectedJiraSite: typeof selectedJiraSite
-    miotsuTarget: typeof miotsuTarget
-    miotsuContextKey: typeof miotsuContextKey
-    miotsuStatusCurrent: typeof miotsuStatusCurrent
-    miotsuTaskConnections: typeof miotsuTaskConnections
-    miotsuConnection: typeof miotsuConnection
-    miotsuConnected: typeof miotsuConnected
-    selectMiotsuConnection: typeof selectMiotsuConnection
-    preferredVisibleTaskProviders: typeof preferredVisibleTaskProviders
-    defaultTaskSource: typeof defaultTaskSource
-    visibleTaskProviders: typeof visibleTaskProviders
-    sourceOptions: typeof sourceOptions
-    githubModeButtons: typeof githubModeButtons
-    linearModeOptions: typeof linearModeOptions
-    jiraPresets: typeof jiraPresets
-    gitLabIssueFilters: typeof gitLabIssueFilters
-    gitLabMRFilters: typeof gitLabMRFilters
-    linearViewOptions: typeof linearViewOptions
-    linearGroupOptions: typeof linearGroupOptions
-    linearOrderOptions: typeof linearOrderOptions
-    linearDisplayPropertyOptions: typeof linearDisplayPropertyOptions
-    visibleSourceOptions: typeof visibleSourceOptions
-    hideTaskSource: typeof hideTaskSource
-  }
-  nextModel.eligibleRepos = eligibleRepos
-  nextModel.resolvedInitialSelection = resolvedInitialSelection
-  nextModel.repoSelection = repoSelection
-  nextModel.setRepoSelection = setRepoSelection
-  nextModel.taskPickerGroups = taskPickerGroups
-  nextModel.taskPickerRepos = taskPickerRepos
-  nextModel.prevTaskPickerCountRef = prevTaskPickerCountRef
-  nextModel.selectedRepos = selectedRepos
-  nextModel.selectedReposKey = selectedReposKey
-  nextModel.primaryRepo = primaryRepo
-  nextModel.linearWorkspaces = linearWorkspaces
-  nextModel.selectedLinearWorkspaceId = selectedLinearWorkspaceId
-  nextModel.selectedLinearWorkspace = selectedLinearWorkspace
-  nextModel.jiraSites = jiraSites
-  nextModel.selectedJiraSiteId = selectedJiraSiteId
-  nextModel.selectedJiraSite = selectedJiraSite
-  nextModel.preferredVisibleTaskProviders = preferredVisibleTaskProviders
-  nextModel.defaultTaskSource = defaultTaskSource
-  nextModel.visibleTaskProviders = visibleTaskProviders
-  nextModel.sourceOptions = sourceOptions
-  nextModel.githubModeButtons = githubModeButtons
-  nextModel.linearModeOptions = linearModeOptions
-  nextModel.jiraPresets = jiraPresets
-  nextModel.gitLabIssueFilters = gitLabIssueFilters
-  nextModel.gitLabMRFilters = gitLabMRFilters
-  nextModel.linearViewOptions = linearViewOptions
-  nextModel.linearGroupOptions = linearGroupOptions
-  nextModel.linearOrderOptions = linearOrderOptions
-  nextModel.linearDisplayPropertyOptions = linearDisplayPropertyOptions
-  nextModel.visibleSourceOptions = visibleSourceOptions
-  nextModel.hideTaskSource = hideTaskSource
   return {
-    ...nextModel,
-    miotsuTarget,
-    miotsuContextKey,
-    miotsuStatusCurrent,
-    miotsuTaskConnections,
-    miotsuConnection,
-    miotsuConnected,
-    selectMiotsuConnection
+    repoScope: {
+      eligibleRepos,
+      resolvedInitialSelection,
+      repoSelection,
+      setRepoSelection,
+      taskPickerGroups,
+      taskPickerRepos,
+      selectedRepos,
+      repoSelectionKey,
+      primaryRepo
+    },
+    accountScope: {
+      linearWorkspaces,
+      selectedLinearWorkspaceId,
+      selectedLinearWorkspace,
+      jiraSites,
+      selectedJiraSiteId,
+      selectedJiraSite
+    },
+    listOptions: {
+      defaultTaskSource,
+      visibleTaskProviders,
+      ...localizedOptions,
+      visibleSourceOptions,
+      hideTaskSource
+    },
+    miotsuScope: {
+      miotsuTarget,
+      miotsuContextKey,
+      miotsuStatusCurrent,
+      miotsuTaskConnections,
+      miotsuConnection,
+      miotsuConnected,
+      selectMiotsuConnection
+    }
   }
 }
-export type TaskPageRepoSelectionModel = ReturnType<typeof useTaskPageRepoSelection>

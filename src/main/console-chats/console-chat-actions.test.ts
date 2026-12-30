@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import { ConsoleChatFilesSchema } from '../../../cloud/packages/connector-contract/src/console-chat-messages'
-import { makeTestBot } from '../../shared/bots/bot.test-fixture'
+import { makeTestBot } from '../../shared/bots/core/bot.test-fixture'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
 import { runChatAction, type ChatAction } from './console-chat-actions'
 
@@ -13,7 +13,12 @@ const calls = {
 }
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the actions under test call only these.
 const host = {
-  ...calls,
+  mutations: { cancel: calls.cancel, rewind: calls.rewind },
+  queued: {
+    queuedMessageSend: calls.queuedMessageSend,
+    queuedMessageDelete: calls.queuedMessageDelete
+  },
+  listRestoreForRewind: calls.listRestoreForRewind,
   deps: { store: { getConversation: () => ({ currentFence: 3 }) } }
 } as unknown as StructuredAgentSessionHost
 const open = vi.fn(async () => ({ ok: true as const }))

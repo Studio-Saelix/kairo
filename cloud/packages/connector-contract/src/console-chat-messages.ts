@@ -122,7 +122,9 @@ export const ConsoleChatStateSchema = z.object({
   queued: z.array(z.object({ id: Id, text: z.string().max(L.queuedText) })).max(L.queued),
   // The bot's chats, newest first. The home one is where messages go when none is named.
   chats: z
-    .array(z.object({ id: Id, title: z.string().max(L.title).nullable(), at: At, home: z.boolean() }))
+    .array(
+      z.object({ id: Id, title: z.string().max(L.title).nullable(), at: At, home: z.boolean() })
+    )
     .max(L.chats),
   // Older items than these are only on the machine.
   hasOlder: z.boolean()

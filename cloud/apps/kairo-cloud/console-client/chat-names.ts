@@ -66,7 +66,8 @@ export function chatNames(data: ConsoleData, bot: Target): NameFinder {
     }
   }
   const byNumber = (number: string | undefined): PreviewEntity | undefined => {
-    const [one, other] = (number === undefined ? undefined : numbers.get(number)?.meant.values()) ?? []
+    const [one, other] =
+      (number === undefined ? undefined : numbers.get(number)?.meant.values()) ?? []
     return other === undefined ? one : undefined
   }
   // Longer names first, so a title wins over a shorter one inside it.

@@ -1,0 +1,26 @@
+# Cloud files over the size cap, with their code lines (not blank, not comment).
+# This is a RATCHET: sizes may only go DOWN. Split the file instead of raising one.
+# Prune after a fix: pnpm check:ratchets cloud-file-size --prune
+
+1441 cloud/apps/kairo-cloud/scripts/e2e-protocol.mjs
+587 cloud/apps/kairo-cloud/src/artifacts/artifact-service.ts
+718 cloud/apps/kairo-cloud/src/connector/connector-service.ts
+879 cloud/apps/kairo-cloud/src/connector/connector.postgres.test.ts
+615 cloud/apps/kairo-cloud/src/console/console-service.ts
+1036 cloud/apps/kairo-cloud/src/console/console.postgres.test.ts
+971 cloud/apps/kairo-cloud/src/identity/identity-service.ts
+590 cloud/apps/kairo-cloud/src/identity/identity-store.ts
+978 cloud/apps/kairo-cloud/src/identity/identity.postgres.test.ts
+1309 cloud/apps/kairo-cloud/src/skills/skill-service.ts
+589 cloud/apps/kairo-cloud/src/skills/skill-store.ts
+1585 cloud/apps/kairo-cloud/src/skills/skills.postgres.test.ts
+813 cloud/apps/kairo-cloud/src/teams/two-teams.postgres.test.ts
+502 cloud/apps/kairo-cloud/src/webhooks/github-webhook-store.ts
+1005 cloud/apps/kairo-cloud/src/webhooks/github-webhook.postgres.test.ts
+762 cloud/apps/relay-edge/src/splice-relay.ts
+653 cloud/apps/relay/src/assignment/assignment-store.ts
+767 cloud/apps/relay/src/assignment/reserve-placement/reserve-assignment.ts
+747 cloud/apps/relay/src/cell/seats/shadow-seat-directory.ts
+888 cloud/apps/relay/src/credentials/credential-store.ts
+815 cloud/apps/relay/src/observability/relay-observability.ts
+615 cloud/packages/cloud-database/src/cloud-database.ts

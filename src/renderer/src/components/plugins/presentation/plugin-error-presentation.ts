@@ -1,9 +1,15 @@
 // @protected-copy: install refusals and trust-event errors.
 import { translate } from '@/i18n/i18n'
 import type { Translate } from '@/i18n/use-translate'
+import { errorMessage } from '../../../../../shared/errors/error-message'
+import { isGitConnectionFailure } from '#shared/git/remotes/git-access-failure'
 
 function errorText(cause: unknown): string {
-  return (cause instanceof Error ? cause.message : String(cause)).toLowerCase()
+  return errorMessage(cause).toLowerCase()
+}
+
+function requiresDifferentVersion(detail: string): boolean {
+  return detail.includes('requires kairo') || detail.includes('requires orca')
 }
 
 export function pluginInstallErrorMessage(cause: unknown): string {
@@ -20,7 +26,7 @@ export function pluginInstallErrorMessage(cause: unknown): string {
       'orca-plugin.json is invalid. Ask the plugin author to fix the manifest.'
     )
   }
-  if (detail.includes('requires orca')) {
+  if (requiresDifferentVersion(detail)) {
     return translate(
       'auto.components.settings.pluginError.incompatible',
       'This plugin requires a different Kairo version.'
@@ -47,10 +53,20 @@ export function pluginInstallErrorMessage(cause: unknown): string {
   // Why: a fork of an official template keeps its reserved id/publisher, and this refusal used to
   // fall through to a generic failure with no hint to rename (#12598). Checked before the Git
   // heuristic because a reserved key such as `github.x` contains "git".
-  if (detail.includes('reserved for official orca plugins')) {
+  if (
+    detail.includes('reserved for official kairo plugins') ||
+    detail.includes('reserved for official orca plugins')
+  ) {
     return translate(
       'auto.components.settings.pluginError.installReservedIdentity',
       'This plugin uses a name reserved for the official Orca plugin catalog. For your own copy or fork, change "id" in orca-plugin.json so it doesn’t start with "orca-", and set "publisher" to your own name.'
+    )
+  }
+  // Why before the Git heuristic: SSH follows a failed connection with a line about access rights.
+  if (isGitConnectionFailure(detail)) {
+    return translate(
+      'auto.components.settings.pluginInstallAction.downloadFailed',
+      'Couldn’t download. Check your connection.'
     )
   }
   if (/(git|repository|fetch|clone|checkout|remote)/.test(detail)) {
@@ -73,7 +89,7 @@ export function invalidPluginErrorMessage(
 ): string {
   const detail = detailValue.toLowerCase()
   // Why everything but a version gap: the user of an installed copy can't fix its files.
-  if (installed && !detail.includes('requires orca')) {
+  if (installed && !requiresDifferentVersion(detail)) {
     return t(
       'auto.components.settings.pluginError.installedManifestUnloadable',
       "This version can't load in this Kairo. Update or reinstall it."
@@ -97,7 +113,7 @@ export function invalidPluginErrorMessage(
       'A worker or panel file is missing or unsafe. Fix it, then refresh.'
     )
   }
-  if (detail.includes('requires orca')) {
+  if (requiresDifferentVersion(detail)) {
     return t(
       'auto.components.settings.pluginError.incompatible',
       'This plugin requires a different Kairo version.'

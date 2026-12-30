@@ -60,7 +60,9 @@ export function Rail({
 }): ReactNode {
   const { data } = useConsole()
   const { isSnoozed } = useView()
-  const waiting = questionsOf(data).filter((entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)).length
+  const waiting = questionsOf(data).filter(
+    (entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)
+  ).length
   const isUnderMore = !RAIL_AREAS.slice(0, PHONE_AREAS).some((area) => area.key === page.area)
   return (
     <nav className="rail" aria-label="Areas">

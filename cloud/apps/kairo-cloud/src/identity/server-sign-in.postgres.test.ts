@@ -61,7 +61,10 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     return { ...((await answer.json()) as Asked), verifier, state, nonce }
   }
   const pathOf = (asked: Asked): string => new URL(asked.verificationUrl).pathname
-  const poll = async (asked: Asked, claimToken = asked.claimToken): Promise<Record<string, string>> => {
+  const poll = async (
+    asked: Asked,
+    claimToken = asked.claimToken
+  ): Promise<Record<string, string>> => {
     await world.db.query('UPDATE server_sign_in_requests SET polled_at = NULL')
     const answer = await world.sendJson('/v1/server-sign-in/requests/poll', {
       requestId: asked.requestId,
@@ -131,7 +134,9 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const second = await world.connect(ada, session, 'arm-2')
     expect(second).toMatchObject({ status: 403, error: 'machine_mismatch' })
     const console = await world.signInConsole(ada)
-    const hosts = await (await world.request('/admin/api/hosts', { headers: { cookie: console.cookie } })).json()
+    const hosts = await (
+      await world.request('/admin/api/hosts', { headers: { cookie: console.cookie } })
+    ).json()
     expect((hosts as { hosts: unknown[] }).hosts).toMatchObject([
       { machineId: 'arm-1', name: 'arm-box', platform: 'linux' }
     ])
@@ -142,15 +147,28 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const connected = await world.connect(ada, desktop, 'studio-1')
     await world.sendJson(
       '/v1/connector/work',
-      { v: 1, epoch: crypto.randomUUID(), seq: 0, records: [], removed: [], leftOut: 0, host: { name: 'Studio', runsWork: true } },
+      {
+        v: 1,
+        epoch: crypto.randomUUID(),
+        seq: 0,
+        records: [],
+        removed: [],
+        leftOut: 0,
+        host: { name: 'Studio', runsWork: true }
+      },
       bearer(connected.token),
       'PUT'
     )
     const asked = await ask()
-    const confirm = (body: Record<string, string>, token = desktop.accessToken): Promise<Response> =>
+    const confirm = (
+      body: Record<string, string>,
+      token = desktop.accessToken
+    ): Promise<Response> =>
       world.sendJson('/v1/server-sign-in/requests/confirm', body, bearer(token))
     expect((await confirm({ requestId: asked.requestId, userCode: 'AAAA-AAAA' })).status).toBe(404)
-    expect((await confirm({ requestId: asked.requestId, userCode: asked.userCode })).status).toBe(204)
+    expect((await confirm({ requestId: asked.requestId, userCode: asked.userCode })).status).toBe(
+      204
+    )
 
     const console = await world.signInConsole(ada)
     const own = await (
@@ -182,14 +200,24 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     const page = await (await world.request(pathOf(asked), { headers })).text()
     const fields = { ...fieldsOf(page), action: 'approve', user_code: asked.userCode }
     expect((await world.sendForm(pathOf(asked), fields, headers)).status).toBe(400)
-    expect((await world.sendForm(pathOf(asked), { ...fields, totp: '000000' }, headers)).status).toBe(401)
-    // The page's own fields do nothing without the browser that is signed in.
-    expect((await world.sendForm(pathOf(asked), { ...fields, totp: world.freshCode(ada) })).status).toBe(401)
     expect(
-      (await world.sendForm(pathOf(asked), { ...fields, totp: world.freshCode(ada) }, {
-        ...headers,
-        'sec-fetch-site': 'cross-site'
-      })).status
+      (await world.sendForm(pathOf(asked), { ...fields, totp: '000000' }, headers)).status
+    ).toBe(401)
+    // The page's own fields do nothing without the browser that is signed in.
+    expect(
+      (await world.sendForm(pathOf(asked), { ...fields, totp: world.freshCode(ada) })).status
+    ).toBe(401)
+    expect(
+      (
+        await world.sendForm(
+          pathOf(asked),
+          { ...fields, totp: world.freshCode(ada) },
+          {
+            ...headers,
+            'sec-fetch-site': 'cross-site'
+          }
+        )
+      ).status
     ).toBe(403)
     expect(await poll(asked)).toMatchObject({ status: 'pending' })
   })
@@ -209,7 +237,9 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
 
     const refused = await ask()
     const refusing = await openAs(ada, refused)
-    expect((await world.sendForm(pathOf(refused), { ...fieldsOf(refusing), action: 'refuse' })).status).toBe(200)
+    expect(
+      (await world.sendForm(pathOf(refused), { ...fieldsOf(refusing), action: 'refuse' })).status
+    ).toBe(200)
     expect(await poll(refused)).toMatchObject({ status: 'denied' })
 
     const cancelled = await ask()
@@ -231,7 +261,9 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
 
     const old = await ask()
     const oldPage = await openAs(ada, old)
-    await world.db.query('UPDATE server_sign_in_requests SET expires_at = now() WHERE id = $1', [old.requestId])
+    await world.db.query('UPDATE server_sign_in_requests SET expires_at = now() WHERE id = $1', [
+      old.requestId
+    ])
     expect(
       (
         await world.sendForm(pathOf(old), {
@@ -247,7 +279,10 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
       `SELECT kind FROM audit_events WHERE account_id = $1 AND kind LIKE 'host_request%' ORDER BY id`,
       [ada.id]
     )
-    expect(kinds.rows.map((row) => row.kind)).toEqual(['host_request_locked', 'host_request_refused'])
+    expect(kinds.rows.map((row) => row.kind)).toEqual([
+      'host_request_locked',
+      'host_request_refused'
+    ])
   })
 
   it('gives the answer only to the server that asked', async () => {
@@ -260,7 +295,9 @@ describe.skipIf(!databaseUrl)('a server that asks to join', () => {
     })
     expect(await poll(asked, 'someone-elses-claim')).toMatchObject({ http: '404' })
     const { code } = await poll(asked)
-    expect((await exchange(asked, String(code), randomBytes(32).toString('base64url'))).status).toBe(400)
+    expect(
+      (await exchange(asked, String(code), randomBytes(32).toString('base64url'))).status
+    ).toBe(400)
   })
 
   it('cannot vouch for another server, and warns before it leaves an account', async () => {
@@ -337,7 +374,11 @@ describe.skipIf(!databaseUrl)('a revoked machine', () => {
     world.sendJson('/v1/desktop/auth/refresh', { refreshToken })
   const revoke = async (machineId: string): Promise<void> => {
     const console = await world.signInConsole(ada)
-    const answer = await world.consoleAction(ada, console, `/admin/api/machines/${machineId}/revoke`)
+    const answer = await world.consoleAction(
+      ada,
+      console,
+      `/admin/api/machines/${machineId}/revoke`
+    )
     expect(answer.status).toBe(200)
   }
 
@@ -352,10 +393,14 @@ describe.skipIf(!databaseUrl)('a revoked machine', () => {
     expect((await listArtifacts(lost.accessToken)).status).toBe(401)
     expect((await refresh(lost.refreshToken)).status).toBe(401)
     expect((await world.connect(ada, lost, 'another-name')).status).toBe(401)
-    expect((await world.request('/v1/connector/work', { headers: bearer(lostToken) })).status).toBe(403)
+    expect((await world.request('/v1/connector/work', { headers: bearer(lostToken) })).status).toBe(
+      403
+    )
 
     expect((await listArtifacts(kept.accessToken)).status).toBe(200)
-    expect((await world.request('/v1/connector/work', { headers: bearer(keptToken) })).status).toBe(200)
+    expect((await world.request('/v1/connector/work', { headers: bearer(keptToken) })).status).toBe(
+      200
+    )
     expect((await refresh(kept.refreshToken)).status).toBe(200)
   })
 
@@ -378,7 +423,10 @@ describe.skipIf(!databaseUrl)('a revoked machine', () => {
     const kinds = await world.db.query(
       `SELECT kind FROM audit_events WHERE machine_id = 'laptop' AND kind LIKE '%machine%' ORDER BY id`
     )
-    expect(kinds.rows.map((row) => row.kind)).toEqual(['console_machine_revoked', 'machine_reinstated'])
+    expect(kinds.rows.map((row) => row.kind)).toEqual([
+      'console_machine_revoked',
+      'machine_reinstated'
+    ])
   })
 
   it('takes unnamed sign-ins with it when none is known to be its own', async () => {
@@ -390,6 +438,8 @@ describe.skipIf(!databaseUrl)('a revoked machine', () => {
     await world.consoleAction(ada, console, '/admin/api/machines/laptop/revoke')
     expect((await refresh(old.refreshToken)).status).toBe(401)
     // The browser that did it stays signed in.
-    expect((await world.request('/admin/api/hosts', { headers: { cookie: console.cookie } })).status).toBe(200)
+    expect(
+      (await world.request('/admin/api/hosts', { headers: { cookie: console.cookie } })).status
+    ).toBe(200)
   })
 })

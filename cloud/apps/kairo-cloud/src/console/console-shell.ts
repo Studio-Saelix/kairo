@@ -1,7 +1,11 @@
 import { escapeHtml } from '../identity/authorize-page.js'
 import type { ConsoleAssets } from './console-assets.js'
 
-export type ConsoleSessionInfo = Readonly<{ email: string; displayName: string | null; team: string }>
+export type ConsoleSessionInfo = Readonly<{
+  email: string
+  displayName: string | null
+  team: string
+}>
 
 function meta(name: string, content: string): string {
   return `<meta name="${name}" content="${escapeHtml(content)}">`

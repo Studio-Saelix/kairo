@@ -17,7 +17,12 @@ const databaseUrl = process.env.TEST_DATABASE_URL
 const MACHINE = 'studio'
 const SECRET_WORDS = 'nobody-may-store-this'
 
-type Delivery = { deliveryId: string; kind: string; action: Record<string, unknown>; expiresAt: number }
+type Delivery = {
+  deliveryId: string
+  kind: string
+  action: Record<string, unknown>
+  expiresAt: number
+}
 type Shown = { id: string; do: string; state: string; reason: string | null; machineId: string }
 type Answer = { action: Shown; answer?: Record<string, unknown>; error?: string }
 
@@ -82,7 +87,12 @@ describe.skipIf(!databaseUrl)('console actions', () => {
     expect(answer.status).toBe(200)
     return ((await answer.json()) as { deliveries: Delivery[] }).deliveries
   }
-  const settle = async (deliveryId: string, result: unknown, token = host, rev = helloRev): Promise<void> => {
+  const settle = async (
+    deliveryId: string,
+    result: unknown,
+    token = host,
+    rev = helloRev
+  ): Promise<void> => {
     const answer = await world.sendJson(
       '/v1/connector/acks',
       { v: 1, helloRev: rev, acks: [{ deliveryId, step: 'done', result }] },
@@ -96,18 +106,29 @@ describe.skipIf(!databaseUrl)('console actions', () => {
   ): Promise<Response> =>
     world.sendJson(
       '/admin/api/actions',
-      { machineId: given.machineId ?? MACHINE, requestId: given.requestId ?? randomUUID(), action, totp: given.totp },
+      {
+        machineId: given.machineId ?? MACHINE,
+        requestId: given.requestId ?? randomUUID(),
+        action,
+        totp: given.totp
+      },
       { cookie: session.cookie, 'x-kairo-csrf': given.csrf ?? session.csrf, origin: ORIGIN }
     )
   const read = async (answer: Response): Promise<Answer> => (await answer.json()) as Answer
   const listed = async (): Promise<Shown[]> => {
-    const answer = await world.request('/admin/api/actions', { headers: { cookie: session.cookie } })
+    const answer = await world.request('/admin/api/actions', {
+      headers: { cookie: session.cookie }
+    })
     return ((await answer.json()) as { actions: Shown[] }).actions
   }
   /** The computer is away: a page doesn't wait for it, and what is asked is held. */
-  const goAway = () => world.db.query("UPDATE connector_hosts SET last_poll_at = now() - interval '1 hour'")
+  const goAway = () =>
+    world.db.query("UPDATE connector_hosts SET last_poll_at = now() - interval '1 hour'")
   /** What a host that is on does with an action, while the page waits. */
-  const whileAsking = async (asked: Promise<Response>, result: unknown): Promise<[Answer, Delivery]> => {
+  const whileAsking = async (
+    asked: Promise<Response>,
+    result: unknown
+  ): Promise<[Answer, Delivery]> => {
     let taken: Delivery | undefined
     for (let tries = 0; taken === undefined && tries < 200; tries += 1) {
       taken = (await collect())[0]
@@ -135,12 +156,21 @@ describe.skipIf(!databaseUrl)('console actions', () => {
   })
 
   it('hands an action to the computer and its answer to the page, and stores neither', async () => {
-    const opened = { name: 'Review', instructions: SECRET_WORDS, schedule: null, timezone: 'UTC', version: 'v1' }
+    const opened = {
+      name: 'Review',
+      instructions: SECRET_WORDS,
+      schedule: null,
+      timezone: 'UTC',
+      version: 'v1'
+    }
     const [answer, taken] = await whileAsking(ask({ do: 'automation.open', automationId: 'a1' }), {
       outcome: 'accepted',
       console: { automation: opened }
     })
-    expect(taken).toMatchObject({ kind: 'console_action', action: { do: 'automation.open', automationId: 'a1' } })
+    expect(taken).toMatchObject({
+      kind: 'console_action',
+      action: { do: 'automation.open', automationId: 'a1' }
+    })
     expect(answer).toMatchObject({ action: { state: 'done' }, answer: { automation: opened } })
     const stored = await world.db.query('SELECT payload::text, result::text FROM deliveries')
     expect(JSON.stringify(stored.rows)).not.toContain(SECRET_WORDS)
@@ -152,7 +182,9 @@ describe.skipIf(!databaseUrl)('console actions', () => {
     await goAway()
     const sent = await read(await ask({ do: 'bot.message', botId: 'ada', text: SECRET_WORDS }))
     expect(sent.action.state).toBe('waiting')
-    const held = await world.db.query("SELECT payload::text, expires_at > now() + interval '23 hours' AS day FROM deliveries")
+    const held = await world.db.query(
+      "SELECT payload::text, expires_at > now() + interval '23 hours' AS day FROM deliveries"
+    )
     expect(String(held.rows[0]?.payload)).not.toContain(SECRET_WORDS)
     expect(held.rows[0]?.day).toBe(true)
 
@@ -187,19 +219,26 @@ describe.skipIf(!databaseUrl)('console actions', () => {
       { do: 'automation.pause', automationId: 'a1', paused: true },
       { do: 'bot.message', botId: 'ada', text: 'one' }
     ])
-    const states = (await listed()).filter((row) => row.do === 'automation.pause').map(({ state }) => state)
+    const states = (await listed())
+      .filter((row) => row.do === 'automation.pause')
+      .map(({ state }) => state)
     expect(states.sort()).toEqual(['replaced', 'replaced', 'sent'])
   })
 
   it('lets a run expire after five minutes and never hands it out later', async () => {
     await goAway()
     await ask({ do: 'automation.run', automationId: 'a1' })
-    const soon = await world.db.query("SELECT expires_at < now() + interval '10 minutes' AS soon FROM deliveries")
+    const soon = await world.db.query(
+      "SELECT expires_at < now() + interval '10 minutes' AS soon FROM deliveries"
+    )
     expect(soon.rows[0]?.soon).toBe(true)
     await world.db.query("UPDATE deliveries SET expires_at = now() - interval '1 minute'")
     expect(await collect()).toEqual([])
     expect(await listed()).toMatchObject([{ do: 'automation.run', state: 'expired' }])
-    await runConnectorMaintenance(world.db, createLogger('error', () => {}))
+    await runConnectorMaintenance(
+      world.db,
+      createLogger('error', () => {})
+    )
     expect(await listed()).toMatchObject([{ do: 'automation.run', state: 'expired' }])
   })
 
@@ -216,7 +255,9 @@ describe.skipIf(!databaseUrl)('console actions', () => {
   it('drops what waits when the computer is revoked, and takes nothing more for it', async () => {
     await goAway()
     await ask({ do: 'bot.pause', botId: 'ada', paused: true })
-    expect((await world.consoleAction(ada, session, `/admin/api/machines/${MACHINE}/revoke`)).status).toBe(200)
+    expect(
+      (await world.consoleAction(ada, session, `/admin/api/machines/${MACHINE}/revoke`)).status
+    ).toBe(200)
     expect(await listed()).toMatchObject([{ state: 'refused', reason: 'revoked' }])
     expect((await ask({ do: 'bot.pause', botId: 'ada', paused: true })).status).toBe(404)
   })
@@ -227,7 +268,12 @@ describe.skipIf(!databaseUrl)('console actions', () => {
     expect(await read(await ask(remove))).toMatchObject({ error: 'step_up_required' })
     expect((await ask(remove, { totp: world.freshCode(ada) })).status).toBe(200)
 
-    const answer = { do: 'question.answer', itemId: 'one', questionId: 'e7', answers: [{ options: [0] }] }
+    const answer = {
+      do: 'question.answer',
+      itemId: 'one',
+      questionId: 'e7',
+      answers: [{ options: [0] }]
+    }
     await report([question(false)])
     expect(await read(await ask(answer))).toMatchObject({ error: 'step_up_required' })
     expect((await ask(answer, { totp: world.freshCode(ada) })).status).toBe(200)
@@ -238,14 +284,25 @@ describe.skipIf(!databaseUrl)('console actions', () => {
   it('spends no code on a question that has closed or changed', async () => {
     await report([question(false)])
     const totp = world.freshCode(ada)
-    const answer = { do: 'question.answer', itemId: 'one', questionId: 'e6', answers: [{ options: [0] }] }
+    const answer = {
+      do: 'question.answer',
+      itemId: 'one',
+      questionId: 'e6',
+      answers: [{ options: [0] }]
+    }
     expect(await read(await ask(answer, { totp }))).toMatchObject({ error: 'question_closed' })
     await goAway()
     expect((await ask({ do: 'automation.delete', automationId: 'a1' }, { totp })).status).toBe(200)
   })
 
   it('says why the computer refused, with what the automation says now, and keeps no words of it', async () => {
-    const now = { name: 'Review', instructions: 'New', schedule: null, timezone: 'UTC', version: 'v2' }
+    const now = {
+      name: 'Review',
+      instructions: 'New',
+      schedule: null,
+      timezone: 'UTC',
+      version: 'v2'
+    }
     const edit = {
       do: 'automation.update',
       automationId: 'a1',
@@ -259,13 +316,19 @@ describe.skipIf(!databaseUrl)('console actions', () => {
       reason: 'changed',
       console: { automation: now }
     })
-    expect(answer).toMatchObject({ action: { state: 'refused', reason: 'changed' }, answer: { automation: now } })
+    expect(answer).toMatchObject({
+      action: { state: 'refused', reason: 'changed' },
+      answer: { automation: now }
+    })
     const [odd] = await whileAsking(ask({ do: 'automation.run', automationId: 'a1' }), {
       outcome: 'refused',
       reason: SECRET_WORDS,
       console: { message: 'Its project is gone.' }
     })
-    expect(odd).toMatchObject({ action: { reason: 'failed' }, answer: { message: 'Its project is gone.' } })
+    expect(odd).toMatchObject({
+      action: { reason: 'failed' },
+      answer: { message: 'Its project is gone.' }
+    })
     const stored = await world.db.query('SELECT result::text FROM deliveries')
     expect(JSON.stringify(stored.rows)).not.toContain(SECRET_WORDS)
   })
@@ -278,12 +341,17 @@ describe.skipIf(!databaseUrl)('console actions', () => {
   })
 
   it('writes who did what and how it ended to the audit log, without the text', async () => {
-    const [answer] = await whileAsking(ask({ do: 'bot.message', botId: 'ada', text: SECRET_WORDS }), {
-      outcome: 'accepted',
-      console: {}
-    })
+    const [answer] = await whileAsking(
+      ask({ do: 'bot.message', botId: 'ada', text: SECRET_WORDS }),
+      {
+        outcome: 'accepted',
+        console: {}
+      }
+    )
     expect(answer.action.state).toBe('done')
-    const events = await world.db.query("SELECT kind, detail::text FROM audit_events WHERE kind LIKE 'console_action%'")
+    const events = await world.db.query(
+      "SELECT kind, detail::text FROM audit_events WHERE kind LIKE 'console_action%'"
+    )
     expect(events.rows.map(({ kind }) => kind)).toEqual([
       'console_action.bot.message',
       'console_action_done.bot.message'
@@ -299,10 +367,17 @@ describe.skipIf(!databaseUrl)('console actions', () => {
     const ben = await world.addPerson('ben@cloud.test', 'Ben')
     const benHost = (await world.connect(ben, await world.signInDesktop(ben), MACHINE)).token
     const benRev = await sayHello(Object.values(CONSOLE_GROUP_FEATURES), benHost)
-    await settle(String(taken?.deliveryId), { outcome: 'refused', reason: 'failed', console: {} }, benHost, benRev)
+    await settle(
+      String(taken?.deliveryId),
+      { outcome: 'refused', reason: 'failed', console: {} },
+      benHost,
+      benRev
+    )
     session = await world.signInConsole(ben)
     expect(await listed()).toEqual([])
-    expect((await ask({ do: 'bot.message', botId: 'ada', text: 'x' }, { machineId: 'only-adas' })).status).toBe(404)
+    expect(
+      (await ask({ do: 'bot.message', botId: 'ada', text: 'x' }, { machineId: 'only-adas' })).status
+    ).toBe(404)
     session = own
     expect(await listed()).toMatchObject([{ state: 'sent' }])
   })

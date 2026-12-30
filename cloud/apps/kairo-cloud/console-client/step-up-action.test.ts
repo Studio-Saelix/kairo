@@ -24,7 +24,9 @@ describe('step-up action', () => {
     expect(await submitStepUpAction(options, server.fetch)).toEqual({ ok: true })
     expect(server.calls).toHaveLength(1)
     expect(server.calls[0]?.method).toBe('POST')
-    expect((server.calls[0]?.headers as Record<string, string>)['x-kairo-csrf']).toBe('csrf-value')
+    expect((server.calls[0]?.headers as Record<string, string> | undefined)?.['x-kairo-csrf']).toBe(
+      'csrf-value'
+    )
     expect(JSON.parse(String(server.calls[0]?.body))).toEqual({ totp: '123456' })
   })
 

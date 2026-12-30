@@ -12,7 +12,10 @@ const CHECKS = {
   pending: { tone: 'wait', word: 'Running', short: 'checks running' },
   failure: { tone: 'bad', word: 'Fail', short: 'checks fail' },
   neutral: { tone: 'quiet', word: 'None ran', short: null }
-} as const satisfies Record<NonNullable<PullRequest['checks']>, { tone: Tone; word: string; short: string | null }>
+} as const satisfies Record<
+  NonNullable<PullRequest['checks']>,
+  { tone: Tone; word: string; short: string | null }
+>
 
 const REVIEWS = {
   approved: { tone: 'good', word: 'Approved' },
@@ -67,7 +70,9 @@ export function pullRequestFacts(pr: PullRequest): { label: string; tone: Tone; 
     ['Review', pr.review && REVIEWS[pr.review]],
     ['Conflicts', pr.conflicts === undefined ? undefined : pr.conflicts ? CONFLICTS : NO_CONFLICTS]
   ] as const
-  return facts.flatMap(([label, fact]) => (fact ? [{ label, tone: fact.tone, word: fact.word }] : []))
+  return facts.flatMap(([label, fact]) =>
+    fact ? [{ label, tone: fact.tone, word: fact.word }] : []
+  )
 }
 
 function Standing({ pr }: { pr: PullRequest }): ReactNode {

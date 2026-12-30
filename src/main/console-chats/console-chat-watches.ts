@@ -9,10 +9,14 @@ import { ConsoleChatWatch, type FollowedChat } from './console-chat-watch'
 
 const MOST_WATCHES = 8
 
+type ChatWatchHost = Pick<StructuredAgentSessionHost, 'subscribe'> & {
+  mutations: Pick<StructuredAgentSessionHost['mutations'], 'readOptions'>
+}
+
 export type ConsoleChatWatchesDeps = {
   bot: (botId: string) => Bot | undefined
   rows: ConsoleChatRows
-  host: () => Promise<Pick<StructuredAgentSessionHost, 'subscribe' | 'readOptions'>>
+  host: () => Promise<ChatWatchHost>
   cloud: () => Pick<ConnectorCloud, 'call' | 'signedInAccount'> | null
   allowed: () => boolean
 }
@@ -40,7 +44,7 @@ export function consoleChatWatches(deps: ConsoleChatWatchesDeps): ConsoleChatWat
       return null
     }
     const { sessionId, row } = chat
-    const options = await (await deps.host()).readOptions(sessionId).catch(() => null)
+    const options = await (await deps.host()).mutations.readOptions(sessionId).catch(() => null)
     return { sessionId, facts: { chatId: id, title: row.title, chats, options } }
   }
 

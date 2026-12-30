@@ -6,6 +6,7 @@ import type {
 } from '../../../../shared/miotsu/miotsu-objective-types'
 import type { MiotsuPushStatusResult } from '../../../../shared/miotsu/miotsu-push-types'
 import type { RuntimeClientTarget } from '../../../../shared/remote-runtime/host-catalog/runtime-client-target'
+import type { RpcMethodName } from '../../../../shared/rpc-contract/rpc-params-catalog.generated'
 import { callRuntimeRpc } from '../rpc/calls/runtime-rpc-call'
 import { RuntimeRpcCallError } from '../rpc/calls/runtime-rpc-result'
 import type { MiotsuSelection } from './runtime-miotsu-issue-client'
@@ -46,7 +47,7 @@ export async function miotsuPushStatus(
 
 async function callRpc<TResult extends { ok: boolean }>(
   target: RuntimeClientTarget,
-  method: string,
+  method: RpcMethodName,
   params: unknown,
   timeoutMs: number
 ): Promise<TResult> {

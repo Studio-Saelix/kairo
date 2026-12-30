@@ -90,14 +90,14 @@ function asUpload(row: Row): SkillUploadRow {
     expectedBytes: Number(row.expected_bytes),
     quarantineKey: asText(row.quarantine_key),
     receivedAt: asNullableDate(row.received_at),
-    receivedBytes: row.received_bytes === null || row.received_bytes === undefined
-      ? null
-      : Number(row.received_bytes),
+    receivedBytes:
+      row.received_bytes === null || row.received_bytes === undefined
+        ? null
+        : Number(row.received_bytes),
     expiresAt: asDate(row.expires_at),
     state: asText(row.state) as SkillUploadState,
-    failureCode: row.failure_code === null || row.failure_code === undefined
-      ? null
-      : asText(row.failure_code)
+    failureCode:
+      row.failure_code === null || row.failure_code === undefined ? null : asText(row.failure_code)
   }
 }
 
@@ -196,7 +196,8 @@ export async function lockShare(db: Queryable, id: string): Promise<SkillShareRo
   return row === undefined ? null : asShare(row)
 }
 
-export async function insertPackage(  tx: Queryable,
+export async function insertPackage(
+  tx: Queryable,
   input: { id: string; accountId: string; name: string; description: string }
 ): Promise<SkillPackageRow> {
   const result = await tx.query(
@@ -232,9 +233,10 @@ export async function findVersion(
 }
 
 export async function findVersionById(db: Queryable, id: string): Promise<SkillVersionRow | null> {
-  const result = await db.query(`SELECT ${VERSION_COLUMNS} FROM skill_package_versions WHERE id = $1`, [
-    id
-  ])
+  const result = await db.query(
+    `SELECT ${VERSION_COLUMNS} FROM skill_package_versions WHERE id = $1`,
+    [id]
+  )
   const row = result.rows[0]
   return row === undefined ? null : asVersion(row)
 }
@@ -315,9 +317,10 @@ export async function insertUpload(
 }
 
 export async function findUpload(db: Queryable, id: string): Promise<SkillUploadRow | null> {
-  const result = await db.query(`SELECT ${UPLOAD_COLUMNS} FROM skill_package_uploads WHERE id = $1`, [
-    id
-  ])
+  const result = await db.query(
+    `SELECT ${UPLOAD_COLUMNS} FROM skill_package_uploads WHERE id = $1`,
+    [id]
+  )
   const row = result.rows[0]
   return row === undefined ? null : asUpload(row)
 }
@@ -368,7 +371,8 @@ export async function listSharesForPackage(
   return result.rows.map(asShare)
 }
 
-export async function markUploadFinalized(tx: Queryable, id: string): Promise<void> {  await tx.query(`UPDATE skill_package_uploads SET state = 'finalized' WHERE id = $1`, [id])
+export async function markUploadFinalized(tx: Queryable, id: string): Promise<void> {
+  await tx.query(`UPDATE skill_package_uploads SET state = 'finalized' WHERE id = $1`, [id])
 }
 
 export async function markUploadFailed(
@@ -457,7 +461,9 @@ export async function findLiveShare(
     [id]
   )
   const row = result.rows[0]
-  if (row === undefined) return null
+  if (row === undefined) {
+    return null
+  }
   return {
     share: asShare(row),
     packageName: asText(row.package_name),
@@ -530,7 +536,12 @@ export async function quotaUsage(
   db: Queryable,
   accountId: string,
   options: { excludeUploadId?: string } = {}
-): Promise<{ packages: number; versionBytes: number; pendingUploads: number; pendingBytes: number }> {
+): Promise<{
+  packages: number
+  versionBytes: number
+  pendingUploads: number
+  pendingBytes: number
+}> {
   const exclude = options.excludeUploadId ?? null
   const result = await db.query(
     `SELECT
@@ -580,7 +591,9 @@ export async function findSkillIdempotency(
     [accountId, key]
   )
   const row = result.rows[0]
-  if (row === undefined || !Buffer.isBuffer(row.request_sha256)) return null
+  if (row === undefined || !Buffer.isBuffer(row.request_sha256)) {
+    return null
+  }
   return {
     requestSha256: row.request_sha256,
     kind: asText(row.kind),

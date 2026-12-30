@@ -1,8 +1,9 @@
 import { createObserveTerminalGitHubPullRequestLink } from './session/worktree-terminal-reference'
-import type { StateCreator } from 'zustand'
-import type { AppState } from '../../types'
+import type { StateCreator, StoreApi } from 'zustand'
+import type { AppState, AppStoreGet, AppStoreSet } from '../../types'
 import { runtimeStatusSubscriptionsFor } from '../runtime-status/views/runtime-status-subscriptions'
 import type { WorktreeSlice } from './worktree-slice-contract'
+import { createWithPendingSidebarParent } from './metadata/pending-sidebar-parents'
 import { worktreeSliceInitialState } from './session/worktree-slice-initial-state'
 import { createFetchDetectedWorktrees } from './listing/fetch-detected-worktrees'
 import { createFetchWorktrees } from './listing/fetch-worktrees'
@@ -65,6 +66,7 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
   api
 ) => ({
   ...worktreeSliceInitialState,
+  withPendingSidebarParent: createWithPendingSidebarParent(set, get),
   fetchDetectedWorktrees: createFetchDetectedWorktrees(set, get),
   fetchWorktrees: createFetchWorktrees(set, get),
   fetchAllWorktrees: createFetchAllWorktrees(set, get),
@@ -107,7 +109,9 @@ export const createWorktreeSlice: StateCreator<AppState, [], [], WorktreeSlice> 
 
 /** Already-async actions whose code loads on first call, off the renderer boot graph. */
 function createLazyWorktreeActions(
-  ...[set, get, api]: Parameters<StateCreator<AppState, [], [], WorktreeSlice>>
+  set: AppStoreSet,
+  get: AppStoreGet,
+  api: StoreApi<AppState>
 ): Pick<WorktreeSlice, 'createWorktree' | 'removeWorktree' | 'forceDeletePreservedBranch'> {
   const deferred = createLazyActionGroup(() =>
     import('./worktree-deferred-actions').then(({ createDeferredWorktreeActions }) =>
@@ -119,7 +123,7 @@ function createLazyWorktreeActions(
   const createWorktree = deferred((actions) => actions.createWorktree)
   return {
     // Snapshot at call time: the parent falls back to the active workspace, which can change while the chunk loads.
-    createWorktree: (...args) => createWorktree(get(), ...args),
+    createWorktree: (call) => createWorktree(get(), call),
     removeWorktree: createRemoveWorktree(
       set,
       get,

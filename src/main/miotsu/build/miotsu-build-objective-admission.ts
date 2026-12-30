@@ -4,7 +4,8 @@ import {
   localMiotsuWorkBranch,
   isMiotsuWorkBranch
 } from '../../../shared/miotsu/miotsu-objective-branch-scope'
-import { computeValidatedBranchName } from '../../ipc/worktrees/creation/worktree-branch-name'
+import { computeValidatedBranchName } from '../../workspaces/creation/worktree-branch-name'
+import { getWorktreeNameGitPlatform } from '../../workspaces/paths/worktree-name-sanitization'
 import type { MiotsuBuildSettings } from './miotsu-build-ports'
 import type {
   MiotsuBuildEngineContext,
@@ -82,7 +83,8 @@ export async function admitObjectiveJob(
         branchPrefix: settings.branchPrefix.branchPrefix,
         branchPrefixCustom: settings.branchPrefix.branchPrefixCustom
       },
-      mapped.repo.gitUsername
+      mapped.repo.gitUsername,
+      getWorktreeNameGitPlatform(mapped.repo.repoPath, {})
     )
   )
   if (!isMiotsuWorkBranch(repository.baseBranch, branch)) {

@@ -5,6 +5,7 @@ export const DIAGNOSTICS_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['diagnostics', 'memory'],
     summary: 'Collect a memory snapshot for Kairo and managed terminals',
+    rootHelp: { section: 'Diagnostics' },
     usage: 'kairo diagnostics memory [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [

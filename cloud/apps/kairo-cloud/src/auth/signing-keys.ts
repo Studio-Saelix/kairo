@@ -95,7 +95,9 @@ export function loadSigningKeys(
       // The same id may only collapse when it names the same material; a reused id with new
       // material would make cached JWKS entries resolve to the wrong key.
       if (materialFingerprint(previousKey) !== materialFingerprint(currentKey)) {
-        throw new SigningKeyError(`duplicate signing key id ${previousKey.kid} has different material`)
+        throw new SigningKeyError(
+          `duplicate signing key id ${previousKey.kid} has different material`
+        )
       }
     } else {
       all.push(previousKey)
@@ -196,7 +198,9 @@ export async function verifyJwt(
   } catch {
     throw new JwtVerificationError('token rejected')
   }
-  if (payload.purpose !== options.purpose) throw new JwtVerificationError('wrong purpose')
+  if (payload.purpose !== options.purpose) {
+    throw new JwtVerificationError('wrong purpose')
+  }
   if (typeof payload.sub !== 'string' || payload.sub.length === 0) {
     throw new JwtVerificationError('missing subject')
   }

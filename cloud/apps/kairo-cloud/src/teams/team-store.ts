@@ -33,7 +33,11 @@ export async function teamOf(db: Queryable, accountId: string, org: ConfiguredOr
 /** Gives a new account a team of its own. The first one on a server goes by the configured organization. */
 export async function createTeamFor(
   tx: Queryable,
-  { accountId, name, fallbackName }: { accountId: string; name: string | null; fallbackName: string }
+  {
+    accountId,
+    name,
+    fallbackName
+  }: { accountId: string; name: string | null; fallbackName: string }
 ): Promise<{ id: string; name: string | null }> {
   const team = await tx.query(
     `INSERT INTO teams (name, uses_configured_org)

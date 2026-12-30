@@ -37,7 +37,9 @@ export const ago = (value: string): string =>
   formatWhen(value).replace(/^(Just|Yesterday)/, (word) => word.toLowerCase())
 
 function daysFromToday(time: number, now = Date.now()): number {
-  return Math.round((new Date(time).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / DAY)
+  return Math.round(
+    (new Date(time).setHours(0, 0, 0, 0) - new Date(now).setHours(0, 0, 0, 0)) / DAY
+  )
 }
 
 /** A clock time for today, and the day alone for any other. */
@@ -52,7 +54,11 @@ export function formatComing(time: number): string {
   if (days === 0) {
     return 'Today'
   }
-  return days === 1 ? 'Tomorrow' : days < 7 ? `${weekday.format(time)} ${day.format(time)}` : day.format(time)
+  return days === 1
+    ? 'Tomorrow'
+    : days < 7
+      ? `${weekday.format(time)} ${day.format(time)}`
+      : day.format(time)
 }
 
 export function formatUntil(value: string, now = Date.now()): string {

@@ -40,7 +40,7 @@ export async function dispatchReadyObjectiveTasks(
   }
   const key = objectiveBindingKey(association)
   const bindingsByTask = new Map(snapshot.bindings.map((binding) => [binding.taskId, binding]))
-  const ready = db
+  const ready = db.tasks
     .listTasks({ runId: association.runId, ready: true })
     .filter((task) => bindingsByTask.has(task.id))
   const capabilityLimit = Math.min(
@@ -54,7 +54,7 @@ export async function dispatchReadyObjectiveTasks(
     if (current !== 'live') {
       return { ok: false, cancelled: current === 'cancelled' || current === 'superseded' }
     }
-    const active = db.listTasks({ runId: association.runId, status: 'dispatched' }).length
+    const active = db.tasks.listTasks({ runId: association.runId, status: 'dispatched' }).length
     if (active >= capabilityLimit) {
       break
     }
@@ -204,7 +204,7 @@ export async function dispatchReadyObjectiveTasks(
         return { ok: false, cancelled: false, reason: message }
       }
       // The adapter must have admitted the Task; a Dispatch without an admitted Task is a failure.
-      const admitted = db.getTask(task.id)?.status === 'dispatched'
+      const admitted = db.tasks.getTask(task.id)?.status === 'dispatched'
       if (!admitted) {
         const message = `Issue ${binding.issueId} was not admitted by the dispatch adapter.`
         db.releaseMiotsuObjectiveIssueDispatch(key, binding.issueId, intentId, message)
@@ -220,7 +220,9 @@ export async function dispatchReadyObjectiveTasks(
       // A takeover can reserve the slot while the stale holder's launch still wins the Task claim.
       // Adopt that admitted Dispatch instead of leaving it in flight and unowned.
       const owner =
-        db.getTask(task.id)?.status === 'dispatched' ? db.getDispatchContext(task.id) : undefined
+        db.tasks.getTask(task.id)?.status === 'dispatched'
+          ? db.dispatches.getDispatchContext(task.id)
+          : undefined
       const current = db.getMiotsuObjectiveIssueBinding(key, binding.issueId)
       if (
         owner?.id === launched.dispatchId &&

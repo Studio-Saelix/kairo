@@ -11,25 +11,41 @@ import { useView } from './console-view.js'
 import { UpNext } from './overview-page.js'
 import { Empty, Fold, Loaded, NotReported, PageHead, Section } from './page-parts.js'
 import { Monogram } from './pictures.js'
-import { botsOf, hostWord, isBotPaused, isWork, openWorkOf, whyNoWork, type BotView } from './work-data.js'
+import {
+  botsOf,
+  hostWord,
+  isBotPaused,
+  isWork,
+  openWorkOf,
+  whyNoWork,
+  type BotView
+} from './work-data.js'
 import { Helpers, Story, WorkRows } from './work-parts.js'
 import { projectOf, topOf } from './work-story.js'
 
 const FIRST_WORK = 6
 
-const agentOf = ({ bot }: BotView): string => (bot === undefined ? 'An agent' : agentName(bot.agent))
+const agentOf = ({ bot }: BotView): string =>
+  bot === undefined ? 'An agent' : agentName(bot.agent)
 
 function Workers({ view }: { view: BotView }): ReactNode {
   const { data } = useConsole()
   const [isOpen, setOpen] = useState(true)
-  const entries = openWorkOf(data, view.machineId, view.id).filter((entry) => entry.state === 'working')
+  const entries = openWorkOf(data, view.machineId, view.id).filter(
+    (entry) => entry.state === 'working'
+  )
   const workers = entries.flatMap((entry) => entry.steps ?? [])
   if (workers.length === 0) {
     return null
   }
   return (
     <div className="workers">
-      <button type="button" className="fold" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+      <button
+        type="button"
+        className="fold"
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
+      >
         {workers.length} {workers.length === 1 ? 'worker' : 'workers'}
         <Icon name="chevron" size={13} />
       </button>
@@ -81,12 +97,17 @@ export function BotsPage(): ReactNode {
   const { project } = useView()
   const bots = botsOf(data).filter(
     ({ machineId, id }) =>
-      project === '' || openWorkOf(data, machineId, id).some((entry) => projectOf(data, topOf(data, entry)) === project)
+      project === '' ||
+      openWorkOf(data, machineId, id).some(
+        (entry) => projectOf(data, topOf(data, entry)) === project
+      )
   )
   const idle = bots.filter(({ tone }) => tone === 'quiet')
   const active = bots.filter(({ tone }) => tone !== 'quiet')
   const countOf = (tone: string): number => bots.filter((bot) => bot.tone === tone).length
-  const row = (view: BotView): ReactNode => <BotRow key={`${view.machineId}/${view.id}`} view={view} />
+  const row = (view: BotView): ReactNode => (
+    <BotRow key={`${view.machineId}/${view.id}`} view={view} />
+  )
   return (
     <>
       <PageHead
@@ -108,7 +129,9 @@ export function BotsPage(): ReactNode {
               </div>
               {active.map(row)}
               {idle.length > 0 && active.length === 0 && idle.map(row)}
-              {idle.length > 0 && active.length > 0 && <Fold label={`${idle.length} idle`}>{idle.map(row)}</Fold>}
+              {idle.length > 0 && active.length > 0 && (
+                <Fold label={`${idle.length} idle`}>{idle.map(row)}</Fold>
+              )}
             </div>
           )
         }
@@ -150,7 +173,11 @@ function BotButtons({ view }: { view: BotView }): ReactNode {
   return (
     <span className="head-actions" title={problem ?? undefined}>
       <State tone={view.tone}>{view.word}</State>
-      <button type="button" className="button phone-only" onClick={() => openChat({ machineId, id })}>
+      <button
+        type="button"
+        className="button phone-only"
+        onClick={() => openChat({ machineId, id })}
+      >
         <Icon name="chat" size={15} />
         Message
       </button>
@@ -186,8 +213,12 @@ function BotButtons({ view }: { view: BotView }): ReactNode {
 
 function WorksWith({ view }: { view: BotView }): ReactNode {
   const { data, select } = useConsole()
-  const work = (data.work.body?.records ?? []).filter(isWork).filter((entry) => entry.machineId === view.machineId)
-  const from = work.filter((entry) => entry.botId === view.id).flatMap((entry) => entry.handedBy ?? [])
+  const work = (data.work.body?.records ?? [])
+    .filter(isWork)
+    .filter((entry) => entry.machineId === view.machineId)
+  const from = work
+    .filter((entry) => entry.botId === view.id)
+    .flatMap((entry) => entry.handedBy ?? [])
   const others = botsOf(data).filter((bot) => bot.machineId === view.machineId)
   const to = work
     .filter((entry) => entry.handedBy === view.name)
@@ -291,7 +322,10 @@ function BotSections({ view }: { view: BotView }): ReactNode {
   const { isFresh, reportedAt } = hostWord(data, machineId)
   const planned = automationsOf(data).filter(
     (entry) =>
-      entry.machineId === machineId && entry.botId === id && entry.state === 'on' && entry.nextRunAt !== undefined
+      entry.machineId === machineId &&
+      entry.botId === id &&
+      entry.state === 'on' &&
+      entry.nextRunAt !== undefined
   )
   const tops = [...new Set(others.map((entry) => topOf(data, entry)))].slice(0, FIRST_WORK)
   return (
@@ -342,7 +376,11 @@ function BotSections({ view }: { view: BotView }): ReactNode {
               </button>
             }
           >
-            {tops.length === 0 ? <p className="muted">Nothing else.</p> : <WorkRows entries={tops} />}
+            {tops.length === 0 ? (
+              <p className="muted">Nothing else.</p>
+            ) : (
+              <WorkRows entries={tops} />
+            )}
           </Section>
         </div>
         <div className="well">
@@ -363,7 +401,9 @@ function BotSections({ view }: { view: BotView }): ReactNode {
 
 export function BotPage({ target }: { target: Target | null }): ReactNode {
   const { data } = useConsole()
-  const view = botsOf(data).find((bot) => bot.machineId === target?.machineId && bot.id === target.id)
+  const view = botsOf(data).find(
+    (bot) => bot.machineId === target?.machineId && bot.id === target.id
+  )
   return (
     <Loaded resource={data.bots} what="this bot">
       {() =>

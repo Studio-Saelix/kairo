@@ -157,7 +157,9 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
           'content-type': 'application/json',
           'x-github-event': options.event,
           'x-github-delivery': options.deliveryId ?? randomUUID(),
-          ...(options.signature === null ? {} : { 'x-hub-signature-256': options.signature ?? sign(raw) }),
+          ...(options.signature === null
+            ? {}
+            : { 'x-hub-signature-256': options.signature ?? sign(raw) }),
           ...options.headers
         },
         body: raw
@@ -207,7 +209,12 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
   }
 
   const deliveries = async (): Promise<
-    Array<{ machineId: string; conversationKey: string; dedupeKey: string; payload: Record<string, unknown> }>
+    {
+      machineId: string
+      conversationKey: string
+      dedupeKey: string
+      payload: Record<string, unknown>
+    }[]
   > => {
     const result = await db.query(
       `SELECT machine_id, conversation_key, dedupe_key, payload
@@ -338,7 +345,9 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     const deliveryId = randomUUID()
     expect((await postFixture('pr-opened-owner.json', { deliveryId })).status).toBe(204)
     expect((await postFixture('pr-opened-owner.json', { deliveryId })).status).toBe(204)
-    expect((await postFixture('pr-opened-owner.json', { deliveryId: randomUUID() })).status).toBe(204)
+    expect((await postFixture('pr-opened-owner.json', { deliveryId: randomUUID() })).status).toBe(
+      204
+    )
 
     expect(await deliveries()).toHaveLength(1)
     expect(await webhookRows()).toBe(1)
@@ -359,9 +368,10 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     expect(await deliveries()).toHaveLength(0)
     expect(await webhookRows()).toBe(0)
 
-    await db.query('UPDATE github_installations SET suspended_at = now() WHERE installation_id = $1', [
-      INSTALLATION_ID
-    ])
+    await db.query(
+      'UPDATE github_installations SET suspended_at = now() WHERE installation_id = $1',
+      [INSTALLATION_ID]
+    )
     const suspended = await postFixture('pr-opened-owner.json')
     expect(suspended.status).toBe(204)
     expect(await deliveries()).toHaveLength(0)
@@ -525,10 +535,13 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
   })
 
   it('maps every fixture to the event kind the table names', async () => {
-    for (const [name, entry] of Object.entries(FIXTURES) as Array<
-      [FixtureName, { event: string; kind: string | null }]
-    >) {
-      if (entry.kind === null) continue
+    for (const [name, entry] of Object.entries(FIXTURES) as [
+      FixtureName,
+      { event: string; kind: string | null }
+    ][]) {
+      if (entry.kind === null) {
+        continue
+      }
       await db.query('DELETE FROM deliveries')
       await db.query('DELETE FROM webhook_deliveries')
       await db.query('DELETE FROM host_triggers')
@@ -811,17 +824,13 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
     })
 
     await storeRule(rule({ botId: 'b-1' }))
-    expect(
-      (await postFixture('pr-opened-owner.json', { transform: asMember })).status
-    ).toBe(204)
+    expect((await postFixture('pr-opened-owner.json', { transform: asMember })).status).toBe(204)
     expect(await deliveries()).toHaveLength(0)
 
     await db.query('DELETE FROM host_triggers')
     await db.query('DELETE FROM webhook_deliveries')
     await storeRule(rule({ botId: 'b-2' }))
-    expect(
-      (await postFixture('pr-opened-owner.json', { transform: asMember })).status
-    ).toBe(204)
+    expect((await postFixture('pr-opened-owner.json', { transform: asMember })).status).toBe(204)
     const rows = await deliveries()
     expect(rows).toHaveLength(1)
     expect(eventOf(rows[0]?.payload ?? {}).actorId).toBe(MEMBER_ID)
@@ -926,9 +935,7 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
         }
       }
     })
-    expect(
-      (await postFixture('pr-opened-owner.json', { target: resolving })).status
-    ).toBe(204)
+    expect((await postFixture('pr-opened-owner.json', { target: resolving })).status).toBe(204)
     expect(resolves).toBe(1)
     expect(await deliveries()).toHaveLength(1)
     expect(await webhookRows()).toBe(1)
@@ -1011,7 +1018,9 @@ describe.skipIf(!databaseUrl)('GitHub webhook ingest against PostgreSQL', () => 
       `SELECT count(*)::int AS count FROM audit_events WHERE kind = 'github_webhook_rejected'`
     )
     expect(Number(audit.rows[0]?.count)).toBe(0)
-    expect(lines.filter((line) => line.includes('github webhook rejected')).length).toBeLessThanOrEqual(1)
+    expect(
+      lines.filter((line) => line.includes('github webhook rejected')).length
+    ).toBeLessThanOrEqual(1)
   })
 
   it('rate-limits one address while a valid delivery from another still lands', async () => {

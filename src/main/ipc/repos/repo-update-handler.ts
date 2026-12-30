@@ -25,7 +25,7 @@ import {
 import { prepareLocalWorktreeRootForRepo } from '../../workspaces/creation/worktree-root-preparation'
 import { commitProvenRepoKindChange } from '../../workspaces/catalog/folder-repo-git-conversion'
 import { normalizeDictationTerms } from '../../../shared/speech/dictation/dictation-dictionary'
-import { invalidateAuthorizedRootsCache } from '../worktrees/removal/registered-worktree-roots-cache'
+import { invalidateAuthorizedRootsCache } from '../../workspaces/authorized-roots/registered-worktree-roots-cache'
 import { notifyReposChanged } from './repos-changed-notification'
 import {
   assertWslMoveProjectWritable,
@@ -81,6 +81,7 @@ export function registerRepoUpdateHandler(
           ghAccount?: GhAccountBinding | null
           browserProfileId?: string | null
           importedExternalWorktreePathsBase?: string[]
+          forgottenWorktreePathsRestore?: string[]
         }
       }
     ): Promise<Repo | null> => {
@@ -240,7 +241,8 @@ export function registerRepoUpdateHandler(
       }
       for (const key of [
         'importedExternalWorktreePaths',
-        'importedExternalWorktreePathsBase'
+        'importedExternalWorktreePathsBase',
+        'forgottenWorktreePathsRestore'
       ] as const) {
         const value: unknown = updates[key]
         if (

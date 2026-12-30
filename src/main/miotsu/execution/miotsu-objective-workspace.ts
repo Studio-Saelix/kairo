@@ -8,7 +8,7 @@ export async function resolveObjectiveWorkspace(
   branch: string
 ): Promise<ObjectiveWorkspace | null> {
   try {
-    const listed = await runtime.listWorkspaceReferences(`branch:${branch}`)
+    const listed = await runtime.parts.catalog.listWorkspaceReferences(`branch:${branch}`)
     return {
       id: listed.worktree.id,
       path: listed.worktree.path,

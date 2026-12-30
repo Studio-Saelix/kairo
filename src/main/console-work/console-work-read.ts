@@ -4,13 +4,13 @@ import {
   BOT_ITEM_LIMITS,
   BOT_ITEM_OPEN_STATUSES,
   isBotItemSnoozed
-} from '../../shared/bots/bot-items'
+} from '../../shared/bots/items/bot-items'
 import { BoundedMap } from '../../shared/collections/bounded-map'
 import { getMiotsuIssueService } from '../miotsu/issues/miotsu-issue-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
-import type { BotItemRecord } from '../bots/bot-items-schema'
-import type { BotItemsRemote } from '../bots/bot-items-ops'
+import type { BotItemRecord } from '../bots/items/bot-items-schema'
+import type { BotItemsRemote } from '../bots/items/bot-items-ops'
 import {
   WORK_LIMITS,
   type WorkBotRecord,

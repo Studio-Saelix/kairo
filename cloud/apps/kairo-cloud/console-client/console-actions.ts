@@ -39,7 +39,8 @@ const STATE_WORDS: Readonly<Record<SentAction['state'], { tone: Tone; word: stri
   unknown: { tone: 'warn', word: 'Unclear, check in Kairo' }
 }
 
-const refusalWords = (reason: string | null): string => REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
+const refusalWords = (reason: string | null): string =>
+  REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
 
 export function sentState(action: SentAction): { tone: Tone; word: string; why?: string } {
   const state = STATE_WORDS[action.state]

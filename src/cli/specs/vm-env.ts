@@ -5,6 +5,10 @@ export const VM_ENV_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['vm', 'env', 'doctor'],
     summary: 'Check that this environment can run agents on the workspace',
+    rootHelp: {
+      section: 'Environment Recipes',
+      summary: 'Check that this environment can run agents'
+    },
     usage: 'kairo vm env doctor [--path <worktree>] [--run-setup] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'path', 'run-setup'],
     notes: [

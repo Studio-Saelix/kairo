@@ -1,9 +1,9 @@
 // What the console shows of orchestration's own records, read without their prompts and results.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { botItemPrRefOfUrl } from '../../shared/bots/bot-items'
+import { botItemPrRefOfUrl } from '../../shared/bots/items/bot-items'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
-import { integer, text } from '../bots/bot-work-rows'
+import { integer, text } from '../bots/work/bot-work-rows'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
 import type { MiotsuIssueRef } from './console-work-miotsu-issues'
 

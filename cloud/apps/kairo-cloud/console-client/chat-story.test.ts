@@ -1,6 +1,19 @@
-import type { ConsoleChatItem, ConsoleChatState, ConsoleChatWorker } from '@orca-cloud/connector-contract'
+import type {
+  ConsoleChatItem,
+  ConsoleChatState,
+  ConsoleChatWorker
+} from '@orca-cloud/connector-contract'
 import { expect, it } from 'vitest'
-import { activityRows, chatBlocks, doingNow, formatTook, shapeOf, tookOf, turnRuns, type Step } from './chat-story.js'
+import {
+  activityRows,
+  chatBlocks,
+  doingNow,
+  formatTook,
+  shapeOf,
+  tookOf,
+  turnRuns,
+  type Step
+} from './chat-story.js'
 import { mergeChat } from './console-chats.js'
 
 const step = (id: string, more: Partial<Step> = {}): Step => ({
@@ -20,7 +33,11 @@ const said = (id: string, by: 'you' | 'bot', text: string, more: object = {}): C
   text,
   ...more
 })
-const worker = (id: string, state: ConsoleChatWorker['state']): ConsoleChatWorker => ({ id, name: `Worker ${id}`, state })
+const worker = (id: string, state: ConsoleChatWorker['state']): ConsoleChatWorker => ({
+  id,
+  name: `Worker ${id}`,
+  state
+})
 
 const STATE: ConsoleChatState = {
   chatId: 'chat-1',
@@ -44,15 +61,19 @@ it('folds the steps between two things it said, and leaves its workers’ steps 
     step('d'),
     said('e', 'bot', 'Done')
   ])
-  expect(blocks.map((block) => (block.kind === 'steps' ? block.steps.map(({ id }) => id) : block.item.id))).toEqual([
-    'a',
-    ['b', 'd'],
-    'e'
-  ])
+  expect(
+    blocks.map((block) =>
+      block.kind === 'steps' ? block.steps.map(({ id }) => id) : block.item.id
+    )
+  ).toEqual(['a', ['b', 'd'], 'e'])
 })
 
 it('says what the bot does now, and with how many workers', () => {
-  const items = [said('a', 'you', 'Go on'), step('b', { state: 'running' }), step('c', { worker: 'w', state: 'running' })]
+  const items = [
+    said('a', 'you', 'Go on'),
+    step('b', { state: 'running' }),
+    step('c', { worker: 'w', state: 'running' })
+  ]
   const workers = [worker('w', 'working'), worker('x', 'done')]
   expect(doingNow({ items, state: { ...STATE, workers } })).toBe('Reading b.ts, with 1 worker')
   expect(doingNow({ items, state: { ...STATE, turn: null } })).toBeNull()
@@ -81,12 +102,25 @@ it('gives each worker a line of its own, and takes it back in once the worker is
     [0, [1]]
   ])
   expect(rows[0]).toMatchObject({ heading: 'Split it up', words: 'read your message' })
-  expect(rows[3]).toMatchObject({ who: 'Worker two', words: 'is reading', chip: 'd.ts', isRunning: true })
+  expect(rows[3]).toMatchObject({
+    who: 'Worker two',
+    words: 'is reading',
+    chip: 'd.ts',
+    isRunning: true
+  })
 })
 
 it('offers the way back on the last thing before a message, and keeps what was set aside in its place', () => {
-  const kept = [said('a', 'you', 'First'), said('b', 'bot', 'Fine'), said('c', 'you', 'Second', { back: true })]
-  expect(activityRows(kept, [], []).map(({ backTo }) => backTo)).toEqual([undefined, 'c', undefined])
+  const kept = [
+    said('a', 'you', 'First'),
+    said('b', 'bot', 'Fine'),
+    said('c', 'you', 'Second', { back: true })
+  ]
+  expect(activityRows(kept, [], []).map(({ backTo }) => backTo)).toEqual([
+    undefined,
+    'c',
+    undefined
+  ])
 
   const aside = [{ afterId: 'b', items: [said('c', 'you', 'Second'), step('d')] }]
   const rows = activityRows([kept[0]!, kept[1]!, said('x', 'you', 'Instead')], aside, [])
@@ -100,7 +134,9 @@ it('offers the way back on the last thing before a message, and keeps what was s
 })
 
 it('says how long steps took only where the computer told', () => {
-  expect(tookOf([step('a', { endedAt: 2_200 }), step('b', { state: 'running' })], 4_000)).toBe(4_200)
+  expect(tookOf([step('a', { endedAt: 2_200 }), step('b', { state: 'running' })], 4_000)).toBe(
+    4_200
+  )
   expect(tookOf([step('a')], 4_000)).toBeNull()
   expect([1_200, 48_400, 185_000].map(formatTook)).toEqual(['1.2s', '48s', '3m 05s'])
 })
@@ -110,5 +146,9 @@ it('changes only what an update names, and starts over from a whole one', () => 
   const grown = mergeChat(held, { items: [said('b', 'bot', 'Hello')] })
   expect(grown.items).toEqual([held.items[0], said('b', 'bot', 'Hello')])
   expect(mergeChat(grown, { order: ['a'], items: [] }).items.map(({ id }) => id)).toEqual(['a'])
-  expect(mergeChat(grown, { whole: true, order: ['a', 'c'], items: [step('c')] }).items.map(({ id }) => id)).toEqual(['c'])
+  expect(
+    mergeChat(grown, { whole: true, order: ['a', 'c'], items: [step('c')] }).items.map(
+      ({ id }) => id
+    )
+  ).toEqual(['c'])
 })

@@ -79,11 +79,11 @@ function seedTaskEvidence(
           result.issueId
         )
   if (association === null || binding === null) {
-    const task = context.db.createTask({ runId, spec: 'Record objective evidence' })
-    context.db.updateTaskStatus(task.id, 'completed', JSON.stringify(result))
+    const task = context.db.tasks.createTask({ runId, spec: 'Record objective evidence' })
+    context.db.taskStatus.updateTaskStatus(task.id, 'completed', JSON.stringify(result))
     return task.id
   }
-  context.db.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
+  context.db.taskStatus.updateTaskStatus(binding.taskId, 'completed', JSON.stringify(result))
   context.db.upsertMiotsuObjectiveIssueEvidence({
     installationId: association.installationId,
     apiOrigin: association.apiOrigin,
@@ -97,7 +97,7 @@ function seedTaskEvidence(
     evidence: observedFromResult(result, binding.baseBranch)
   })
   context.db.setMiotsuObjectiveIssueGate(association, result.issueId, 'passed')
-  context.db.setTaskCompletionGate(binding.taskId, 'passed')
+  context.db.tasks.setTaskCompletionGate(binding.taskId, 'passed')
   return binding.taskId
 }
 

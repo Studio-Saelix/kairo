@@ -28,6 +28,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.list',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveList,
     handler: async (params, ctx) => {
@@ -47,6 +48,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.read',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveRead,
     handler: async (params, ctx) =>
@@ -58,6 +60,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.claim',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveClaim,
     handler: async (params, ctx) => {
@@ -80,6 +83,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.start',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveStart,
     handler: async (params, ctx) => {
@@ -98,6 +102,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.status',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveStatus,
     handler: async (params, ctx) =>
@@ -112,6 +117,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.complete',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveComplete,
     handler: async (params, ctx) => {
@@ -130,6 +136,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.evidence',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveEvidence,
     handler: async (params, ctx) => {
@@ -149,6 +156,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.pause',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectivePause,
     handler: async (params, ctx) => {
@@ -170,6 +178,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.resume',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveResume,
     handler: async (params, ctx) => {
@@ -190,6 +199,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.retryTask',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveRetryTask,
     handler: async (params, ctx) => {
@@ -211,6 +221,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.cancelClaim',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveCancelClaim,
     handler: async (params, ctx) => {
@@ -233,6 +244,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.release',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveRelease,
     handler: async (params, ctx) =>
@@ -246,6 +258,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.fail',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveFail,
     handler: async (params, ctx) =>
@@ -259,6 +272,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
   defineMethod({
     name: 'miotsu.objective.sync',
     permission: 'workspace',
+    callers: { phone: 'refused', teammate: 'refused' },
     share: 'not-shared',
     params: MiotsuObjectiveSync,
     handler: async (params, ctx) =>

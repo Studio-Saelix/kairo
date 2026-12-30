@@ -58,7 +58,7 @@ describe('objective issue transition at its own gate', () => {
         seen.push({
           issueId,
           principalId,
-          dependentStatus: context.db.getTask(byIssue.get(102)!.taskId)!.status
+          dependentStatus: context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status
         })
         return {
           ok: true as const,
@@ -80,7 +80,7 @@ describe('objective issue transition at its own gate', () => {
     expect(
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.transition?.stateId
     ).toBe('done')
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
   })
 
   it('keeps accepted work when the Planning transition is refused and retries only the move', async () => {
@@ -142,8 +142,8 @@ describe('objective issue transition at its own gate', () => {
     const evidence = context.db.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)
     expect(evidence?.state).not.toBe('rejected')
     expect(evidence?.evidence?.merge?.mergeSha).toBe('b'.repeat(40))
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('completed')
-    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.status).toBe('completed')
+    expect(context.db.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('pending')
     expect(context.db.getMiotsuObjectiveExecutionControl(bindingKey(association))?.paused).toBe(
       false
     )

@@ -48,6 +48,7 @@ function p256Material(): string {
   return privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64')
 }
 
+// oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: test JSON payloads are asserted through these dynamic records.
 type Json = Record<string, any>
 
 describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
@@ -65,7 +66,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
   let tokenA: string
   let tokenB: string
 
-  const buildApp = (overrides: { quota?: { maxPackagesPerAccount: number; maxBytesPerAccount: number } } = {}) =>
+  const buildApp = (
+    overrides: { quota?: { maxPackagesPerAccount: number; maxBytesPerAccount: number } } = {}
+  ) =>
     createApp({
       version: 'test',
       db,
@@ -77,21 +80,24 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
         keys,
         issuer: ISSUER,
         blobs,
-        quota: overrides.quota ?? { maxPackagesPerAccount: 100, maxBytesPerAccount: 1024 * 1024 * 1024 },
+        quota: overrides.quota ?? {
+          maxPackagesPerAccount: 100,
+          maxBytesPerAccount: 1024 * 1024 * 1024
+        },
         secrets: deriveSkillSecrets(material),
         now: () => clock
       })
     })
 
   // app.request() does not add a Host header, so every call names the one a proxy would forward.
-  const call = (target: ReturnType<typeof createApp>, path: string, init: RequestInit = {}) =>
-    target.request(new URL(path, ISSUER), {
-      ...init,
-      headers: {
-        host: '127.0.0.1:8080',
-        ...((init.headers as Record<string, string> | undefined) ?? {})
-      }
-    })
+  const call = (target: ReturnType<typeof createApp>, path: string, init: RequestInit = {}) => {
+    const headers: Record<string, string> = {}
+    if (init.headers) {
+      Object.assign(headers, init.headers)
+    }
+    headers.host = '127.0.0.1:8080'
+    return target.request(new URL(path, ISSUER), { ...init, headers })
+  }
 
   const api = async (path: string, init: RequestInit = {}): Promise<Response> =>
     call(app, path, init)
@@ -124,7 +130,12 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     return access.token
   }
 
-  const mintWith = (target: ReturnType<typeof createApp>, token: string, archive: Buffer, key = randomBytes(12).toString('hex')) =>
+  const mintWith = (
+    target: ReturnType<typeof createApp>,
+    token: string,
+    archive: Buffer,
+    key = randomBytes(12).toString('hex')
+  ) =>
     call(target, '/v1/skill-packages/uploads', {
       method: 'POST',
       headers: { ...auth(token), 'content-type': 'application/json', 'idempotency-key': key },
@@ -149,8 +160,10 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     })
   }
 
-  const uploadToPolicy = (policy: { url: string; fields: Record<string, string> }, archive: Buffer) =>
-    uploadWith(app, policy, archive)
+  const uploadToPolicy = (
+    policy: { url: string; fields: Record<string, string> },
+    archive: Buffer
+  ) => uploadWith(app, policy, archive)
 
   const finalizeWith = (
     target: ReturnType<typeof createApp>,
@@ -189,8 +202,11 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     return { uploadId: mintedBody.upload.id as string, response: finalized }
   }
 
-  const publish = (token: string, archive: Buffer, options: Parameters<typeof publishWith>[3] = {}) =>
-    publishWith(app, token, archive, options)
+  const publish = (
+    token: string,
+    archive: Buffer,
+    options: Parameters<typeof publishWith>[3] = {}
+  ) => publishWith(app, token, archive, options)
 
   const archiveFor = (name: string, packageId = randomUUID(), versionId = randomUUID()) =>
     bundleArchive({
@@ -203,7 +219,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
           id: 'skill-1',
           name: 'demo',
           description: 'demo',
-          files: skillFiles('demo', [{ path: 'README.md', bytes: Buffer.from(`# ${name}\n`, 'utf8') }])
+          files: skillFiles('demo', [
+            { path: 'README.md', bytes: Buffer.from(`# ${name}\n`, 'utf8') }
+          ])
         }
       ]
     })
@@ -295,7 +313,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     await db?.close()
     await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
     await admin?.close()
-    if (root !== undefined) await rm(root, { recursive: true, force: true })
+    if (root !== undefined) {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   beforeEach(async () => {
@@ -400,7 +420,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
   })
 
   it('publishes the legacy manifest.json + skill/ layout too', async () => {
-    const files = skillFiles('legacy-skill', [{ path: 'README.md', bytes: Buffer.from('# legacy\n', 'utf8') }])
+    const files = skillFiles('legacy-skill', [
+      { path: 'README.md', bytes: Buffer.from('# legacy\n', 'utf8') }
+    ])
     const archive = skillArchive({
       packageId: 'legacy-package',
       versionId: 'legacy-version',
@@ -446,7 +468,11 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       api(`/v1/skill-packages/${version.packageId}`, { method: 'DELETE', headers: auth(tokenB) }),
       api(`/v1/skill-packages/uploads/${published.uploadId}/finalize`, {
         method: 'POST',
-        headers: { ...auth(tokenB), 'content-type': 'application/json', 'idempotency-key': 'b-key' },
+        headers: {
+          ...auth(tokenB),
+          'content-type': 'application/json',
+          'idempotency-key': 'b-key'
+        },
         body: JSON.stringify({ releaseNotes: '' })
       })
     ])
@@ -525,7 +551,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
   it('revokes a share without erasing it and makes every anonymous view identical', async () => {
     const published = await publish(tokenA, archiveFor('revoked-skill'))
     const version = ((await published.response.json()) as Json).version as Json
-    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json).share as Json
+    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json)
+      .share as Json
 
     const revoked = await api(`/v1/skill-shares/${share.id}`, {
       method: 'DELETE',
@@ -562,7 +589,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const archive = archiveFor('lifecycle-skill')
     const published = await publish(tokenA, archive)
     const version = ((await published.response.json()) as Json).version as Json
-    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json).share as Json
+    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json)
+      .share as Json
 
     const granted = (await (await shareGrant(share.id)).json()) as Json
     const grantPath = new URL(granted.grant.url as string).pathname
@@ -571,7 +599,6 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
         version.versionId
       ])
     ).rows[0]?.storage_key as string
-    const blobPath = join(root, ...storageKey.split('/'))
     expect((await readdir(join(root, 'blobs', storageKey.split('/')[1] as string))).length).toBe(1)
 
     const deleted = await api(`/v1/skill-packages/${version.packageId}`, {
@@ -583,7 +610,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     // Revoked and tombstoned, so nothing new resolves, but the minted grant still serves.
     expect((await shareVersion(share.id)).status).toBe(404)
     expect((await shareGrant(share.id)).status).toBe(404)
-    expect((await api(`/v1/skill-packages/${version.packageId}`, { headers: auth(tokenA) })).status).toBe(404)
+    expect(
+      (await api(`/v1/skill-packages/${version.packageId}`, { headers: auth(tokenA) })).status
+    ).toBe(404)
 
     const stillThere = await api(grantPath, {})
     expect(stillThere.status).toBe(200)
@@ -601,26 +630,32 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const gone = await api(grantPath, {})
     expect(gone.status).toBe(404)
     expect(await gone.json()).toEqual({ code: 'skill_grant_not_found' })
-    await expect(readdir(join(root, 'blobs', storageKey.split('/')[1] as string))).resolves.toEqual([])
+    await expect(readdir(join(root, 'blobs', storageKey.split('/')[1] as string))).resolves.toEqual(
+      []
+    )
   })
 
   it('never reuses a tombstoned package id and frees its quota', async () => {
     const packageId = randomUUID()
     const archive = archiveFor('quota-skill', packageId)
-    const limited = buildApp({ quota: { maxPackagesPerAccount: 1, maxBytesPerAccount: archive.length + 4096 } })
+    const limited = buildApp({
+      quota: { maxPackagesPerAccount: 1, maxBytesPerAccount: archive.length + 4096 }
+    })
     const publishLimited = async (bytes: Buffer) => {
-      const minted = (await (await call(limited, '/v1/skill-packages/uploads', {
-        method: 'POST',
-        headers: {
-          ...auth(tokenA),
-          'content-type': 'application/json',
-          'idempotency-key': randomBytes(12).toString('hex')
-        },
-        body: JSON.stringify({
-          expectedArchiveSha256: sha256Hex(bytes),
-          expectedCompressedBytes: bytes.length
+      const minted = (await (
+        await call(limited, '/v1/skill-packages/uploads', {
+          method: 'POST',
+          headers: {
+            ...auth(tokenA),
+            'content-type': 'application/json',
+            'idempotency-key': randomBytes(12).toString('hex')
+          },
+          body: JSON.stringify({
+            expectedArchiveSha256: sha256Hex(bytes),
+            expectedCompressedBytes: bytes.length
+          })
         })
-      })).json()) as Json
+      ).json()) as Json
       const { body, contentType } = policyMultipart(minted.upload.policy.fields, bytes)
       await call(limited, minted.upload.policy.url as string, {
         method: 'POST',
@@ -697,19 +732,33 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(finalized.status).toBe(201)
     const version = ((await finalized.json()) as Json).version as Json
 
-    const lostResponse = await finalize(tokenA, firstBody.upload.id as string, 'notes', 'finalize-key')
+    const lostResponse = await finalize(
+      tokenA,
+      firstBody.upload.id as string,
+      'notes',
+      'finalize-key'
+    )
     expect(lostResponse.status).toBe(201)
     expect(((await lostResponse.json()) as Json).version.versionId).toBe(version.versionId)
     const count = await db.query('SELECT count(*)::int AS n FROM skill_package_versions')
     expect(count.rows[0]?.n).toBe(1)
 
-    const changed = await finalize(tokenA, firstBody.upload.id as string, 'different notes', 'finalize-key')
+    const changed = await finalize(
+      tokenA,
+      firstBody.upload.id as string,
+      'different notes',
+      'finalize-key'
+    )
     expect(changed.status).toBe(409)
     expect(await changed.json()).toEqual({ code: 'idempotency_conflict' })
 
     const shareKey = 'share-key-1'
-    const one = (await (await createShare(tokenA, version.packageId as string, { key: shareKey })).json()) as Json
-    const two = (await (await createShare(tokenA, version.packageId as string, { key: shareKey })).json()) as Json
+    const one = (await (
+      await createShare(tokenA, version.packageId as string, { key: shareKey })
+    ).json()) as Json
+    const two = (await (
+      await createShare(tokenA, version.packageId as string, { key: shareKey })
+    ).json()) as Json
     expect(two.share.id).toBe(one.share.id)
   })
 
@@ -765,18 +814,18 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(await tampered.json()).toEqual({ code: 'skill_upload_policy_invalid' })
 
     // Random, so that it doesn't compress to less than the archive the policy is for.
-    const larger = archiveFor(`policy-skill-${randomBytes(64).toString('hex')}`)
-    const wrongBody = await uploadToPolicy(policy, larger)
+    const wrongBody = await uploadToPolicy(policy, archiveFor(randomBytes(64).toString('hex')))
     expect(wrongBody.status).toBeGreaterThanOrEqual(400)
     expect(((await wrongBody.json()) as Json).code).toBe('skill_package_compressed_size_limit')
 
     const failed = await finalize(tokenA, minted.upload.id as string, '')
     expect(failed.status).toBe(409)
 
-    const missing = await api(
-      `/v1/skill-packages/uploads/${randomUUID()}/archive?policy=x`,
-      { method: 'POST', headers: { 'content-type': 'multipart/form-data; boundary=x' }, body: 'x' }
-    )
+    const missing = await api(`/v1/skill-packages/uploads/${randomUUID()}/archive?policy=x`, {
+      method: 'POST',
+      headers: { 'content-type': 'multipart/form-data; boundary=x' },
+      body: 'x'
+    })
     expect(missing.status).toBe(403)
   })
 
@@ -902,7 +951,8 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     })
     const published = await publish(tokenA, archiveFor('logged-skill'))
     const version = ((await published.response.json()) as Json).version as Json
-    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json).share as Json
+    const share = ((await (await createShare(tokenA, version.packageId as string)).json()) as Json)
+      .share as Json
     const granted = (await (await shareGrant(share.id)).json()) as Json
     const token = new URL(granted.grant.url as string).pathname.split('/').pop() as string
 
@@ -925,7 +975,13 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
       `SELECT table_name, column_name FROM information_schema.columns
         WHERE table_schema = current_schema() AND table_name LIKE 'skill\\_%'`
     )
-    const addressColumns = new Set(['ip', 'address', 'client_ip', 'remote_address', 'source_address'])
+    const addressColumns = new Set([
+      'ip',
+      'address',
+      'client_ip',
+      'remote_address',
+      'source_address'
+    ])
     const suspicious = columns.rows.filter((row) =>
       addressColumns.has(String(row.column_name).toLowerCase())
     )
@@ -1096,7 +1152,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const otherPackage = randomUUID()
     const crossPackage = await publish(tokenA, archiveFor('other-version', otherPackage, versionId))
     expect(crossPackage.response.status).toBe(409)
-    expect(((await crossPackage.response.json()) as Json).code).toBe('skill_package_version_conflict')
+    expect(((await crossPackage.response.json()) as Json).code).toBe(
+      'skill_package_version_conflict'
+    )
   })
 
   it('resolves the current share target and refuses a stale version id', async () => {
@@ -1116,9 +1174,11 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const unpinned = await shareGrant(share.id)
     expect(((await unpinned.json()) as Json).version.versionId).toBe(v2)
 
-    const pinned = ((await (
-      await createShare(tokenA, packageId, { body: { pinnedVersionId: v1 } })
-    ).json()) as Json).share as Json
+    const pinned = (
+      (await (
+        await createShare(tokenA, packageId, { body: { pinnedVersionId: v1 } })
+      ).json()) as Json
+    ).share as Json
     const third = await publish(tokenA, archiveFor('target-skill', packageId))
     const v3 = ((await third.response.json()) as Json).version.versionId as string
     const pinnedGrant = await shareGrant(pinned.id, { versionId: v1 })
@@ -1224,7 +1284,10 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
 
   it('requires the signed multipart fields exactly', async () => {
     const archive = archiveFor('fields-skill')
-    const cases: { name: string; build: (policy: Json) => { body: Buffer; contentType: string } }[] = [
+    const cases: {
+      name: string
+      build: (policy: Json) => { body: Buffer; contentType: string }
+    }[] = [
       {
         name: 'missing policy',
         build: () => multipartBody('strict-boundary', [], [archive])
@@ -1303,11 +1366,15 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
          ('tie-b', $1, $5, 1, $3, '{}'::jsonb, '', $4, '2026-01-01T00:00:00Z')`,
       [packageId, 'b'.repeat(64), digest, storageKey, 'c'.repeat(64)]
     )
-    const fetched = (await (await api(`/v1/skill-packages/${packageId}`, {
-      headers: auth(tokenA)
-    })).json()) as Json
+    const fetched = (await (
+      await api(`/v1/skill-packages/${packageId}`, {
+        headers: auth(tokenA)
+      })
+    ).json()) as Json
     const versions = fetched.package.versions as Json[]
-    const tied = versions.filter((version) => ['tie-a', 'tie-b'].includes(version.versionId as string))
+    const tied = versions.filter((version) =>
+      ['tie-a', 'tie-b'].includes(version.versionId as string)
+    )
     expect(tied.map((version) => version.versionId)).toEqual(['tie-b', 'tie-a'])
   })
 
@@ -1493,9 +1560,10 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     const [created] = await Promise.all([creating, deleting])
     expect(created.status).toBe(404)
     expect(await created.json()).toEqual({ code: 'skill_package_not_found' })
-    const rows = await db.query('SELECT count(*)::int AS n FROM skill_shares WHERE package_id = $1', [
-      packageId
-    ])
+    const rows = await db.query(
+      'SELECT count(*)::int AS n FROM skill_shares WHERE package_id = $1',
+      [packageId]
+    )
     expect(rows.rows[0]?.n).toBe(0)
   })
 
@@ -1578,7 +1646,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     expect(versions.rows[0]?.n).toBe(1)
     expect(await readdir(join(root, 'blobs', digest.slice(0, 2)))).toEqual([`${digest}.tar.gz`])
     // The committed version is the owner now; the quarantine directory is gone.
-    expect(await readdir(join(root, 'quarantine', minted.upload.id as string)).catch(() => null)).toBeNull()
+    expect(
+      await readdir(join(root, 'quarantine', minted.upload.id as string)).catch(() => null)
+    ).toBeNull()
   })
 
   it('issues grants and deletes packages concurrently in both orders without deadlocking', async () => {
@@ -1643,7 +1713,9 @@ describe.skipIf(!databaseUrl)('skill sharing against PostgreSQL', () => {
     })
     const bundleResult = await publish(tokenA, bundle)
     expect(bundleResult.response.status).toBe(400)
-    expect(((await bundleResult.response.json()) as Json).code).toBe('skill_package_archive_invalid')
+    expect(((await bundleResult.response.json()) as Json).code).toBe(
+      'skill_package_archive_invalid'
+    )
 
     const packages = await db.query('SELECT count(*)::int AS n FROM skill_packages')
     expect(packages.rows[0]?.n).toBe(0)

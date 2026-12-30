@@ -13,7 +13,12 @@ const send = (answer: Response | Error) => {
   const result = sendAction({ machineId: 'm', requestId: 'r', action: PAUSE }, 'csrf', fetchImpl)
   return { result, fetchImpl }
 }
-const action = (state: string, reason: string | null = null) => ({ id: 'a', do: 'bot.pause', state, reason })
+const action = (state: string, reason: string | null = null) => ({
+  id: 'a',
+  do: 'bot.pause',
+  state,
+  reason
+})
 
 describe('sendAction', () => {
   it('sends the page’s token, and hands back what the computer answered', async () => {
@@ -24,29 +29,45 @@ describe('sendAction', () => {
   })
 
   it('counts what still waits as sent, and what was refused as a problem', async () => {
-    expect(await send(Response.json({ action: action('waiting') })).result).toMatchObject({ ok: true })
+    expect(await send(Response.json({ action: action('waiting') })).result).toMatchObject({
+      ok: true
+    })
     const refused = await send(Response.json({ action: action('refused', 'switched_off') })).result
     expect(refused).toMatchObject({ ok: false, code: 'switched_off' })
-    const said = Response.json({ action: action('refused', 'invalid'), answer: { message: 'Pick a name.' } })
+    const said = Response.json({
+      action: action('refused', 'invalid'),
+      answer: { message: 'Pick a name.' }
+    })
     expect(await send(said).result).toMatchObject({ ok: false, message: 'Pick a name.' })
   })
 
   it('never calls it done when the computer missed it or stopped in the middle', async () => {
-    expect(await send(Response.json({ action: action('expired') })).result).toMatchObject({ ok: false })
-    expect(await send(Response.json({ action: action('unknown') })).result).toMatchObject({ ok: false })
+    expect(await send(Response.json({ action: action('expired') })).result).toMatchObject({
+      ok: false
+    })
+    expect(await send(Response.json({ action: action('unknown') })).result).toMatchObject({
+      ok: false
+    })
   })
 
   it('says what to do when it never left', async () => {
     const wrongCode = Response.json({ error: 'step_up_invalid' }, { status: 401 })
     expect(await send(wrongCode).result).toMatchObject({ ok: false, code: 'step_up_invalid' })
-    expect(await send(new TypeError('offline')).result).toMatchObject({ ok: false, code: 'network' })
-    expect(await send(new Response('<html>', { status: 502 })).result).toMatchObject({ code: 'internal' })
+    expect(await send(new TypeError('offline')).result).toMatchObject({
+      ok: false,
+      code: 'network'
+    })
+    expect(await send(new Response('<html>', { status: 502 })).result).toMatchObject({
+      code: 'internal'
+    })
   })
 })
 
 const dataWith = (takesActions: boolean | null, online = true): ConsoleData =>
   ({
-    hosts: { body: { hosts: [{ machineId: 'm', hostName: 'Studio', online, revokedAt: null } as Host] } },
+    hosts: {
+      body: { hosts: [{ machineId: 'm', hostName: 'Studio', online, revokedAt: null } as Host] }
+    },
     work: { body: { hosts: [{ machineId: 'm', takesActions }], records: [] } }
   }) as unknown as ConsoleData
 

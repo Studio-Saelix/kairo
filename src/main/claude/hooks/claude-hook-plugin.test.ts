@@ -1,7 +1,16 @@
-import { describe, expect, it } from 'vitest'
-import { CLAUDE_MANAGED_HOOK_COMMAND_PATTERN } from '../../../shared/agent-hook-listener/providers/claude/claude-hook-plugin'
+import type * as NodeOs from 'node:os'
+import { describe, expect, it, vi } from 'vitest'
+import { CLAUDE_MANAGED_HOOK_COMMAND_PATTERN } from '#shared/agent-hook-listener/providers/claude/claude-hook-plugin'
 import { wrapWindowsDirectCmdHookCommand } from '../../agent-hooks/installation/commands/windows-direct-cmd-hook-command'
+
+const { homedirMock } = vi.hoisted(() => ({ homedirMock: vi.fn<() => string>() }))
+
+vi.mock('node:os', async () => {
+  const actual = await vi.importActual<typeof NodeOs>('node:os')
+  return { ...actual, homedir: homedirMock }
+})
 import { getRemoteManagedEventCommand, getWindowsManagedLifecycleHook } from './hook-settings'
+import { getManagedStatusLineCommand } from './statusline-script'
 
 // The pane's claude shell function greps settings.json text with this pattern so it never loads Kairo's hooks twice.
 const detects = (command: string): boolean =>
@@ -43,6 +52,14 @@ describe('CLAUDE_MANAGED_HOOK_COMMAND_PATTERN', () => {
   it('does not claim Kairo hook commands', () => {
     expect(detects('/home/u/.orca/agent-hooks/claude-hook.sh')).toBe(false)
     expect(detects('C:\\Users\\u\\.orca\\agent-hooks\\orca-agent-hook.exe')).toBe(false)
+  })
+
+  // Tools that drop only the `hooks` key leave Kairo's statusLine behind (#16771).
+  it("does not take Kairo's statusLine for a hook", () => {
+    expect(
+      detects(getManagedStatusLineCommand('/home/u/.orca/agent-hooks/claude-statusline.sh'))
+    ).toBe(false)
+    expect(detects('C:/Users/u/.orca/agent-hooks/claude-statusline.cmd')).toBe(false)
   })
 
   it("leaves a user's own hooks alone", () => {

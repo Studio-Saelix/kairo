@@ -57,7 +57,7 @@ export function readObjectiveReviewRecordedOutput(
       outputs.push({ messageId: `task:${task.id}`, text: task.result })
     }
   }
-  const dispatch = db.getDispatchContext(task.id)
+  const dispatch = db.dispatches.getDispatchContext(task.id)
   if (dispatch === undefined) {
     return outputs
   }
@@ -85,8 +85,9 @@ export function readObjectiveReviewDispatchState(
   timeoutSeconds: number
 ): ObjectiveReviewDispatchState {
   const active = getActiveDispatchForTask(db, task.id) ?? null
-  const dispatch = active ?? db.getDispatchContext(task.id) ?? null
-  const worker = dispatch === null ? null : (db.getWorkerDispatch(dispatch.id) ?? null)
+  const dispatch = active ?? db.dispatches.getDispatchContext(task.id) ?? null
+  const worker =
+    dispatch === null ? null : (db.workerDispatches.getWorkerDispatch(dispatch.id) ?? null)
   const stopped = dispatch !== null && hasStopReport(db, dispatch.id)
   const ended =
     dispatch === null ||
@@ -151,12 +152,12 @@ export function settleReviewAsCompleted(
 ): void {
   const active = getActiveDispatchForTask(db, task.id)
   if (active !== undefined) {
-    db.completeDispatch(active.id)
+    db.dispatchCompletion.completeDispatch(active.id)
   }
-  if (db.getTask(task.id)?.status === 'completed') {
+  if (db.tasks.getTask(task.id)?.status === 'completed') {
     return
   }
-  db.updateTaskStatus(
+  db.taskStatus.updateTaskStatus(
     task.id,
     'completed',
     JSON.stringify({
@@ -182,15 +183,15 @@ export function settleReviewAsUnavailable(
   const active = getActiveDispatchForTask(db, task.id)
   if (active !== undefined) {
     // The worker stopped without reporting or stayed silent to its timeout: the assignment is settled.
-    db.failDispatch(active.id, reason, {
+    db.dispatchCompletion.failDispatch(active.id, reason, {
       workerProcessExited: true,
       workerStage: 'review_no_verdict'
     })
   }
-  if (db.getTask(task.id)?.status === 'failed') {
+  if (db.tasks.getTask(task.id)?.status === 'failed') {
     return
   }
-  db.updateTaskStatus(
+  db.taskStatus.updateTaskStatus(
     task.id,
     'failed',
     JSON.stringify({ code: 'review_unavailable', message: reason })

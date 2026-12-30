@@ -1,5 +1,5 @@
 import { LoaderCircle, Plus, Search, X } from 'lucide-react'
-import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
+import type { TaskPageGroups } from '../task-page-groups'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import {
@@ -16,11 +16,7 @@ import { RailPagePrimaryButton, RailPageRefreshButton } from '@/components/rail-
 import { miotsuActionBlockedLabel } from './miotsu-action-labels'
 import { miotsuConnectionKey } from './miotsu-connection-selection'
 
-export function TaskPageMiotsuFilters({
-  model
-}: {
-  model: TaskPageComposerActionsModel
-}): React.JSX.Element {
+export function TaskPageMiotsuFilters({ groups }: { groups: TaskPageGroups }): React.JSX.Element {
   const t = useTranslate()
   const {
     miotsuConnection,
@@ -44,7 +40,7 @@ export function TaskPageMiotsuFilters({
     applyMiotsuSearch,
     clearMiotsuSearch,
     refreshMiotsuIssues
-  } = model
+  } = groups.miotsu
   const createGate = miotsuConnection
     ? resolveMiotsuActionAvailability(miotsuConnection, 'createIssue')
     : null
@@ -56,7 +52,7 @@ export function TaskPageMiotsuFilters({
   const states = miotsuProjectCatalog?.states ?? []
   return (
     <TaskPageListBands
-      model={model}
+      groups={groups}
       scope={
         <div className="flex min-w-0 items-center gap-1.5">
           {miotsuTaskConnections.length > 1 && miotsuConnection ? (
