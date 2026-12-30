@@ -1,6 +1,7 @@
 import type { BranchContext } from './worktree-agent-branch-context'
 import React, { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { appStoreActions } from '@/store/actions'
+import { Collapse } from '@/components/ui/collapse'
 import { useAppStoreEntry } from '@/store/use-app-store-keys'
 import DashboardAgentRow from '@/components/dashboard/DashboardAgentRow'
 import { useNow } from '@/lib/window-activity/use-now'
@@ -460,9 +461,15 @@ const AgentBranchChildren = React.memo(
                   timerActive={timerActive && idleExpanded}
                 />
               </CompactAgentExpansion>
-            ) : idleExpanded ? (
-              <AgentBranches keysToRender={idle} context={context} timerActive={timerActive} />
-            ) : null}
+            ) : (
+              <Collapse open={idleExpanded}>
+                <AgentBranches
+                  keysToRender={idle}
+                  context={context}
+                  timerActive={timerActive && idleExpanded}
+                />
+              </Collapse>
+            )}
           </>
         ) : null}
       </>

@@ -1,6 +1,7 @@
 import React, { useId } from 'react'
 import { LoaderCircle } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import { SwitchIndicator } from '@/components/ui/switch'
 import { cn } from '@/lib/class-names'
 import { keepFocusPressProps } from '@/lib/overlay-interaction/focus-keeping-press'
@@ -63,11 +64,9 @@ export function NewWorkspaceComposerFooter({
                 createError.message
               )}
             </div>
-          ) : (
-            createError.message
-          )}
-        </div>
-      ) : null}
+          </div>
+        ) : null}
+      </Collapse>
 
       <div
         className={cn(
@@ -99,9 +98,26 @@ export function NewWorkspaceComposerFooter({
           aria-label={primaryActionLabel}
           aria-describedby={createDisabledReason ? disabledReasonId : undefined}
         >
-          {creating ? <LoaderCircle className="size-4 animate-spin" /> : null}
-          {t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
-          <ButtonKeyHint modifierLabel={submitShortcutModifierLabel} />
+          <span className="inline-grid items-center justify-items-center">
+            <span
+              className={cn(
+                'col-start-1 row-start-1 inline-flex items-center gap-1.5 transition-opacity motion-reduce:transition-none',
+                creating && 'invisible opacity-0'
+              )}
+            >
+              {t('auto.components.NewWorkspaceComposerFooter.create', 'Create')}
+              <ButtonKeyHint modifierLabel={submitShortcutModifierLabel} />
+            </span>
+            <span
+              aria-hidden={!creating}
+              className={cn(
+                'col-start-1 row-start-1 inline-flex items-center justify-center transition-opacity motion-reduce:transition-none',
+                creating ? 'opacity-100' : 'invisible opacity-0'
+              )}
+            >
+              <LoaderCircle className="size-4 animate-spin" />
+            </span>
+          </span>
         </Button>
       </div>
     </>

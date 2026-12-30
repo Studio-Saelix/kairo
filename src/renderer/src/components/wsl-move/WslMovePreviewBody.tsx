@@ -5,8 +5,10 @@ import { useAppStoreKey } from '@/store/use-app-store-keys'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
+import { Collapse } from '@/components/ui/collapse'
 import { DialogFooter } from '@/components/ui/dialog'
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner'
+import { cn } from '@/lib/class-names'
 import type {
   WslMovePreview,
   WslMoveRowRef
@@ -104,10 +106,7 @@ export function WslMovePreviewBody(props: WslMovePreviewBodyProps): React.JSX.El
           <p className="pt-3" data-testid="wsl-move-relayed-phones">
             {wslMoveRelayedPhonesCopy(t)}
           </p>
-        ) : null}
-        {preview?.outcome === 'ready' && preview.relayedPhonesLoseProjects ? (
-          <p data-testid="wsl-move-relayed-phones">{wslMoveRelayedPhonesCopy(t)}</p>
-        ) : null}
+        </Collapse>
         {rows.length > 0 ? (
           <div className="space-y-1.5">
             <div className="text-xs font-medium text-muted-foreground">
@@ -180,13 +179,7 @@ export function WslMovePreviewBody(props: WslMovePreviewBodyProps): React.JSX.El
               onSkip={props.onSkip}
             />
           </div>
-        ) : null}
-        {preview?.outcome === 'refused' && isOffline ? (
-          <p className="text-xs text-muted-foreground">{wayBack}</p>
-        ) : null}
-        {blockers.length > 0 ? (
-          <WslMoveBlockerList blockers={blockers} onSkip={props.onSkip} />
-        ) : null}
+        </Collapse>
       </div>
       <DialogFooter>
         {blockers.length > 0 || preview?.outcome === 'refused' || props.notMovingRefused ? (

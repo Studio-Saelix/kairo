@@ -23,7 +23,7 @@ export default function PaletteFilterChips({
   model: PaletteFilterModel
   filter: PaletteFilterState
   onFilterChange: (next: PaletteFilterState) => void
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const chips = useMemo<Chip[]>(() => {
     const hostLabels = new Map(model.hosts.map((host) => [host.id, host.label]))

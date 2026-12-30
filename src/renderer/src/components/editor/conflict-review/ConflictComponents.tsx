@@ -98,7 +98,7 @@ export function ConflictBanner({
     total: number
     onJump: (direction: ConflictNavigationDirection, cursor?: IPosition | null) => void
   }
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const editor = React.useContext(EditableMonacoContext)?.editor
   const jump = (direction: ConflictNavigationDirection): void =>
@@ -321,7 +321,7 @@ export function ConflictReviewPanel({
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="flex shrink-0 items-start justify-between gap-3 border-b border-border px-5 py-4">
           <div className="flex min-w-0 items-start gap-2">
-            {fileTreeCollapsed && (
+            <HorizontalCollapse open={fileTreeCollapsed} innerClassName="flex items-center">
               <Tooltip>
                 <TooltipTrigger asChild>
                   <Button
@@ -341,7 +341,7 @@ export function ConflictReviewPanel({
                   {t('auto.components.editor.ConflictComponents.c8ca989aea', 'Show file tree')}
                 </TooltipContent>
               </Tooltip>
-            )}
+            </HorizontalCollapse>
             <div className="flex min-w-0 flex-wrap items-baseline gap-x-1.5">
               <span className="text-sm font-medium text-foreground">
                 {t(

@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect } from 'react'
 import { Pencil, StickyNote } from 'lucide-react'
+import { Collapse } from '@/components/ui/collapse'
 import { HoverCardContent } from '@/components/ui/hover-card'
 import { SelectedTextCopyMenu } from '@/components/clipboard/SelectedTextCopyMenu'
 import { useOpenThroughExit } from '@/hooks/use-open-through-exit'

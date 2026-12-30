@@ -1,8 +1,4 @@
-import {
-  getOrcaCloudAuthConfig,
-  isPackagedOrcaBuild
-} from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
-import { cloudConsoleOrigin } from '../../orca-profiles/cloud-console/cloud-console-link'
+import { getOrcaCloudAuthConfig } from '../../orca-profiles/cloud-auth/profile-cloud-auth-config'
 
 export function allowedAccountUrl(value: string, consoleOrigin?: string): string | null {
   const state = getOrcaCloudAuthConfig()
@@ -18,7 +14,6 @@ export function allowedAccountUrl(value: string, consoleOrigin?: string): string
   const allowed =
     (url.origin === authorize.origin && url.pathname === authorize.pathname) ||
     url.origin === new URL(config.apiBaseUrl).origin ||
-    url.origin === cloudConsoleOrigin(config, process.env, !isPackagedOrcaBuild()) ||
     (url.protocol === 'https:' && url.origin === consoleOrigin)
   return allowed ? url.href : null
 }

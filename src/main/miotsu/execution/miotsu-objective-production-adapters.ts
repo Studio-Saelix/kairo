@@ -91,7 +91,7 @@ async function dispatchObjectiveTask(
       message: `Kairo cannot launch the ${task.workerClass}/${task.modelClass} worker here.`
     }
   }
-  const settings = runtime.getClientSettings()
+  const settings = runtime.parts.host.getClientSettings()
   const implementationAgent =
     task.role === 'review'
       ? implementationAgentOf(db, task.reviewOfTaskId)

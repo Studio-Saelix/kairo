@@ -1,4 +1,3 @@
-import type { OpenAccountBrowser } from '../orca-profiles/cloud-console/cloud-console-link'
 import { ORCA_PROFILE_AUTH_STATUS_CHANGED_CHANNEL } from '#shared/orca-profiles/orca-profile-channels'
 import { broadcastToAllWindows } from '../host/full-window-broadcast-port'
 import { getAppEnvironment } from '../../shared/app-lifecycle/app-environment'
@@ -19,7 +18,7 @@ import { scheduleTeamPolicyRefresh } from '../orca-profiles/cloud-auth/team-poli
 export async function installOrcadRelayAndAccount(
   runtime: Parameters<typeof installOrcadOrcaAccount>[0],
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
-  openBrowser?: OpenAccountBrowser
+  openBrowser?: (url: string, consoleOrigin?: string) => Promise<void>
 ): Promise<{ relay: OrcadRelay; orcaAccount: OrcaAccountService }> {
   const { createOrcadRelay } = await import('./orcad-relay')
   const relay = createOrcadRelay(registerCleanup)
@@ -51,7 +50,7 @@ export function installOrcadOrcaAccount(
   },
   relay: Pick<OrcadRelay, 'accountChanged' | 'signOutStarted'>,
   registerCleanup: (cleanup: BackendServiceCleanup) => void,
-  openBrowser?: OpenAccountBrowser,
+  openBrowser?: (url: string, consoleOrigin?: string) => Promise<void>,
   /** The profile orcad serves, chosen at startup. */
   profileId = orcadServedProfileId()
 ): OrcaAccountService {

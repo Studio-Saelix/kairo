@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync } from 'node:fs'
+import { removeTreeKeepingLinkTargetsSync } from '#shared/file-write/windows-transient-lock-removal'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { resolveWindowsShellLaunchArgs } from './shell-args'
@@ -41,6 +42,6 @@ export function runPowerShellAgentCommands(...commands: string[]): string {
       }
     )
   } finally {
-    rmSync(cwd, { recursive: true, force: true })
+    removeTreeKeepingLinkTargetsSync(cwd)
   }
 }

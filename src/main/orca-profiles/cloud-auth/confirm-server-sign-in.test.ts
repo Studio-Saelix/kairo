@@ -8,10 +8,16 @@ vi.mock('../../network/main-session-fetch', () => ({ mainSessionFetch: mocks.fet
 // As the account's own call does: once more with a fresh token when the first is refused.
 const cloudCall: BotInviteCloudCall = async (operation) => {
   try {
-    return { status: 'ok', value: await operation('old', 'https://cloud.example') }
+    return {
+      status: 'ok',
+      value: await operation('old', 'https://cloud.example', undefined as never)
+    }
   } catch {
     mocks.refreshed()
-    return { status: 'ok', value: await operation('new', 'https://cloud.example') }
+    return {
+      status: 'ok',
+      value: await operation('new', 'https://cloud.example', undefined as never)
+    }
   }
 }
 

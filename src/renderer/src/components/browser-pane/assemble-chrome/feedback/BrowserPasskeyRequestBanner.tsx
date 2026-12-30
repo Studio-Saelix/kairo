@@ -115,7 +115,7 @@ export function BrowserPagePasskeyBanner({
   browserPageId: string
   pageUrl: string
   resolveOpenExternal: (url: string) => (() => void) | null
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const passkeyRequest = useBrowserPasskeyRequest(browserPageId)
   const [dismissedRequestId, setDismissedRequestId] = useState<number | null>(null)
   const [cancellingRequestId, setCancellingRequestId] = useState<number | null>(null)

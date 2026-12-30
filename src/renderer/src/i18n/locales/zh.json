@@ -255,7 +255,7 @@
       },
       "customCli": {
         "hookHintOsc": "发出带有 app={{id}} 的 OSC 7501，即可向 Kairo 报告实时的工作中/空闲状态",
-        "hookHintHttpStatus": "以 POST 请求将 JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } 连同请求头 X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 发送到 http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH",
+        "hookHintHttpStatus": "以 POST 请求将 JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } 连同请求头 X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 发送到 http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH",
         "hookHintClaude": "Kairo 会注入其兼容 Claude 的钩子插件，并通过 /hook/custom/claude/{{id}} 路由钩子事件",
         "hookHintPi": "Kairo 会将其 Pi 状态扩展安装到 PI_CODING_AGENT_DIR 指定的目录，并通过 /hook/custom/pi/{{id}} 路由钩子事件",
         "hookPresetLabel": "状态钩子",

@@ -223,7 +223,7 @@ export async function registerCoreHandlers({
       scheduleProfileRelaunch,
       onBeforeRelaunch: lifecycleOptions.onBeforeRelaunch,
       onRelaunchCommitted: lifecycleOptions.onRelaunchCommitted,
-      accountCloudCall: () => runtime.botCloudAuth
+      accountCloudCall: () => runtime.parts.bots.botCloudAuth
     })
     registerLazyBrowserHubHandlers((hub, registrar) => {
       hub.setAgentBrowserBridgeRef(runtime.parts.browser.getAgentBrowserBridge())

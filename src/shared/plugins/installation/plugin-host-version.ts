@@ -68,6 +68,6 @@ export const PLUGIN_SCHEMA_NEWEST_SINCE = [
  */
 export const ORCA_PLUGIN_COMPATIBILITY_VERSION = PLUGIN_SCHEMA_NEWEST_SINCE
 
-export function pluginHostVersion(): string {
+export function pluginHostVersion(_appVersion?: string): string {
   return ORCA_PLUGIN_COMPATIBILITY_VERSION
 }

@@ -6,6 +6,7 @@ import type { AddRemoteHostMode } from '@/components/sidebar/host-admission/ssh/
 import type { AddRepoDialogEntryRequest } from '@/components/sidebar/project-admission/dialog/add-repo-dialog-types'
 import { AddProjectMenu } from '@/components/sidebar/project-admission/menu/AddProjectMenu'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import ProjectCombobox from '@/components/new-workspace/project-selection/ProjectCombobox'
 import { ProjectOptionMark } from '../project-selection/ProjectComboboxRow'
@@ -330,27 +331,26 @@ export function NewWorkspaceComposerProjectSection(
               </div>
               <div className="mt-0.5 text-[11px] text-muted-foreground">{sshStatusLabel}</div>
             </div>
-            <div className="mt-0.5 text-[11px] text-muted-foreground">{sshStatusLabel}</div>
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => void onConnectSelectedRepo()}
+              disabled={selectedRepoConnectInProgress}
+              className="shrink-0"
+            >
+              {selectedRepoConnectInProgress ? (
+                <LoaderCircle className="size-3.5 animate-spin" />
+              ) : (
+                <PlugZap className="size-3.5" />
+              )}
+              {selectedRepoConnectInProgress
+                ? t('auto.components.NewWorkspaceComposerCard.f660aa1454', 'Connecting')
+                : connectButtonLabel}
+            </Button>
           </div>
-          <Button
-            type="button"
-            variant="outline"
-            size="xs"
-            onClick={() => void onConnectSelectedRepo()}
-            disabled={selectedRepoConnectInProgress}
-            className="shrink-0"
-          >
-            {selectedRepoConnectInProgress ? (
-              <LoaderCircle className="size-3.5 animate-spin" />
-            ) : (
-              <PlugZap className="size-3.5" />
-            )}
-            {selectedRepoConnectInProgress
-              ? t('auto.components.NewWorkspaceComposerCard.f660aa1454', 'Connecting')
-              : connectButtonLabel}
-          </Button>
         </div>
-      ) : null}
+      </Collapse>
     </fieldset>
   )
 }

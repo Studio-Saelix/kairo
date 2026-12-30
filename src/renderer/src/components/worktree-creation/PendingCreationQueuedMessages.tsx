@@ -120,59 +120,6 @@ export function PendingCreationQueuedMessages({
                 })}
               </ul>
             </div>
-            <ul
-              aria-label={t('components.native-chat.queuedMessages.listLabel', 'Queued messages')}
-              className="scrollbar-sleek max-h-40 overflow-y-auto px-1.5 pb-1.5"
-            >
-              {messages.map((message) => {
-                const images = message.attachments?.map(({ path }) => ({
-                  type: 'image-ref' as const,
-                  path
-                }))
-                const line = queuedMessageCardLine({ text: message.text, images }, imageCopy)
-                return (
-                  <li
-                    key={message.id}
-                    tabIndex={-1}
-                    className="group/queued relative flex items-center gap-1 px-2.5 py-1.5 outline-none"
-                  >
-                    <ListEnd className="size-3.5 shrink-0 text-muted-foreground" aria-hidden />
-                    <p
-                      className={cn(
-                        'min-w-0 flex-1 truncate text-sm text-foreground',
-                        !locked &&
-                          'group-hover/queued:[mask-image:var(--queued-tools-mask)] group-has-[:focus-visible]/queued:[mask-image:var(--queued-tools-mask)] [@media(hover:none)]:group-focus-within/queued:[mask-image:var(--queued-tools-mask)]'
-                      )}
-                      style={TOOLS_MASK}
-                      title={line}
-                    >
-                      {line}
-                    </p>
-                    <div className="relative flex shrink-0 items-center gap-px">
-                      {locked ? null : (
-                        <div
-                          className={cn(
-                            'absolute inset-y-0 right-[calc(100%+1px)] flex items-center transition-opacity motion-reduce:transition-none',
-                            QUEUED_ROW_REVEAL
-                          )}
-                        >
-                          <QueuedMessageRowTool
-                            label={t('components.native-chat.queuedMessages.delete', 'Delete')}
-                            disabled={false}
-                            onClick={() => remove(message)}
-                          >
-                            <Trash2 className="size-3.5" />
-                          </QueuedMessageRowTool>
-                        </div>
-                      )}
-                      {images?.length ? (
-                        <QueuedMessageImageCount images={images} className="h-6 rounded-md px-1" />
-                      ) : null}
-                    </div>
-                  </li>
-                )
-              })}
-            </ul>
           </div>
         )}
       </CollapsePresence>

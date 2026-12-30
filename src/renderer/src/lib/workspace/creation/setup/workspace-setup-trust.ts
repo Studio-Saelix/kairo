@@ -15,6 +15,7 @@ import type { CheckedSetupApproval } from '../../../../../../shared/worktree/cre
 import { ensureHooksApproved } from '../../../../runtime/repo-hooks/ensure-hooks-confirmed'
 import { findHookRepo } from '../../../../runtime/repo-hooks/hook-owner-resolution'
 import { settleComposerSubmit } from '../composer-submit-cancellation'
+import type { OrcaHooks } from '../../../../../../shared/workspace-setup/orca-yaml-hook-types'
 import type { SetupHooksCreateSource } from '../../../../../../shared/worktree/setup-hooks-create-source'
 
 export async function confirmWorkspaceSetupDecision<T extends SetupDecision | undefined>(
@@ -25,7 +26,8 @@ export async function confirmWorkspaceSetupDecision<T extends SetupDecision | un
   isCancelled: () => boolean,
   signal?: AbortSignal,
   createSource?: SetupHooksCreateSource,
-  context: 'workspace' | 'vm' = 'workspace'
+  context: 'workspace' | 'vm' = 'workspace',
+  preinspectedHooks?: OrcaHooks | null
 ): Promise<
   | ({ setupDecision: T | 'skip' | 'run'; trustDecision?: 'run' | 'skip' } & CheckedSetupApproval)
   | 'cancelled'
@@ -43,7 +45,9 @@ export async function confirmWorkspaceSetupDecision<T extends SetupDecision | un
       isCancelled,
       signal,
       createSource,
-      context
+      context,
+      undefined,
+      preinspectedHooks
     ),
     isCancelled
   )

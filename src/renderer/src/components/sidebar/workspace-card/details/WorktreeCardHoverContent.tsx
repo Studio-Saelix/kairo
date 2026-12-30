@@ -1,5 +1,6 @@
 import React from 'react'
 import { Info, Pencil, StickyNote } from 'lucide-react'
+import { Collapse } from '@/components/ui/collapse'
 import { HoverCardContent } from '@/components/ui/hover-card'
 import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { SelectedTextCopyMenu } from '@/components/clipboard/SelectedTextCopyMenu'
@@ -111,6 +112,10 @@ export function WorktreeCardHoverContent({
     onOpenIssueInBrowser,
     onOpenLinearIssueInOrca
   })
+
+  const hasPrecedingReviewContent = Boolean(showIdentityHeader || autoNameFailure || stayed)
+  const hasReview = Boolean(review)
+  const hasTasks = Boolean(issue || linearIssue || jiraIssue)
 
   return (
     <>

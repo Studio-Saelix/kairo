@@ -1,5 +1,5 @@
 import type { OrphanedMarkdownDraftsScope } from '../files/session-documents/orphaned-markdown-drafts-scope'
-import { createElement, useState } from 'react'
+import { createElement, useState, type ReactElement } from 'react'
 import { act, create } from 'react-test-renderer'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { hashMarkdownContent } from '../../../src/shared/editor/markdown/mobile-markdown-document'
@@ -196,7 +196,7 @@ it('keeps the older draft behind newer typing across restarts, until each one is
     })
     return null
   }
-  let renderer: ReturnType<typeof create> | null = null
+  let renderer: { unmount(): void; update(element: ReactElement): void } | null = null
   const close = async () => {
     await act(async () => renderer?.unmount())
     renderer = null

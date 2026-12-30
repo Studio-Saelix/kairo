@@ -163,7 +163,6 @@ export function BrowserPageChromeBanners({
           <BrowserGuestGrabBanner tools={tools} worktreeId={worktreeId} />
         </Collapse>
       ) : null}
-      {showGrabBanner ? <BrowserGuestGrabBanner tools={tools} worktreeId={worktreeId} /> : null}
     </>
   )
 }

@@ -8,7 +8,11 @@ import { selectCodexRestartStatusSummary } from '../accounts/codex-restart-statu
 import { useTranslate } from '@/i18n/use-translate'
 import { restartCodexPanes } from '@/components/terminal-pane/account-restart/codex-restart-foreground-check'
 
-export function CodexRestartStatusPrompt(): React.JSX.Element | null {
+export function CodexRestartStatusPrompt({
+  open = true
+}: {
+  open?: boolean
+} = {}): React.JSX.Element {
   const t = useTranslate()
   const staleCodexStatus = useAppStore(selectCodexRestartStatusSummary)
   return (

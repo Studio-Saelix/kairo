@@ -59,7 +59,7 @@ export function TeamsConsentMessage({
       text={(shown) =>
         t(
           'bots.teams.consent.message',
-          'Kairo is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Kairo once for our company: {{link}}\nOrca can then set up assistants for approval, but not read messages.',
+          'Kairo is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Kairo once for our company: {{link}}\nKairo can then set up assistants for approval, but not read messages.',
           { name, link: shown }
         )
       }

@@ -65,13 +65,13 @@ export function startMiotsuPush(deps: MiotsuPushStartupDeps): MiotsuPushService 
   const next = new MiotsuPushService({
     credentialStore: getMiotsuCredentialStore(),
     pushStore: new MiotsuPushStore({ baseDirectory: applicationHomePath() }),
-    getBots: () => deps.runtime.bots.list(),
+    getBots: () => deps.runtime.parts.bots.records.list(),
     getMachineName: () => deps.store.getSettings().machineName,
     buildEngine
   })
   configureMiotsuPushService(next)
   next.start()
-  const stopBots = deps.runtime.onBotsWritten(() => {
+  const stopBots = deps.runtime.parts.bots.onBotsWritten(() => {
     void next.refresh()
   })
   const stopSettings = deps.store.onSettingsChanged((updates) => {

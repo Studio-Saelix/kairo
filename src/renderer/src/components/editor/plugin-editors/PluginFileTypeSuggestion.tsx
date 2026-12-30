@@ -23,7 +23,7 @@ export function PluginFileTypeSuggestion({
 }: {
   filePath: string
   purpose?: 'open' | 'editor'
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const fileType = fileTypeOfPath(filePath)
   const settings = useAppStoreKey('settings')

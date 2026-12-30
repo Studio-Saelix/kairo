@@ -273,7 +273,7 @@
         "expectedProcessLabel": "プロセス名（任意）",
         "hookClaude": "Claude 互換の HTTP フック",
         "hookHintClaude": "Kairo が Claude 互換のフックプラグインを組み込み、/hook/custom/claude/{{id}} へのリクエストをルーティングします。",
-        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } をヘッダー X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 付きで http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH に POST します。",
+        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } をヘッダー X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 付きで http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH に POST します。",
         "hookHintOsc": "app={{id}} を指定して OSC 7501 を送信し、作業中またはアイドル状態であることを Kairo にリアルタイムで報告します。",
         "hookHintPi": "Kairo が Pi ステータス拡張機能を PI_CODING_AGENT_DIR にインストールし、/hook/custom/pi/{{id}} へのリクエストをルーティングします。",
         "hookHttpStatus": "ステータス通知用 HTTP Webhook",

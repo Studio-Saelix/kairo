@@ -31,7 +31,7 @@ export function CustomCliAdvancedFields({
       : form.hookPreset === 'http-status'
         ? t(
             'settings.chat.customCli.hookHintHttpStatus',
-            'POST JSON { "paneKey": "$ORCA_PANE_KEY", "status": "working" | "waiting" | "done" | "stopped" | "error" } to http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.'
+            'POST JSON { "paneKey": "$ORCA_PANE_KEY", "status": "working" | "waiting" | "done" | "stopped" | "error" } to http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.'
           )
         : form.hookPreset === 'claude-hooks'
           ? t(

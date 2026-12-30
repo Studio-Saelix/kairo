@@ -1575,7 +1575,7 @@
         "expectedProcessLabel": "İşlem adı (isteğe bağlı)",
         "hookClaude": "Claude uyumlu HTTP kancaları",
         "hookHintClaude": "Kairo, Claude uyumlu kanca eklentisini ekler ve /hook/custom/claude/{{id}} yolundaki istekleri yönlendirir.",
-        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } verisini X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN başlığıyla http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH adresine POST yöntemiyle gönderin.",
+        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } verisini X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN başlığıyla http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH adresine POST yöntemiyle gönderin.",
         "hookHintOsc": "Çalışma veya boşta olma durumunu Kairo’ya anlık olarak bildirmek için app={{id}} ile OSC 7501 gönderin.",
         "hookHintPi": "Kairo, Pi durum uzantısını PI_CODING_AGENT_DIR içine kurar ve /hook/custom/pi/{{id}} yolundaki istekleri yönlendirir.",
         "hookHttpStatus": "HTTP durum webhook’u",

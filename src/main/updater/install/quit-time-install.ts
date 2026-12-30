@@ -97,20 +97,6 @@ export class QuitTimeInstall {
       this.requiredDownloadVersion !== version &&
       !teamRules.requires(version) &&
       teamRules.allows(version)
-    }
-    if (!this.supported) {
-      feed.loadedUpdater.autoInstallOnAppQuit = false
-      return
-    }
-    const version = status.pendingInstallVersion()
-    // Never quit-install bytes the gate has not verified for this exact artifact and version.
-    feed.loadedUpdater.autoInstallOnAppQuit =
-      this.updater.hasVerifiedPendingArtifact(version) &&
-      !this.isMacStagingDeferred() &&
-      !teamRules.defersMacStaging() &&
-      this.requiredDownloadVersion !== version &&
-      !teamRules.requires(version) &&
-      teamRules.allows(version)
   }
 
   prepareForQuit(): void {

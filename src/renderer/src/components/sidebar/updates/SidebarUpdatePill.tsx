@@ -59,6 +59,9 @@ export function SidebarUpdatePill() {
     useAppStore.getState().setUpdateCardCollapsed(false)
   }
   const runApp = () => {
+    if (!v) {
+      return
+    }
     const s = updateStatus
     const err = v.appKind === 'fail' && s.state === 'error' ? s : null
     if (v.appKind === 'avail' || (err?.failurePhase === 'download' && err.retryable !== false)) {
@@ -74,6 +77,9 @@ export function SidebarUpdatePill() {
     }
   }
   const onPrimary = () => {
+    if (!v) {
+      return
+    }
     const k = v.action?.kind
     if (k === 'update' && v.appKind === 'avail') {
       runApp()
@@ -86,7 +92,7 @@ export function SidebarUpdatePill() {
   }
   const onDismiss = () => {
     setOpen(false)
-    if (v.dismissAppVer) {
+    if (v?.dismissAppVer) {
       const store = useAppStore.getState()
       store.dismissUpdate(v.dismissAppVer)
       if (updateStatus.state === 'downloaded' || updateStatus.state === 'error') {

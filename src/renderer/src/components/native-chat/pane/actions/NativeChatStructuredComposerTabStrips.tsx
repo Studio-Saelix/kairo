@@ -27,19 +27,18 @@ export function NativeChatStructuredComposerTrayStack(props: {
 }): React.JSX.Element {
   return (
     <NativeChatComposerTrayStack>
-      {props.hideTabStrips ? null : (
-        <NativeChatStructuredComposerTabStrips
-          runtimeContext={props.runtimeContext}
-          threadGoal={props.controller.threadGoal}
-          transport={props.transport}
-          sendsWait={props.controller.sendsWait}
-          isVisible={props.pane.isVisible}
-          turnId={props.controller.turnId}
-          workingStartedAt={props.controller.workingStartedAt}
-          target={props.pane.target}
-          focusComposer={props.focusComposer}
-        />
-      )}
+      <NativeChatStructuredComposerTabStrips
+        hidden={props.hideTabStrips}
+        runtimeContext={props.runtimeContext}
+        threadGoal={props.controller.threadGoal}
+        transport={props.transport}
+        sendsWait={props.controller.sendsWait}
+        isVisible={props.pane.isVisible}
+        turnId={props.controller.turnId}
+        workingStartedAt={props.controller.workingStartedAt}
+        target={props.pane.target}
+        focusComposer={props.focusComposer}
+      />
       <NativeChatQueuedMessageList {...props.queue} />
     </NativeChatComposerTrayStack>
   )
@@ -47,6 +46,7 @@ export function NativeChatStructuredComposerTrayStack(props: {
 
 /** The strips on the composer's top edge: the thread goal, then `/mcp`'s tray. */
 export function NativeChatStructuredComposerTabStrips(props: {
+  hidden?: boolean
   target: RuntimeClientTarget
   focusComposer: () => void
   runtimeContext: NativeChatImageRuntimeContext
@@ -86,6 +86,7 @@ export function NativeChatStructuredComposerTabStrips(props: {
 }
 
 function NativeChatStructuredGoalStrip(props: {
+  hidden?: boolean
   sessionId: string
   runtimeContext: NativeChatImageRuntimeContext
   threadGoal: StructuredAgentSessionThreadGoal | null | undefined
@@ -94,7 +95,7 @@ function NativeChatStructuredGoalStrip(props: {
   isVisible: boolean
   turnId: string | null
   workingStartedAt: number | null | undefined
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const { threadGoal, transport } = props
   const activeGoal =
     !props.hidden &&

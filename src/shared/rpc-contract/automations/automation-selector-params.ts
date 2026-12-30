@@ -107,6 +107,15 @@ export const TaskProviderIdentity = lazyZodSchema(() =>
           siteUrl: z.string().nullable().optional(),
           projectKey: z.string().nullable().optional()
         })
+        .passthrough(),
+      z
+        .object({
+          provider: z.literal('miotsu'),
+          installationId: requiredString('Missing Miotsu installation id'),
+          apiOrigin: requiredString('Missing Miotsu API origin'),
+          issueId: requiredString('Missing Miotsu issue id'),
+          projectId: z.string().nullable().optional()
+        })
         .passthrough()
     ])
     .optional()
@@ -117,7 +126,7 @@ export const TaskSourceContext = lazyZodSchema(() =>
   z
     .object({
       kind: z.literal('task-source'),
-      provider: z.enum(['github', 'gitlab', 'linear', 'jira']),
+      provider: z.enum(['github', 'gitlab', 'linear', 'jira', 'miotsu']),
       projectId: requiredString('Missing source project id'),
       hostId: ExecutionHostId,
       projectHostSetupId: OptionalNullablePlainString,

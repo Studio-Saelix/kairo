@@ -1,6 +1,7 @@
 import React from 'react'
 import { ExternalLink, MessageSquarePlus } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip'
 import CommentMarkdown from '@/components/comment-markdown/CommentMarkdown'
 import { gitHubEmojiMarkdown } from '@/components/github/github-emoji-shortcodes'
@@ -179,7 +180,7 @@ export function renderCommentCard(
             onCancel={() => ctx.onCancelReply(comment.id)}
             onSubmit={(replyBody) => ctx.handleReply(comment, replyBody)}
           />
-        )}
+        </Collapse>
       </div>
     </div>
   )

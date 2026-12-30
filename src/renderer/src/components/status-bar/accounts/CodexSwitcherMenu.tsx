@@ -1,4 +1,5 @@
 import React from 'react'
+import { Collapse } from '@/components/ui/collapse'
 import {
   CodexResetActionButton,
   CodexResetCredits,
@@ -226,6 +227,9 @@ function CodexSwitcherForOwner({
       ? activeTarget?.label
       : undefined
 
+  const showResetCreditsFooter =
+    !signInRequired && resetCreditCount !== null && resetCreditCount > 0
+
   return (
     <ProviderDetailsMenu
       provider={displayedCodex}
@@ -306,11 +310,11 @@ function CodexSwitcherForOwner({
       onOpenChange={handleOpenChange}
     >
       {/* Why: restarting sessions onto a login that needs signing in again would break them. */}
-      {open && !signInRequired && displayedCodex.status !== 'fetching' ? (
-        <CodexRestartStatusPrompt />
-      ) : null}
+      <CodexRestartStatusPrompt
+        open={open && !signInRequired && displayedCodex.status !== 'fetching'}
+      />
       {/* Why: until the host lists its accounts, the empty roster's only row would claim "System default". */}
-      {rosterKnown ? (
+      <Collapse open={rosterKnown}>
         <AccountSwitchSection
           heading={t('auto.components.status.bar.AccountSwitchList.accounts', 'Accounts')}
           targets={selectedGroup?.targets ?? []}
@@ -326,16 +330,14 @@ function CodexSwitcherForOwner({
           }}
         >
           {rows.filter((row) => !isUnavailableUsageRow(row)).map(renderRow)}
-          {unavailableUsageRows.length > 0 ? (
-            <>
-              <DropdownMenuLabel className="mt-1">
-                {t('auto.components.status.bar.tooltip.f8b8dbed85', 'Usage unavailable')}
-              </DropdownMenuLabel>
-              {unavailableUsageRows.map(renderRow)}
-            </>
-          ) : null}
+          <Collapse open={unavailableUsageRows.length > 0}>
+            <DropdownMenuLabel className="mt-1">
+              {t('auto.components.status.bar.tooltip.f8b8dbed85', 'Usage unavailable')}
+            </DropdownMenuLabel>
+            {unavailableUsageRows.map(renderRow)}
+          </Collapse>
         </AccountSwitchSection>
-      ) : null}
+      </Collapse>
     </ProviderDetailsMenu>
   )
 }

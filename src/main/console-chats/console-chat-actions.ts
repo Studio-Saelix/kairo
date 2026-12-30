@@ -19,7 +19,7 @@ import {
   envelope as mutationEnvelope
 } from '../external-conversations/external-conversation-chat'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import type { CheckpointRestoreChange } from '../native-chat/checkpoints/git-checkpoint-restore-list'
+import type { CheckpointRestoreChange } from '../native-chat/checkpoints/git/git-checkpoint-restore-list'
 import type { ConsoleChatRows } from './console-chat-session'
 import type { ConsoleChatWatches } from './console-chat-watches'
 

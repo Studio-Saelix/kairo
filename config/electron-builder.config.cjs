@@ -197,10 +197,6 @@ const extraMetadata = buildElectronBuilderExtraMetadata({
   isWindowsBuild,
   windowsSigningProvider: process.env.ORCA_WINDOWS_SIGNING_PROVIDER
 })
-const featureWallResources = {
-  from: 'resources/onboarding/feature-wall',
-  to: 'onboarding/feature-wall'
-}
 // Freshness checks need immutable build identity, not skill bytes or runtime network access.
 const skillFreshnessResources = {
   from: 'resources/skills',

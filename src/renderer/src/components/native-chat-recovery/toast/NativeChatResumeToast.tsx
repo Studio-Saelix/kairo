@@ -1,6 +1,7 @@
 import { useId, useState } from 'react'
 import { AlertCircle, CheckCircle2, ChevronDown, Loader2, RotateCcw } from 'lucide-react'
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import { NoticeCloseButton } from '@/components/ui/notice-close-button'
 import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { ResumeToastRow, ResumeToastView } from './native-chat-resume-toast-view'

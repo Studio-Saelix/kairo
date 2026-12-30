@@ -19,7 +19,7 @@ import {
   type RewindRestoreList,
   type WorkspaceScope
 } from './rewind-checkpoint-budget'
-import { listGitCheckpointRestore } from './git-checkpoint-restore-list'
+import { listGitCheckpointRestore } from './git/git-checkpoint-restore-list'
 import {
   runRewindCheckpointCaptureAttempt,
   saveRewindCheckpointRow

@@ -251,7 +251,7 @@
         "expectedProcessLabel": "프로세스 이름(선택 사항)",
         "hookClaude": "Claude 호환 HTTP 훅",
         "hookHintClaude": "Kairo가 Claude 호환 훅 플러그인을 삽입하고 /hook/custom/claude/{{id}} 경로로 요청을 라우팅합니다.",
-        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } 데이터를 X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 헤더와 함께 http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH 주소로 POST하세요.",
+        "hookHintHttpStatus": "JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } 데이터를 X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN 헤더와 함께 http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH 주소로 POST하세요.",
         "hookHintOsc": "app={{id}}을 지정해 OSC 7501을 전송하면 작업 중 또는 유휴 상태가 Kairo에 실시간으로 보고됩니다.",
         "hookHintPi": "Kairo가 PI_CODING_AGENT_DIR에 Pi 상태 확장 프로그램을 설치하고 /hook/custom/pi/{{id}} 경로로 요청을 라우팅합니다.",
         "hookHttpStatus": "HTTP 상태 웹훅",

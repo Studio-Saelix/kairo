@@ -91,7 +91,7 @@ describe('Miotsu objective worker-start adapter', () => {
         references: []
       } as never
     )
-    vi.spyOn(runtime, 'getClientSettings').mockReturnValue(
+    vi.spyOn(runtime.parts.host, 'getClientSettings').mockReturnValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the agent settings.
       {
         defaultTuiAgent: 'codex',
@@ -113,9 +113,11 @@ describe('Miotsu objective worker-start adapter', () => {
         title: 'objective worker'
       } as never
     )
-    vi.spyOn(runtime, 'getTerminalPaneKey').mockReturnValue(paneKey)
-    vi.spyOn(runtime, 'getTerminalProcessIncarnation').mockReturnValue('pty_objective:1')
-    vi.spyOn(runtime, 'getOrchestrationDispatchAuthority').mockReturnValue(
+    vi.spyOn(runtime.parts.records, 'getTerminalPaneKey').mockReturnValue(paneKey)
+    vi.spyOn(runtime.parts.records, 'getTerminalProcessIncarnation').mockReturnValue(
+      'pty_objective:1'
+    )
+    vi.spyOn(runtime.parts.orchestration, 'getOrchestrationDispatchAuthority').mockReturnValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: worker start reads only authority fields.
       {
         terminalHandle: 'term_objective',
@@ -137,7 +139,7 @@ describe('Miotsu objective worker-start adapter', () => {
       status: 'running',
       exitCode: null
     })
-    vi.spyOn(runtime, 'getTerminalOrchestrationCliTarget').mockReturnValue({
+    vi.spyOn(runtime.parts.orchestration, 'getTerminalOrchestrationCliTarget').mockReturnValue({
       cliCommand: 'orca',
       runsOnNativeWindows: false
     })

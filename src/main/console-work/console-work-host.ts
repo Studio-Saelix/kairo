@@ -8,13 +8,12 @@ import {
   parseExecutionHostId
 } from '../../shared/execution-host/execution-host'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
-import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { consoleToolsReader } from './console-work-tools'
 
 export type ConsoleHost = NonNullable<WorkReport['host']>
 
 export function consoleHostReader(
-  runtime: Pick<OrcaRuntimeService, 'readMachineName'>,
+  runtime: { parts: { host: { readMachineName(): string } } },
   store: {
     getBots?: () => readonly unknown[]
     getSettings: () => { consoleBotActionsEnabled?: boolean }
@@ -31,7 +30,7 @@ export function consoleHostReader(
       .some((repo) => parseExecutionHostId(getRepoExecutionHostId(repo))?.kind !== 'runtime') ||
     (await listEnvironments(userDataPath)).length === 0
   return async () => {
-    const name = runtime.readMachineName().trim().slice(0, WORK_LIMITS.title)
+    const name = runtime.parts.host.readMachineName().trim().slice(0, WORK_LIMITS.title)
     return name
       ? {
           name,

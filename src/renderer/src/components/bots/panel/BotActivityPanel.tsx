@@ -364,26 +364,32 @@ function BotActivityTab({
     >
       {/* Outside the fieldset, so its settings open offline too and say what's unavailable. */}
       <BotPanelStickyHeader>
-        <BotPanelHeader
-          bot={bot}
-          now={{ needsYou, working: now.working }}
-          quiet={quiet}
-          picture={picture}
-          offline={offline}
-          readOnly={readOnly}
-          search={canSearch || search.open ? <BotItemsSearchButton search={search} /> : null}
-          filter={
-            list.read && (list.read.items.length > 0 || personPick) ? (
-              <BotItemsFilterButton
-                items={list.items}
-                filter={filter}
-                onFilter={setFilter}
-                people={personPick}
-              />
-            ) : null
-          }
-        />
-        {search.open ? <BotItemsSearchBar search={search} /> : null}
+        <div className="flex flex-col">
+          <BotPanelHeader
+            bot={bot}
+            now={{ needsYou, working: now.working }}
+            quiet={quiet}
+            picture={picture}
+            offline={offline}
+            readOnly={readOnly}
+            search={canSearch || search.open ? <BotItemsSearchButton search={search} /> : null}
+            filter={
+              list.read && (list.read.items.length > 0 || personPick) ? (
+                <BotItemsFilterButton
+                  items={list.items}
+                  filter={filter}
+                  onFilter={setFilter}
+                  people={personPick}
+                />
+              ) : null
+            }
+          />
+          <Collapse open={search.open}>
+            <div className="pt-3.5">
+              <BotItemsSearchBar search={search} />
+            </div>
+          </Collapse>
+        </div>
       </BotPanelStickyHeader>
       {/* Items act for a teammate as for the owner; only the agent's settings stay the owner's. */}
       <fieldset

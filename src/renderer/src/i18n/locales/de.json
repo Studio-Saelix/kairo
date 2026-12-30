@@ -1557,7 +1557,7 @@
       },
       "customCli": {
         "hookHintOsc": "Sende OSC 7501 mit app={{id}}, um Kairo den Live-Status „arbeitet/inaktiv“ zu melden.",
-        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } an http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH mit Header X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
+        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } an http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH mit Header X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
         "hookHintClaude": "Kairo injiziert sein Claude-kompatibles Hook-Plugin und leitet /hook/custom/claude/{{id}} weiter.",
         "hookHintPi": "Kairo installiert seine Pi-Statuserweiterung in PI_CODING_AGENT_DIR und leitet /hook/custom/pi/{{id}} weiter.",
         "hookPresetLabel": "Status-Hooks",

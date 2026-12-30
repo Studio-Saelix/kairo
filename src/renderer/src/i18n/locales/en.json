@@ -1543,7 +1543,7 @@
       },
       "customCli": {
         "hookHintOsc": "Emit OSC 7501 with app={{id}} to report live working/idle status to Kairo.",
-        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } to http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
+        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } to http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH with header X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
         "hookHintClaude": "Kairo injects its Claude-compatible hook plugin and routes /hook/custom/claude/{{id}}.",
         "hookHintPi": "Kairo installs its Pi status extension into PI_CODING_AGENT_DIR and routes /hook/custom/pi/{{id}}.",
         "hookPresetLabel": "Status hooks",
@@ -31728,8 +31728,7 @@
         "name": "Ship with AI",
         "description": "Let AI prepare commit and PR drafts for you."
       }
-    },
-    "upstreamDocs": "Upstream"
+    }
   },
   "setupScriptPrompt": {
     "candidateLabels": {
@@ -36211,7 +36210,7 @@
       "consent": {
         "ask": "A Microsoft admin at {{company}} has to allow Kairo once, for everyone there.",
         "askUnnamed": "A Microsoft admin of your company has to allow Kairo once, for everyone there.",
-        "message": "Kairo is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Kairo once for our company: {{link}}\nOrca can then set up assistants for approval, but not read messages."
+        "message": "Kairo is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Kairo once for our company: {{link}}\nKairo can then set up assistants for approval, but not read messages."
       },
       "allowed": {
         "signIn": "Kairo is allowed at {{company}}. Sign in once more to make {{name}}.",

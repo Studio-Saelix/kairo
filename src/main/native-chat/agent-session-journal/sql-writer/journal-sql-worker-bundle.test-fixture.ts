@@ -1,5 +1,6 @@
 // @orca-isolated-worker -- Each suite cleans up its own staging directory.
-import { existsSync, mkdtempSync, renameSync, rmSync } from 'node:fs'
+import { existsSync, mkdtempSync, renameSync } from 'node:fs'
+import { removeTreeKeepingLinkTargetsSync } from '#shared/file-write/windows-transient-lock-removal'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
 import { afterAll, beforeAll } from 'vitest'
@@ -42,7 +43,7 @@ beforeAll(async () => {
 })
 afterAll(() => {
   if (staging) {
-    rmSync(staging, { recursive: true, force: true })
+    removeTreeKeepingLinkTargetsSync(staging)
   }
 })
 

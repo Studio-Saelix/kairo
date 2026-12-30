@@ -1659,7 +1659,7 @@
       },
       "customCli": {
         "hookHintOsc": "Отправляйте OSC 7501 с app={{id}}, чтобы сообщать Kairo текущее состояние «работает/простаивает».",
-        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } на http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH с заголовком X-Orca-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
+        "hookHintHttpStatus": "POST JSON { \"paneKey\": \"$ORCA_PANE_KEY\", \"status\": \"working\" | \"waiting\" | \"done\" | \"stopped\" | \"error\" } на http://127.0.0.1:$ORCA_AGENT_HOOK_PORT$ORCA_CUSTOM_HOOK_PATH с заголовком X-Kairo-Agent-Hook-Token: $ORCA_AGENT_HOOK_TOKEN.",
         "hookHintClaude": "Kairo внедряет свой плагин хуков, совместимый с Claude, и направляет /hook/custom/claude/{{id}}.",
         "hookHintPi": "Kairo устанавливает своё расширение состояния Pi в PI_CODING_AGENT_DIR и направляет /hook/custom/pi/{{id}}.",
         "hookPresetLabel": "Хуки статуса",

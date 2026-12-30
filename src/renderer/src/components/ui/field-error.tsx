@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useEffect, useId, useLayoutEffect, useState } from 'react'
 import { useTranslate } from '@/i18n/use-translate'
 import { CollapsePresence } from './collapse'
 

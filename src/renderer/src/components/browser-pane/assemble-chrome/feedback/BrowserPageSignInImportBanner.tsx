@@ -43,7 +43,7 @@ type BannerProps = {
   onImported?: (done: BrowserSignInImportDone) => void
 }
 
-export function BrowserPageSignInImportBanner(props: BannerProps): React.JSX.Element | null {
+export function BrowserPageSignInImportBanner(props: BannerProps): React.JSX.Element {
   const offer = useBrowserSignInImportOffer(props.browserPageId)
   const enabled = useAppStoreKey(
     'settings',

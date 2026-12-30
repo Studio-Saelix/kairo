@@ -125,7 +125,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  'warp-theme-parser-worker': 512 * 1024
+  // Kairo identity strings push this worker past the 512 KiB upstream budget; keep identity headroom.
+  'warp-theme-parser-worker': 520 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -141,7 +142,8 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'foreign-sqlite-reader-entry': 1900 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
   // Main had 59 bytes left under 2750 KiB; run history text and the trimmed Bun runtime's guards grew it.
-  'journal-sql-reader-entry': 2760 * 1024,
+  // Kairo identity strings add a little more; keep identity headroom above the upstream 2760 KiB limit.
+  'journal-sql-reader-entry': 2770 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
 }

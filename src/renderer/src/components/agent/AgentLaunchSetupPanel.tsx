@@ -281,6 +281,7 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           ) : (
             <CommandList
               {...listScrollReveal}
+              animateHeight
               className="max-h-56 min-h-0 scroll-py-0"
               data-focus-behavior="page"
               aria-busy={props.optionWriteInFlight}

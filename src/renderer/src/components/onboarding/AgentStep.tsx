@@ -156,17 +156,11 @@ export function AgentStep({
   )
 
   return (
-    <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto">
+    <div className="scrollbar-sleek flex min-h-0 flex-1 flex-col overflow-y-auto">
       {/* Onboarding chose the surface one page earlier; repeating it read-only only adds noise. */}
       {agentSurface && agentSurfaceSwitchable && (
-        <AgentSurfaceModeRow surface={agentSurface} onChange={onAgentSurfaceChange} />
-      )}
-      {!hasDetected && !isDetecting && !chatMode && (
-        <div className="shrink-0 rounded-lg border border-border px-4 py-3 text-xs text-muted-foreground">
-          {t(
-            'auto.components.onboarding.AgentStep.1eee1c7bd8',
-            'No agents detected on your PATH. Pick one to install later, or continue with a blank terminal.'
-          )}
+        <div className="shrink-0 pb-5">
+          <AgentSurfaceModeRow surface={agentSurface} onChange={onAgentSurfaceChange} />
         </div>
       )}
       <AgentStepNotices
@@ -250,14 +244,22 @@ export function AgentStep({
         )}
       </section>
       {/* The step subtitle covers this in onboarding; the checklist page has no subtitle. */}
-      {agentSurface === 'chat' && agentSurfaceSwitchable && <ChatModeTerminalTip />}
-      {agentSurface === 'terminal' && !agentSurfaceSwitchable && (
-        <TerminalModeChatTip onUseChat={() => onAgentSurfaceChange?.('chat')} />
-      )}
-      <YoloPermissionsControl
-        yoloPermissions={yoloPermissions}
-        onYoloPermissionsChange={onYoloPermissionsChange}
-      />
+      <Collapse open={agentSurface === 'chat' && agentSurfaceSwitchable} className="shrink-0">
+        <div className="pt-5">
+          <ChatModeTerminalTip />
+        </div>
+      </Collapse>
+      <Collapse open={agentSurface === 'terminal' && !agentSurfaceSwitchable} className="shrink-0">
+        <div className="pt-5">
+          <TerminalModeChatTip onUseChat={() => onAgentSurfaceChange?.('chat')} />
+        </div>
+      </Collapse>
+      <div className="mt-5 shrink-0">
+        <YoloPermissionsControl
+          yoloPermissions={yoloPermissions}
+          onYoloPermissionsChange={onYoloPermissionsChange}
+        />
+      </div>
     </div>
   )
 }

@@ -103,7 +103,7 @@ export function MacNotificationPermissionCard({
   state
 }: {
   state: MacNotificationPermissionState | null
-}): React.JSX.Element | null {
+}): React.JSX.Element {
   const t = useTranslate()
   const card =
     state === 'checking' ? (
@@ -197,8 +197,7 @@ export function MacNotificationPermissionCard({
           </Button>
         </div>
       </section>
-    )
-  }
+    ) : null
 
   return (
     <CollapsePresence value={card} className="data-[state=closed]:!mb-0">

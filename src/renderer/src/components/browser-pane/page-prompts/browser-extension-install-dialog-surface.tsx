@@ -2,6 +2,7 @@ import { Puzzle } from 'lucide-react'
 import { useRef, useState } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { Collapse } from '@/components/ui/collapse'
 import {
   Dialog,
   DialogContent,
@@ -248,7 +249,7 @@ function PromptBody({ request }: { request: BrowserExtensionInstallPromptRequest
             </DetailsSection>
           ) : null}
         </div>
-      ) : null}
+      </Collapse>
     </div>
   )
 }

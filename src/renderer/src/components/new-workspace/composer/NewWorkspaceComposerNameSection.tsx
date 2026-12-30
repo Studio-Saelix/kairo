@@ -1,5 +1,6 @@
 import React, { useId } from 'react'
 import { AlertTriangle } from 'lucide-react'
+import { Collapse } from '@/components/ui/collapse'
 import SmartWorkspaceNameField from '@/components/new-workspace/SmartWorkspaceNameField'
 import { cn } from '@/lib/class-names'
 import { useTranslate } from '@/i18n/use-translate'

@@ -26,32 +26,39 @@ function showClaudeThemeSyncOffer(): void {
   const { updateSettings, updateSettingsOrThrow } = useAppStore.getState()
   // Why settle before showing: shown means answered, so a dismiss, quit or reload never asks again.
   void updateSettings({ claudeCodeThemeSyncOffer: 'settled' })
-  toast(translate('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your Kairo theme?'), {
-    // Why a stable id: a late settings sync can't stack a second offer.
-    id: OFFER_TOAST_ID,
-    description: translate(
-      'terminal.claudeThemeSyncOffer.description',
-      'Claude Code on this computer would use your terminal colors and follow theme changes, including outside Kairo. You can change this in Settings.'
-    ),
-    duration: Infinity,
-    classNames: TRAILING_ACTIONS_CLASS_NAMES,
-    action: {
-      label: translate('terminal.claudeThemeSyncOffer.accept', 'Match theme'),
-      onClick: () => {
-        updateSettingsOrThrow({ claudeCodeThemeSync: true }).catch(() =>
-          toast.error(
-            translate(
-              'terminal.claudeThemeSyncOffer.failed',
-              'Could not turn on Claude Code theme sync'
-            ),
-            {
-              description: translate(
-                'terminal.claudeThemeSyncOffer.failedDescription',
-                'Turn it on in Settings.'
-              )
-            }
+  toast(
+    translate('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your Kairo theme?'),
+    {
+      // Why a stable id: a late settings sync can't stack a second offer.
+      id: OFFER_TOAST_ID,
+      description: translate(
+        'terminal.claudeThemeSyncOffer.description',
+        'Claude Code on this computer would use your terminal colors and follow theme changes, including outside Kairo. You can change this in Settings.'
+      ),
+      duration: Infinity,
+      classNames: TRAILING_ACTIONS_CLASS_NAMES,
+      action: {
+        label: translate('terminal.claudeThemeSyncOffer.accept', 'Match theme'),
+        onClick: () => {
+          updateSettingsOrThrow({ claudeCodeThemeSync: true }).catch(() =>
+            toast.error(
+              translate(
+                'terminal.claudeThemeSyncOffer.failed',
+                'Could not turn on Claude Code theme sync'
+              ),
+              {
+                description: translate(
+                  'terminal.claudeThemeSyncOffer.failedDescription',
+                  'Turn it on in Settings.'
+                )
+              }
+            )
           )
-        )
+        }
+      },
+      cancel: {
+        label: translate('terminal.claudeThemeSyncOffer.decline', 'No thanks'),
+        onClick: () => {}
       }
     }
   )
