@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
-import type { WorkEntry } from './console-data.js'
-import { State, type Tone } from './console-icons.js'
+import { useConsole, type WorkEntry } from './console-data.js'
+import { Icon, State, type Tone } from './console-icons.js'
 import { count } from './console-text.js'
 import { Outside } from './page-parts.js'
 import { When } from './work-parts.js'
@@ -81,13 +81,23 @@ function Standing({ pr }: { pr: PullRequest }): ReactNode {
 }
 
 export function PullRequests({ entry }: { entry: WorkEntry }): ReactNode {
+  const { select } = useConsole()
   return entry.pullRequests === undefined ? null : (
     <section>
       <h3>{count(entry.pullRequests.length, 'pull request')}</h3>
       <ul className="pull-requests">
         {entry.pullRequests.map((pr) => (
           <li key={pr.url}>
-            {pr.title !== undefined && <strong>{pr.title}</strong>}
+            <button
+              type="button"
+              className="title-button"
+              onClick={() =>
+                select({ kind: 'pull', machineId: entry.machineId, workId: entry.id, url: pr.url })
+              }
+            >
+              <strong>{pr.title ?? 'Look at it here'}</strong>
+              <Icon name="chevron" size={13} />
+            </button>
             <Outside href={pr.url}>{pr.ref}</Outside>
             <Standing pr={pr} />
             {pr.readAt !== undefined && (

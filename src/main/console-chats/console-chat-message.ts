@@ -6,7 +6,7 @@ import {
   runtimeBotChats,
   type BotRunFields
 } from '../bots/chats/bot-chat-session'
-import { refusedBecause, type ConsoleOutcome } from '../console-actions/console-action-outcome'
+import { refusedBecause, type ConsoleOutcome } from '../lib/console-action-outcome'
 import { mintAgentSessionOperationId } from '../runtime/orchestration/mailbox/structured-pointer/structured-pointer-operation-id'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { sendQueuedNow } from './console-chat-actions'

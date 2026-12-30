@@ -4,7 +4,7 @@ import type { ExternalConversationHost } from '../external-conversations/externa
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { dispatchDelivery, type DispatchMachine } from '../connector-cloud/connector-deliveries'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { refusedBecause, type ConsoleOutcome } from './console-action-outcome'
+import { refusedBecause, type ConsoleOutcome } from '../lib/console-action-outcome'
 import { consoleActionsOf } from './console-actions'
 
 const PAUSE: ConsoleAction = { do: 'bot.pause', botId: 'ada', paused: true }
@@ -23,7 +23,11 @@ afterEach(() => db.close())
 
 /** One poll's delivery, in a Kairo that starts afresh with what the last one wrote down. */
 async function deliver(action: unknown, deliveryId = 'd1', msLeft = 60_000): Promise<unknown> {
-  const consoleActions = consoleActionsOf({ allowed: () => allowed, run, receipts: () => db })
+  const consoleActions = consoleActionsOf({
+    allowed: (group) => allowed && group === 'bots',
+    run,
+    receipts: () => db
+  })
   const machine: DispatchMachine = { consoleActions, runTrigger: async () => false }
   const unused = {}
   const dispatched = dispatchDelivery(
@@ -71,6 +75,8 @@ it('refuses everything while the switch is off, reads included', async () => {
   const refused = { outcome: 'refused', reason: 'switched_off', console: {} }
   expect(await deliver(PAUSE)).toEqual(refused)
   expect(await deliver(OPEN)).toEqual(refused)
+  allowed = true
+  expect(await deliver({ do: 'branch.open', workId: 'item:1' })).toEqual(refused)
   expect(run).not.toHaveBeenCalled()
 })
 

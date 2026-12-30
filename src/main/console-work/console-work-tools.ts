@@ -14,6 +14,7 @@ import { CONSOLE_TOOLS } from './console-work-issues'
 type ToolAction = (typeof WORK_TOOL_ACTIONS)[number]
 
 const EVERY_TOOL: readonly ToolAction[] = ['create', 'move', 'comment']
+const WITH_LINKS: readonly ToolAction[] = [...EVERY_TOOL, 'link_pull_request']
 const MIOTSU_ACTIONS: readonly (readonly [ToolAction, MiotsuTaskAction])[] = [
   ['create', 'createIssue'],
   ['move', 'transition'],
@@ -87,9 +88,9 @@ export function consoleToolsReader(
       connected.every((one) => resolveMiotsuActionAvailability(one, action).available)
     ).map(([allowed]) => allowed)
     return [
-      ...(github ? [{ ...CONSOLE_TOOLS.github, allows: [...EVERY_TOOL] }] : []),
+      ...(github ? [{ ...CONSOLE_TOOLS.github, allows: [...WITH_LINKS] }] : []),
       ...(gitlab ? [{ ...CONSOLE_TOOLS.gitlab, allows: [...EVERY_TOOL] }] : []),
-      ...(linear ? [{ ...CONSOLE_TOOLS.linear, allows: [...EVERY_TOOL] }] : []),
+      ...(linear ? [{ ...CONSOLE_TOOLS.linear, allows: [...WITH_LINKS] }] : []),
       ...(jira ? [{ ...CONSOLE_TOOLS.jira, allows: [...EVERY_TOOL] }] : []),
       ...(connected.length > 0 ? [{ ...CONSOLE_TOOLS.miotsu, allows: miotsuAllows }] : [])
     ]

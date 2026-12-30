@@ -3,7 +3,7 @@
 import type { Bot } from '../../shared/bot-types'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { StructuredAgentSessionHost } from '../native-chat/agent-session-wire/host/structured-agent-session-host'
-import { refusedBecause, type ConsoleOutcome } from '../console-actions/console-action-outcome'
+import { refusedBecause, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsoleChatRows } from './console-chat-session'
 import { ConsoleChatWatch, type FollowedChat } from './console-chat-watch'
 

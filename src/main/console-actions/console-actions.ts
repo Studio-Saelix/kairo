@@ -4,7 +4,8 @@ import { z } from 'zod'
 import {
   CONSOLE_ACTION_GROUPS,
   ConsoleActionSchema,
-  type ConsoleAction
+  type ConsoleAction,
+  type ConsoleGroup
 } from '../../../cloud/packages/connector-contract/src/console-action-messages'
 import { lazyZodSchema } from '../../shared/schema/lazy-zod-schema'
 import type { ConnectorDeliveryResult } from '../../shared/connectors/connector-cloud-contract'
@@ -12,7 +13,7 @@ import {
   consoleDeliveryResult,
   refusedBecause,
   type ConsoleOutcome
-} from './console-action-outcome'
+} from '../lib/console-action-outcome'
 import { runOnce } from './console-action-receipts'
 
 const ConsoleDelivery = lazyZodSchema(() =>
@@ -25,8 +26,8 @@ const ConsoleDelivery = lazyZodSchema(() =>
 )
 
 export type ConsoleActions = {
-  /** Its owner lets the console act on this computer's bots and automations. */
-  allowed: () => boolean
+  /** Its owner turned this group of actions on here. */
+  allowed: (group: ConsoleGroup) => boolean
   /** Null for a delivery that isn't a console action. */
   take: (raw: unknown) => ConsoleActionTaken | null
 }
@@ -42,7 +43,7 @@ type Run = (action: ConsoleAction, deliveryId: string) => Promise<ConsoleOutcome
 const isRead = (action: ConsoleAction): boolean => action.do.endsWith('.open')
 
 export function consoleActionsOf(deps: {
-  allowed: () => boolean
+  allowed: ConsoleActions['allowed']
   run: Run
   receipts: () => Parameters<typeof runOnce>[0]
 }): ConsoleActions {
@@ -51,7 +52,7 @@ export function consoleActionsOf(deps: {
     deliveryId: string
   ): Promise<ConnectorDeliveryResult> => {
     // Asked again here: the switch may have gone off after the cloud handed this out.
-    if (CONSOLE_ACTION_GROUPS[action.do] !== 'bots' || !deps.allowed()) {
+    if (!deps.allowed(CONSOLE_ACTION_GROUPS[action.do])) {
       return consoleDeliveryResult(refusedBecause('switched_off'))
     }
     const run = () => deps.run(action, deliveryId)

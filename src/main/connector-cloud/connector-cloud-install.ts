@@ -21,7 +21,7 @@ import { connectorBots, displayText, type ConnectorPlacesStore } from './connect
 import { connectorAccount, desktopConnectorCredentials } from './connector-token-mint'
 import * as shares from '../bots/sharing/bot-team-share-deliveries'
 import { connectorTriggers, runTriggerDelivery } from './connector-triggers'
-import { hostNeedsConnector } from './connector-connection-need'
+import { consoleNeedsConnector, hostNeedsConnector } from './connector-connection-need'
 import type { WebhookHostService } from '../webhooks/webhook-host-service'
 import { botPlaceMigrationOnHello } from '../automations/bot-automation-ref-migration'
 import { turnAutomations } from './connector-turn-automations'
@@ -52,7 +52,8 @@ export type ConnectorCloudStore = ConnectorPlacesStore &
     | 'flushPendingOrThrowAsync'
     | 'listAutomations'
     | 'listAutomationRuns'
-  >
+  > &
+  Parameters<typeof installConsoleActions>[1]
 
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
@@ -281,7 +282,7 @@ export function createConnectorCloud({
         onHelloAnswered?.()
       },
       wantsConnection: () =>
-        consoleActions?.allowed() === true ||
+        consoleNeedsConnector(consoleActions) ||
         hostNeedsConnector(
           store.getBots(),
           connectorTriggers(store.listAutomations(), (hookId) => webhooks.pausing(hookId))

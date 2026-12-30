@@ -198,7 +198,8 @@ reject a source or trigger the machine's hello did not list. Idempotency is
 
 **Console actions (ADR-0014).** `POST /admin/api/actions` queues one listed action for one of the
 person's own hosts, and `GET /admin/api/actions` says how the latest ones went. The host takes them only while
-**Allow changes from Kairo Cloud** is on in its Kairo, under **Settings**, then **Bots**.
+their group's switch is on in its Kairo, under **Settings**, then **Bots**: **Allow changes from Kairo
+Cloud** for bots and automations, **Allow pull requests and issues from Kairo Cloud** for the rest.
 
 **Open chats.** `GET /admin/api/chat?machine=&bot=&chat=` streams one chat to a page. It asks the host
 through the same queue, and the host answers on `POST /v1/connector/chat` until the cloud says that

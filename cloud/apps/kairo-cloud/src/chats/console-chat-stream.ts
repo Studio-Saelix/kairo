@@ -122,7 +122,7 @@ export function consoleChatStream(
         if (!host.isOnline) {
           return 'away'
         }
-        if (!host.takesActions) {
+        if (!host.takes('bots')) {
           return 'switched_off'
         }
         if (!host.showsChats) {

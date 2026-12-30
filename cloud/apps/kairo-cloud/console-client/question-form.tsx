@@ -57,7 +57,7 @@ export function QuestionForm({
   const { data } = useConsole()
   const { act, isBusy, problem, complain } = useAction(entry.machineId)
   const code = useRef<HTMLInputElement>(null)
-  const { id: questionId, parts, text } = question
+  const { id: questionId, parts } = question
   const why = whyNoActions(data, entry.machineId)
   const itemId = itemIdOf(entry)
   const isOpen = entry.kind === 'item' && questionId !== undefined && why === null
@@ -100,14 +100,13 @@ export function QuestionForm({
   return (
     <section className="question">
       {heading !== undefined && <h3>{heading}</h3>}
-      {text !== '' && <p>{text}</p>}
       {isAnswered ? (
         <p className="fine-print">Your answer is on its way.</p>
       ) : isOpen ? (
         <form onSubmit={(event) => void submit(event)} aria-busy={isBusy}>
           {(parts.length > 0 ? parts : [null]).map((part, index) => (
             <fieldset key={part?.prompt ?? 'answer'}>
-              <legend className={part === null ? 'visually-hidden' : undefined}>
+              <legend className={parts.length < 2 ? 'visually-hidden' : undefined}>
                 {part?.prompt ?? 'Your answer'}
               </legend>
               {part !== null && part.options.length > 0 && (

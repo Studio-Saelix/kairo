@@ -9,11 +9,7 @@ import type { AgentSessionWireRefusal } from '../../shared/agent-session/failure
 import type { AgentSessionRewindReason } from '../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 import type { AgentSessionMutationEnvelope } from '../../shared/agent-session/agent-session-wire'
 import type { Bot } from '../../shared/bot-types'
-import {
-  refusedBecause,
-  refusedSaying,
-  type ConsoleOutcome
-} from '../console-actions/console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import {
   callerFor,
   envelope as mutationEnvelope

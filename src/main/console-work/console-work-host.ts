@@ -9,6 +9,11 @@ import {
 } from '../../shared/execution-host/execution-host'
 import { listEnvironments } from '../../shared/remote-runtime/host-store/runtime-environment-store'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import {
+  allowsConsole,
+  CONSOLE_GROUPS,
+  type ConsoleSwitches
+} from '../console-actions/console-action-groups'
 import { consoleToolsReader } from './console-work-tools'
 
 export type ConsoleHost = NonNullable<WorkReport['host']>
@@ -17,7 +22,7 @@ export function consoleHostReader(
   runtime: Pick<OrcaRuntimeService, 'readMachineName'>,
   store: {
     getBots?: () => readonly unknown[]
-    getSettings: () => { consoleBotActionsEnabled?: boolean }
+    getSettings: () => ConsoleSwitches
     getRepos: () => readonly Parameters<typeof getRepoExecutionHostId>[0][]
   },
   userDataPath: string,
@@ -36,7 +41,8 @@ export function consoleHostReader(
       ? {
           name,
           runsWork: await runsWork().catch(() => true),
-          takesActions: store.getSettings().consoleBotActionsEnabled === true,
+          takesActions: allowsConsole(store.getSettings(), 'bots'),
+          groups: CONSOLE_GROUPS.filter((group) => allowsConsole(store.getSettings(), group)),
           tools: await tools()
         }
       : null

@@ -12,10 +12,7 @@ import type { RuntimeStore } from '../runtime/construction/runtime-store-contrac
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getLocalProjectWorktreeGitOptions } from '../workspaces/execution-host/project-runtime-git-options'
 import { guardWslUncPathAccess } from '../wsl/filesystem/wsl-unc-access-gate'
-import type {
-  WorkIssue,
-  WorkTool
-} from '../../../cloud/packages/connector-contract/src/work-messages'
+import type { WorkIssue } from '../../../cloud/packages/connector-contract/src/work-messages'
 import {
   CONSOLE_TOOLS,
   consoleIssue,
@@ -24,8 +21,20 @@ import {
 } from './console-work-issues'
 import type { MiotsuIssueRef } from './console-work-miotsu-issues'
 
+/** Where an issue lives, in the terms its tool's own calls take. */
+export type IssuePlace =
+  | { tool: 'github' | 'gitlab'; repoId: string; number: number; url: string | undefined }
+  | {
+      tool: 'linear'
+      key: string
+      workspaceId: string | undefined
+      organization: string | null | undefined
+    }
+  | { tool: 'jira'; key: string; siteId: string | null | undefined }
+  | { tool: 'miotsu'; ref: MiotsuIssueRef }
+
 /** What Kairo knows of it by itself, and how to ask its tool. */
-export type LinkedIssue = { issue: WorkIssue; link: ConsoleIssueLink }
+export type LinkedIssue = { issue: WorkIssue; link: ConsoleIssueLink; place: IssuePlace }
 type RepoIssue = { number: number; title: string; url: string; state: string }
 
 export type LinkedIssueSource = {
@@ -75,12 +84,12 @@ function issueOf(
   const context = item.taskSourceContext?.providerIdentity
   switch (provider) {
     case 'github':
-      return linked(CONSOLE_TOOLS.github, repoIssue(item), [url ?? repoId, number], async () => {
+      return linked({ tool: provider, repoId, number, url }, repoIssue(item), async () => {
         const read = await source.github(repoId, number, url)
         return read && { ...repoIssue(read), state: githubState(read) }
       })
     case 'gitlab':
-      return linked(CONSOLE_TOOLS.gitlab, repoIssue(item), [url ?? repoId, number], async () => {
+      return linked({ tool: provider, repoId, number, url }, repoIssue(item), async () => {
         const read = await source.gitlab(repoId, number, url)
         return read && { ...repoIssue(read), state: read.state === 'closed' ? CLOSED : OPEN }
       })
@@ -95,15 +104,10 @@ function issueOf(
         undefined
       const organization =
         item.linearOrganizationUrlKey ?? getLinearOrganizationUrlKeyFromIssueUrl(url)
-      const known = { key, title, url }
-      return linked(CONSOLE_TOOLS.linear, known, [workspaceId ?? organization, key], async () => {
-        const read = await source.linear(key, workspaceId)
-        // Without its workspace, the same key can belong to another one.
-        const isIt =
-          workspaceId !== undefined ||
-          !organization ||
-          getLinearOrganizationUrlKeyFromIssueUrl(read?.url) === organization
-        return read && isIt
+      const place = { tool: provider, key, workspaceId, organization }
+      return linked(place, { key, title, url }, async () => {
+        const read = await readLinearIssue(source.linear, place)
+        return read
           ? {
               key: read.identifier,
               title: read.title,
@@ -120,7 +124,7 @@ function issueOf(
       if (!key) {
         return null
       }
-      return linked(CONSOLE_TOOLS.jira, { key, title, url }, [siteId ?? url, key], async () => {
+      return linked({ tool: provider, key, siteId }, { key, title, url }, async () => {
         const read = siteId ? await source.jira(key, siteId) : null
         return (
           read && {
@@ -139,13 +143,15 @@ function issueOf(
       if (!key || !miotsuInstallationId || !miotsuApiOrigin || !miotsuIssueId) {
         return null
       }
+      const ref = {
+        installationId: miotsuInstallationId,
+        apiOrigin: miotsuApiOrigin,
+        issue: miotsuIssueId
+      }
       return {
         issue: consoleIssue(CONSOLE_TOOLS.miotsu, { key, title, url }),
-        link: source.miotsu({
-          installationId: miotsuInstallationId,
-          apiOrigin: miotsuApiOrigin,
-          issue: miotsuIssueId
-        })
+        link: source.miotsu(ref),
+        place: { tool: provider, ref }
       }
     }
     // Kairo links only pull requests from these.
@@ -157,20 +163,48 @@ function issueOf(
 }
 
 function linked(
-  tool: WorkTool,
+  place: IssuePlace,
   known: ConsoleIssueFacts,
-  place: readonly unknown[],
   read: () => Promise<ConsoleIssueFacts | null>
 ): LinkedIssue {
+  const tool = CONSOLE_TOOLS[place.tool]
   return {
     issue: consoleIssue(tool, known),
+    place,
     link: {
-      id: JSON.stringify([tool.id, ...place]),
+      id: JSON.stringify([tool.id, ...placeKey(place, known.url)]),
       read: async () => {
         const facts = await read()
         return facts && consoleIssue(tool, facts)
       }
     }
+  }
+}
+
+/** Without its workspace, the same key can belong to another one. */
+export async function readLinearIssue(
+  getIssue: LinkedIssueSource['linear'],
+  { key, workspaceId, organization }: Extract<IssuePlace, { tool: 'linear' }>
+): ReturnType<LinkedIssueSource['linear']> {
+  const read = await getIssue(key, workspaceId)
+  const isIt =
+    workspaceId !== undefined ||
+    !organization ||
+    getLinearOrganizationUrlKeyFromIssueUrl(read?.url) === organization
+  return isIt ? read : null
+}
+
+function placeKey(place: IssuePlace, url: string | null | undefined): unknown[] {
+  switch (place.tool) {
+    case 'github':
+    case 'gitlab':
+      return [place.url ?? place.repoId, place.number]
+    case 'linear':
+      return [place.workspaceId ?? place.organization, place.key]
+    case 'jira':
+      return [place.siteId ?? url, place.key]
+    case 'miotsu':
+      return [place.ref]
   }
 }
 
@@ -180,7 +214,10 @@ const typeOf = (type: string): string => STATE_TYPES[type] ?? type
 const OPEN = { name: 'Open' }
 const CLOSED = { name: 'Closed', type: 'completed' }
 
-function githubState(read: { state: string; stateReason?: string }): ConsoleIssueFacts['state'] {
+export function githubState(read: {
+  state: string
+  stateReason?: string
+}): ConsoleIssueFacts['state'] {
   if (read.state !== 'closed') {
     return OPEN
   }

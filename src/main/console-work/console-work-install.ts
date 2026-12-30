@@ -2,6 +2,7 @@ import { KAIRO_CLOUD_CONFIGURED } from '../../shared/kairo-cloud-policy'
 import type { ConnectorCloud } from '../connector-cloud/connector-cloud'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
+import { onConsoleActed } from './console-work-acted'
 import { consoleAutomationRecords } from './console-work-automations'
 import { consoleHostReader } from './console-work-host'
 import { consoleWorkReader } from './console-work-read'
@@ -44,6 +45,7 @@ export function installConsoleWork(
       { consumesTerminalSideEffects: false }
     ),
     store.onSettingsChanged?.(() => sync.changed()) ?? (() => {}),
+    onConsoleActed(() => sync.changed()),
     cloud.onBack((why) => {
       if (why !== 'answered') {
         sync.retry()

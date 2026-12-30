@@ -50,7 +50,9 @@ export class ConsoleIssues {
   constructor(
     /** An issue reads differently than before. */
     private readonly changed: () => void,
-    private readonly now: () => number = Date.now
+    private readonly now: () => number = Date.now,
+    /** Anything read before then is old. */
+    private readonly staleBefore: () => number = () => 0
   ) {}
 
   /** What the last read said, asking for a newer one when it is due. */
@@ -58,7 +60,8 @@ export class ConsoleIssues {
     const kept = this.kept.get(link.id)
     const now = this.now()
     const isSettled = closedAt !== null && now - closedAt > SETTLED_AFTER_MS
-    if (!kept || now - kept.triedAt >= (isSettled ? CLOSED_EVERY_MS : OPEN_EVERY_MS)) {
+    const every = isSettled ? CLOSED_EVERY_MS : OPEN_EVERY_MS
+    if (!kept || now - kept.triedAt >= every || kept.triedAt < this.staleBefore()) {
       this.due.set(link.id, link)
       this.reading ??= this.readDue().finally(() => {
         this.reading = null

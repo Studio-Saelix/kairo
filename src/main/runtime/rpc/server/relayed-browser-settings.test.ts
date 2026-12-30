@@ -49,6 +49,7 @@ const written = {
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   consoleBotActionsEnabled: true,
+  consolePullActionsEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: true
 }
 

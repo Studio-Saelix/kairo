@@ -41,8 +41,8 @@ it('lists each tool it is signed in to, with what that sign-in allows', async ()
   const read = consoleToolsReader(source())
   await read()
   expect(await read()).toEqual([
-    { id: 'github', name: 'GitHub', allows: ['create', 'move', 'comment'] },
-    { id: 'linear', name: 'Linear', allows: ['create', 'move', 'comment'] },
+    { id: 'github', name: 'GitHub', allows: ['create', 'move', 'comment', 'link_pull_request'] },
+    { id: 'linear', name: 'Linear', allows: ['create', 'move', 'comment', 'link_pull_request'] },
     { id: 'miotsu', name: 'Miotsu', allows: ['create', 'comment'] }
   ])
 })

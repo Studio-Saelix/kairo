@@ -28,7 +28,11 @@ import {
   CONNECTOR_SHARE_PHONES_FEATURE
 } from '../../shared/connector-cloud-features'
 import type { ConnectorResult } from './connector-cloud-request'
-import { CONSOLE_GROUP_FEATURES } from '../../../cloud/packages/connector-contract/src/console-action-messages'
+import {
+  CONSOLE_GROUP_FEATURES,
+  type ConsoleGroup
+} from '../../../cloud/packages/connector-contract/src/console-action-messages'
+import { CONSOLE_GROUPS } from '../console-actions/console-action-groups'
 import { CONSOLE_CHAT_FEATURE } from '../../../cloud/packages/connector-contract/src/console-chat-messages'
 import { ITEM_LINKS_FEATURE } from '../../../cloud/packages/connector-contract/src/item-links'
 import type { ConnectorMachine, ConnectorTransport } from './connector-machine'
@@ -46,8 +50,8 @@ import { jsonBytes } from './connector-snapshot'
 // sharing is on, since while it is off each one is answered unsupported and the cloud keeps it.
 // answers.itemLinks: an agent's item link reaches the cloud only for an item this machine has
 // (connector-item-links.ts). item.ask.card: Slack item-question cards and standalone item_answer
-// deliveries, listed only while enabled and this machine handles itemAnswer. console.bots: its owner
-// may act here from Kairo Cloud's console, listed only while the switch in Settings is on.
+// deliveries, listed only while enabled and this machine handles itemAnswer. console.bots, console.pulls:
+// its owner may act here from Kairo Cloud's console, each listed only while its switch in Settings is on.
 const FEATURES = [
   'answer',
   CONNECTOR_ANSWER_TEXT_FEATURE,
@@ -94,8 +98,8 @@ export type ConnectorHelloSaid = {
   hostKey: string | null
   /** Whether this machine advertises `item.ask.card` (host setting opted in and itemAnswer wired). */
   itemAskCard: boolean
-  /** Whether its owner lets Kairo Cloud's console act on the bots and automations here. */
-  consoleBots: boolean
+  /** The groups of actions its owner lets Kairo Cloud's console take here. */
+  consoleGroups: ConsoleGroup[]
   /** Whether this machine advertises `shares.phones`. */
   sharePhones: boolean
   /** The cloud lists Teams; before its first answer, a bot here is in a Teams company. */
@@ -117,7 +121,7 @@ export function connectorHelloSaid(
   // Only from a machine that takes share_send: without it, the cloud holds nothing for this machine.
   const hostKey = machine.shareSend?.hostKey() ?? null
   const itemAskCard = Boolean(machine.itemAnswer && machine.itemAskCardsEnabled?.() === true)
-  const consoleBots = machine.consoleActions?.allowed() === true
+  const consoleGroups = CONSOLE_GROUPS.filter((group) => machine.consoleActions?.allowed(group))
   const sharePhones = machine.takesSharePhones?.() === true
   const teams =
     cloudFeatures?.has(CONNECTOR_CLOUD_TEAMS_FEATURE) ??
@@ -126,7 +130,7 @@ export function connectorHelloSaid(
     triggers,
     hostKey,
     itemAskCard,
-    consoleBots,
+    consoleGroups,
     sharePhones,
     ...(teams ? { teams: true as const } : {})
   }
@@ -231,7 +235,8 @@ export function connectorHello(
       ...(machine.prEvent ? ['prEvents'] : []),
       ...(said.itemAskCard ? [CONNECTOR_ITEM_ASK_CARD_FEATURE] : []),
       ...(said.sharePhones ? [CONNECTOR_SHARE_PHONES_FEATURE] : []),
-      ...(said.consoleBots ? [CONSOLE_GROUP_FEATURES.bots, CONSOLE_CHAT_FEATURE] : [])
+      ...said.consoleGroups.map((group) => CONSOLE_GROUP_FEATURES[group]),
+      ...(said.consoleGroups.includes('bots') ? [CONSOLE_CHAT_FEATURE] : [])
     ],
     sources: said.teams ? [...SOURCES, 'teams'] : SOURCES,
     ...(botPages ? { botPages } : said.bots ? { bots: said.bots } : {})

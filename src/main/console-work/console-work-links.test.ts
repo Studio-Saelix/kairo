@@ -223,3 +223,39 @@ it('ties an objective step to its issue and the pull request Kairo saw it open',
     ]
   })
 })
+
+it("finds the workspace of a step's newest worker", () => {
+  const db = new OrchestrationDb(':memory:')
+  const run = db.runs.createRun({
+    objective: 'x',
+    coordinatorHandle: 't',
+    coordinatorPaneKey: null
+  })
+  const task = db.tasks.createTask({ runId: run.id, spec: 'Page' })
+  const at = new Date(0).toISOString()
+  db.db.exec(`
+    INSERT INTO miotsu_objective_runs (installation_id, api_origin, account, objective_id, revision,
+      graph_version, principal_id, run_id, execution_ref, claim_key, branch, execution_target,
+      objective_version, objective_status,
+      connection_state, created_at, updated_at)
+    VALUES ('i', 'https://miotsu.test', 'a', 'o', 1, 'g', 'p', '${run.id}', 'x', 'k', 'b', 'local',
+      1, 'executing', 'connected', '${at}', '${at}');`)
+  const worktree = () => readConsoleObjectives(db, 0)[0]?.tasks[0]?.worktreeId
+  expect(worktree()).toBeNull()
+  for (const [id, at, worktreeId] of [
+    ['d2', '2026-01-02', 'repo::second'],
+    ['d1', '2026-01-01', 'repo::first'],
+    ['d3', '2026-01-03', null]
+  ]) {
+    db.db
+      .prepare(
+        'INSERT INTO dispatch_contexts (id, run_id, task_id, dispatched_at) VALUES (?, ?, ?, ?)'
+      )
+      .run(id, run.id, task.id, at)
+    db.db
+      .prepare('INSERT INTO worker_dispatches (dispatch_id, worktree_id) VALUES (?, ?)')
+      .run(id, worktreeId)
+  }
+  expect(worktree()).toBe('repo::second')
+  db.close()
+})
