@@ -38,7 +38,9 @@ const optionalInstant = z.preprocess(emptyAsUndefined, z.string().min(1).optiona
 
 function parseInstant(value: string): number {
   const parsed = /^\d+$/.test(value) ? Number(value) : Date.parse(value)
-  if (!Number.isFinite(parsed)) throw new Error('must be epoch milliseconds or an ISO-8601 instant')
+  if (!Number.isFinite(parsed)) {
+    throw new Error('must be epoch milliseconds or an ISO-8601 instant')
+  }
   return parsed
 }
 
@@ -90,163 +92,185 @@ const githubBaseUrl = z.string().superRefine((value, ctx) => {
     ctx.addIssue({ code: 'custom', message: 'must be an absolute URL' })
     return
   }
-  if (url.protocol !== 'https:' && !(url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname))) {
+  if (
+    url.protocol !== 'https:' &&
+    !(url.protocol === 'http:' && LOOPBACK_HOSTS.has(url.hostname))
+  ) {
     ctx.addIssue({ code: 'custom', message: 'must use https (http is allowed on loopback only)' })
   }
   if (url.pathname !== '/' || url.search || url.hash || url.username || url.password) {
-    ctx.addIssue({ code: 'custom', message: 'must be an origin with no path, query or credentials' })
+    ctx.addIssue({
+      code: 'custom',
+      message: 'must be an origin with no path, query or credentials'
+    })
   }
 })
 
-const EnvSchema = z.object({
-  PORT: z.coerce.number().int().min(1).max(65_535).default(8080),
-  PUBLIC_BASE_URL: origin,
-  DATABASE_URL: databaseUrlSchema,
-  LOG_LEVEL: z.preprocess(emptyAsUndefined, z.enum(LOG_LEVELS).default('info')),
-  // Above CONNECTOR_LIMITS.pollTimeoutMs (70 s): a held poll is woken on shutdown, but the hard
-  // deadline must still outlast the longest contract hold.
-  SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(75_000),
-  SESSION_SIGNING_KEY: base64Key(32),
-  SESSION_SIGNING_KEY_ID: z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]'),
-  // An overlapping key keeps tokens signed before a rotation verifiable. Retire it with not_after.
-  SESSION_SIGNING_KEY_PREVIOUS: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
-  SESSION_SIGNING_KEY_PREVIOUS_ID: z.preprocess(
-    emptyAsUndefined,
-    z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]').optional()
-  ),
-  SESSION_SIGNING_KEY_NOT_AFTER: optionalInstant,
-  SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: optionalInstant,
-  // Identity surface. Single-tenant: one client and one organization per deployment.
-  AUTH_ALLOWED_CLIENT_IDS: z.preprocess(emptyAsUndefined, z.string().default('orca-desktop,kairo-console')),
-  AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
-  AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
-  // Deployment-wide console data (readiness, rejection counters) has no owning account. An empty
-  // list denies it to everyone rather than treating every account as an operator.
-  CONSOLE_OPERATOR_ACCOUNT_IDS: z.preprocess(emptyAsUndefined, z.string().default('')),
-  // Scheduled rotation keeps parallel page loads on one cookie; 10 minutes bounds a copied cookie.
-  CONSOLE_TOKEN_ROTATE_AFTER_MS: z.coerce
-    .number()
-    .int()
-    .min(1_000)
-    .max(24 * 60 * 60 * 1000)
-    .default(10 * 60 * 1000),
-  TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
-  // Later phases (identity, GitHub ingress) read these; absent is valid until then.
-  TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
-  // Public origin for /a/{slug}. Artifact HTML/JS never shares an origin with the identity cookie.
-  // Unset disables the artifact surface entirely instead of serving pages from PUBLIC_BASE_URL.
-  KAIRO_ARTIFACTS_PUBLIC_URL: z.preprocess(emptyAsUndefined, origin.optional()),
-  // Named rw volume mounted where blobs live; the app container is otherwise read-only.
-  ARTIFACTS_DIR: z.preprocess(
-    emptyAsUndefined,
-    z
-      .string()
-      .min(1)
-      .refine((value) => value.startsWith('/'), 'must be an absolute path')
-      .default('/var/lib/kairo/artifacts')
-  ),
-  // Skill sharing is fail-closed: off (the default) mounts none of the routes at all.
-  SKILL_SHARING_ENABLED: skillSharingEnabled,
-  // Blob and quarantine prefix; defaults to a skills/ directory under the artifacts volume.
-  SKILL_STORAGE_ROOT: z.preprocess(emptyAsUndefined, absolutePath.optional()),
-  SKILL_MAX_PACKAGES_PER_ACCOUNT: z.coerce
-    .number()
-    .int()
-    .min(1)
-    .max(10_000)
-    .default(100),
-  SKILL_MAX_BYTES_PER_ACCOUNT: z.coerce
-    .number()
-    .int()
-    .min(1024 * 1024)
-    .max(1024 * 1024 * 1024 * 1024)
-    .default(1024 * 1024 * 1024),
-  GITHUB_APP_ID: z.preprocess(
-    emptyAsUndefined,
-    z.string().regex(/^\d+$/, 'must be numeric').optional()
-  ),
-  GITHUB_APP_SLUG: z.preprocess(
-    emptyAsUndefined,
-    z.string().regex(/^[A-Za-z0-9-]{1,100}$/, 'must be an App slug').optional()
-  ),
-  GITHUB_CLIENT_ID: optionalText,
-  GITHUB_CLIENT_SECRET: optionalText,
-  GITHUB_WEBHOOK_SECRET: webhookSecret,
-  // Pointed at a local fake in tests; github.com in production.
-  GITHUB_API_BASE_URL: z.preprocess(
-    emptyAsUndefined,
-    githubBaseUrl.default('https://api.github.com')
-  ),
-  GITHUB_OAUTH_BASE_URL: z.preprocess(
-    emptyAsUndefined,
-    githubBaseUrl.default('https://github.com')
-  )
-}).superRefine((env, ctx) => {
-  if (env.SESSION_SIGNING_KEY_PREVIOUS !== undefined && env.SESSION_SIGNING_KEY_PREVIOUS_ID === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
-      message: 'is required when SESSION_SIGNING_KEY_PREVIOUS is set'
-    })
-  }
-  if (env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined && env.SESSION_SIGNING_KEY_PREVIOUS === undefined) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['SESSION_SIGNING_KEY_PREVIOUS'],
-      message: 'is required when SESSION_SIGNING_KEY_PREVIOUS_ID is set'
-    })
-  }
-  if (env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined &&
-      env.SESSION_SIGNING_KEY_PREVIOUS_ID === env.SESSION_SIGNING_KEY_ID) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
-      message: 'must differ from SESSION_SIGNING_KEY_ID'
-    })
-  }
-  for (const key of ['SESSION_SIGNING_KEY_NOT_AFTER', 'SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER'] as const) {
-    const value = env[key]
-    if (value === undefined) continue
-    try {
-      parseInstant(value)
-    } catch (error) {
+const EnvSchema = z
+  .object({
+    PORT: z.coerce.number().int().min(1).max(65_535).default(8080),
+    PUBLIC_BASE_URL: origin,
+    DATABASE_URL: databaseUrlSchema,
+    LOG_LEVEL: z.preprocess(emptyAsUndefined, z.enum(LOG_LEVELS).default('info')),
+    // Above CONNECTOR_LIMITS.pollTimeoutMs (70 s): a held poll is woken on shutdown, but the hard
+    // deadline must still outlast the longest contract hold.
+    SHUTDOWN_TIMEOUT_MS: z.coerce.number().int().min(1_000).max(120_000).default(75_000),
+    SESSION_SIGNING_KEY: base64Key(32),
+    SESSION_SIGNING_KEY_ID: z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]'),
+    // An overlapping key keeps tokens signed before a rotation verifiable. Retire it with not_after.
+    SESSION_SIGNING_KEY_PREVIOUS: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
+    SESSION_SIGNING_KEY_PREVIOUS_ID: z.preprocess(
+      emptyAsUndefined,
+      z.string().regex(KEY_ID, 'must be 1-64 of [A-Za-z0-9._-]').optional()
+    ),
+    SESSION_SIGNING_KEY_NOT_AFTER: optionalInstant,
+    SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER: optionalInstant,
+    // Identity surface. Single-tenant: one client and one organization per deployment.
+    AUTH_ALLOWED_CLIENT_IDS: z.preprocess(
+      emptyAsUndefined,
+      z.string().default('orca-desktop,kairo-console')
+    ),
+    AUTH_ORG_ID: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('kairo')),
+    AUTH_ORG_NAME: z.preprocess(emptyAsUndefined, z.string().min(1).max(128).default('Kairo')),
+    // Deployment-wide console data (readiness, rejection counters) has no owning account. An empty
+    // list denies it to everyone rather than treating every account as an operator.
+    CONSOLE_OPERATOR_ACCOUNT_IDS: z.preprocess(emptyAsUndefined, z.string().default('')),
+    // Scheduled rotation keeps parallel page loads on one cookie; 10 minutes bounds a copied cookie.
+    CONSOLE_TOKEN_ROTATE_AFTER_MS: z.coerce
+      .number()
+      .int()
+      .min(1_000)
+      .max(24 * 60 * 60 * 1000)
+      .default(10 * 60 * 1000),
+    TRUSTED_PROXY_HOPS: z.coerce.number().int().min(0).max(5).default(0),
+    // Later phases (identity, GitHub ingress) read these; absent is valid until then.
+    TOKEN_ENCRYPTION_KEY: z.preprocess(emptyAsUndefined, base64Key(32).optional()),
+    // Public origin for /a/{slug}. Artifact HTML/JS never shares an origin with the identity cookie.
+    // Unset disables the artifact surface entirely instead of serving pages from PUBLIC_BASE_URL.
+    KAIRO_ARTIFACTS_PUBLIC_URL: z.preprocess(emptyAsUndefined, origin.optional()),
+    // Named rw volume mounted where blobs live; the app container is otherwise read-only.
+    ARTIFACTS_DIR: z.preprocess(
+      emptyAsUndefined,
+      z
+        .string()
+        .min(1)
+        .refine((value) => value.startsWith('/'), 'must be an absolute path')
+        .default('/var/lib/kairo/artifacts')
+    ),
+    // Skill sharing is fail-closed: off (the default) mounts none of the routes at all.
+    SKILL_SHARING_ENABLED: skillSharingEnabled,
+    // Blob and quarantine prefix; defaults to a skills/ directory under the artifacts volume.
+    SKILL_STORAGE_ROOT: z.preprocess(emptyAsUndefined, absolutePath.optional()),
+    SKILL_MAX_PACKAGES_PER_ACCOUNT: z.coerce.number().int().min(1).max(10_000).default(100),
+    SKILL_MAX_BYTES_PER_ACCOUNT: z.coerce
+      .number()
+      .int()
+      .min(1024 * 1024)
+      .max(1024 * 1024 * 1024 * 1024)
+      .default(1024 * 1024 * 1024),
+    GITHUB_APP_ID: z.preprocess(
+      emptyAsUndefined,
+      z.string().regex(/^\d+$/, 'must be numeric').optional()
+    ),
+    GITHUB_APP_SLUG: z.preprocess(
+      emptyAsUndefined,
+      z
+        .string()
+        .regex(/^[A-Za-z0-9-]{1,100}$/, 'must be an App slug')
+        .optional()
+    ),
+    GITHUB_CLIENT_ID: optionalText,
+    GITHUB_CLIENT_SECRET: optionalText,
+    GITHUB_WEBHOOK_SECRET: webhookSecret,
+    // Pointed at a local fake in tests; github.com in production.
+    GITHUB_API_BASE_URL: z.preprocess(
+      emptyAsUndefined,
+      githubBaseUrl.default('https://api.github.com')
+    ),
+    GITHUB_OAUTH_BASE_URL: z.preprocess(
+      emptyAsUndefined,
+      githubBaseUrl.default('https://github.com')
+    )
+  })
+  .superRefine((env, ctx) => {
+    if (
+      env.SESSION_SIGNING_KEY_PREVIOUS !== undefined &&
+      env.SESSION_SIGNING_KEY_PREVIOUS_ID === undefined
+    ) {
       ctx.addIssue({
         code: 'custom',
-        path: [key],
-        message: error instanceof Error ? error.message : 'must be an instant'
+        path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
+        message: 'is required when SESSION_SIGNING_KEY_PREVIOUS is set'
       })
     }
-  }
-  // Serving artifact pages from the identity origin would put uploader JS next to the auth cookie.
-  if (
-    env.KAIRO_ARTIFACTS_PUBLIC_URL !== undefined &&
-    new URL(env.KAIRO_ARTIFACTS_PUBLIC_URL).origin === new URL(env.PUBLIC_BASE_URL).origin
-  ) {
-    ctx.addIssue({
-      code: 'custom',
-      path: ['KAIRO_ARTIFACTS_PUBLIC_URL'],
-      message: 'must differ from PUBLIC_BASE_URL'
-    })
-  }
-  // An App without a usable OAuth client or key would fail on the first connect trip instead of at
-  // startup, so refuse that combination now. Messages never include the value.
-  if (env.GITHUB_APP_ID !== undefined) {
-    if (env.GITHUB_CLIENT_ID === undefined) {
+    if (
+      env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined &&
+      env.SESSION_SIGNING_KEY_PREVIOUS === undefined
+    ) {
       ctx.addIssue({
         code: 'custom',
-        path: ['GITHUB_CLIENT_ID'],
-        message: 'is required when GITHUB_APP_ID is set'
+        path: ['SESSION_SIGNING_KEY_PREVIOUS'],
+        message: 'is required when SESSION_SIGNING_KEY_PREVIOUS_ID is set'
       })
     }
-    if (env.GITHUB_CLIENT_SECRET === undefined) {
+    if (
+      env.SESSION_SIGNING_KEY_PREVIOUS_ID !== undefined &&
+      env.SESSION_SIGNING_KEY_PREVIOUS_ID === env.SESSION_SIGNING_KEY_ID
+    ) {
       ctx.addIssue({
         code: 'custom',
-        path: ['GITHUB_CLIENT_SECRET'],
-        message: 'is required when GITHUB_APP_ID is set'
+        path: ['SESSION_SIGNING_KEY_PREVIOUS_ID'],
+        message: 'must differ from SESSION_SIGNING_KEY_ID'
       })
     }
-  }
-})
+    for (const key of [
+      'SESSION_SIGNING_KEY_NOT_AFTER',
+      'SESSION_SIGNING_KEY_PREVIOUS_NOT_AFTER'
+    ] as const) {
+      const value = env[key]
+      if (value === undefined) {
+        continue
+      }
+      try {
+        parseInstant(value)
+      } catch (error) {
+        ctx.addIssue({
+          code: 'custom',
+          path: [key],
+          message: error instanceof Error ? error.message : 'must be an instant'
+        })
+      }
+    }
+    // Serving artifact pages from the identity origin would put uploader JS next to the auth cookie.
+    if (
+      env.KAIRO_ARTIFACTS_PUBLIC_URL !== undefined &&
+      new URL(env.KAIRO_ARTIFACTS_PUBLIC_URL).origin === new URL(env.PUBLIC_BASE_URL).origin
+    ) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['KAIRO_ARTIFACTS_PUBLIC_URL'],
+        message: 'must differ from PUBLIC_BASE_URL'
+      })
+    }
+    // An App without a usable OAuth client or key would fail on the first connect trip instead of at
+    // startup, so refuse that combination now. Messages never include the value.
+    if (env.GITHUB_APP_ID !== undefined) {
+      if (env.GITHUB_CLIENT_ID === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['GITHUB_CLIENT_ID'],
+          message: 'is required when GITHUB_APP_ID is set'
+        })
+      }
+      if (env.GITHUB_CLIENT_SECRET === undefined) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['GITHUB_CLIENT_SECRET'],
+          message: 'is required when GITHUB_APP_ID is set'
+        })
+      }
+    }
+  })
 
 export type Config = Readonly<{
   port: number
@@ -323,7 +347,9 @@ export function isLoopbackOrigin(origin: string): boolean {
 
 export function parseConfig(env: Record<string, string | undefined>): Config {
   const result = EnvSchema.safeParse(env)
-  if (!result.success) throw new ConfigError(formatIssues(result.error.issues, env))
+  if (!result.success) {
+    throw new ConfigError(formatIssues(result.error.issues, env))
+  }
   const e = result.data
   return Object.freeze({
     port: e.PORT,
@@ -392,7 +418,9 @@ export function parseConfig(env: Record<string, string | undefined>): Config {
 // The migration runner needs only the database, not the service's secrets.
 export function parseDatabaseUrl(env: Record<string, string | undefined>): string {
   const result = z.object({ DATABASE_URL: databaseUrlSchema }).safeParse(env)
-  if (!result.success) throw new ConfigError(formatIssues(result.error.issues, env))
+  if (!result.success) {
+    throw new ConfigError(formatIssues(result.error.issues, env))
+  }
   return result.data.DATABASE_URL
 }
 

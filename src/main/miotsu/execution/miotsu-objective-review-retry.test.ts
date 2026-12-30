@@ -55,8 +55,8 @@ function completeTask(
   taskId: string,
   result: unknown
 ): void {
-  context.db.completeActiveDispatchesForTask(taskId)
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify(result))
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
+  context.db.taskStatus.updateTaskStatus(taskId, 'completed', JSON.stringify(result))
 }
 
 function completeReviewWithProse(
@@ -79,7 +79,7 @@ function reviewTasksFor(
   association: MiotsuObjectiveRunAssociation,
   implementationTaskId: string
 ) {
-  return context.db
+  return context.db.tasks
     .listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
 }
@@ -99,7 +99,7 @@ function reviewTask(
   attempt: number,
   reviewAttempt = 1
 ) {
-  const task = context.db.createTask({
+  const task = context.db.tasks.createTask({
     runId,
     parentId: implementationTaskId,
     spec: objectiveReviewTaskSpec({
@@ -115,7 +115,7 @@ function reviewTask(
       baseBranch: 'main'
     })
   })
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId: task.id,
     taskRunId: runId,
     creator: { kind: 'system' },
@@ -130,7 +130,7 @@ function implementationAgent(
   taskId: string,
   runId: string
 ): void {
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId,
     taskRunId: runId,
     creator: { kind: 'system' },

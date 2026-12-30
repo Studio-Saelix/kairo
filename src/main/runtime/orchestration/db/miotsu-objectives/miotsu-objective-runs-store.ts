@@ -141,7 +141,7 @@ export function adoptMiotsuObjectiveRun(
       return raced
     }
     const runId = generateId('run')
-    this.insertRunRow(runId, {
+    this.runs.insertRunRow(runId, {
       objective: input.desiredOutcome,
       coordinatorHandle: null,
       coordinatorPaneKey: null

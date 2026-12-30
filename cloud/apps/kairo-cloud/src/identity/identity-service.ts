@@ -22,7 +22,11 @@ import {
   type SigningKeys
 } from '../auth/signing-keys.js'
 import type { Logger } from '../logger.js'
-import { canonicalAuthorizeFields, parseAuthorizeRequest, type AuthorizeRequest } from './authorize-request.js'
+import {
+  canonicalAuthorizeFields,
+  parseAuthorizeRequest,
+  type AuthorizeRequest
+} from './authorize-request.js'
 import {
   AUTH_PAGE_HEADERS,
   renderErrorPage,
@@ -83,7 +87,9 @@ export const MAX_JSON_BODY_BYTES = 64 * 1024
 export const MAX_FORM_BODY_BYTES = 8 * 1024
 const SIGN_IN_PAGE_TTL_MS = 10 * 60_000
 
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL = /[\u0000-\u001f\u007f]/
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL_GLOBAL = /[\u0000-\u001f\u007f]/g
 const AUTH_COOKIE = '__Host-kairo_auth'
 
@@ -124,7 +130,8 @@ const ConnectorBody = z.object({
   hostKey: z.unknown().optional()
 })
 
-const randomToken = (): string => Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
+const randomToken = (): string =>
+  Buffer.from(crypto.getRandomValues(new Uint8Array(32))).toString('base64url')
 const sha256 = (value: string | Buffer): Buffer => createHash('sha256').update(value).digest()
 const pkceChallenge = (verifier: string): string => sha256(verifier).toString('base64url')
 
@@ -156,7 +163,9 @@ export async function redeemAuthorizationCode(
   expectedClientIds: readonly string[]
 ): Promise<AuthorizationRedemption> {
   const consumed = await consumeAuthCode(deps.db, sha256(input.code))
-  if (!consumed) return { ok: false, status: 400, code: 'invalid_grant' }
+  if (!consumed) {
+    return { ok: false, status: 400, code: 'invalid_grant' }
+  }
   // The row is the source of truth for the client; every mismatch is one indistinguishable error.
   if (
     !expectedClientIds.includes(consumed.clientId) ||
@@ -170,7 +179,9 @@ export async function redeemAuthorizationCode(
   }
 
   const account = await findAccountById(deps.db, consumed.accountId)
-  if (!account || account.disabledAt) return { ok: false, status: 403, code: 'account_disabled' }
+  if (!account || account.disabledAt) {
+    return { ok: false, status: 403, code: 'account_disabled' }
+  }
   return { ok: true, account, clientId: consumed.clientId }
 }
 
@@ -235,10 +246,19 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     return c.json(body, status as 200)
   }
 
-  const error = (c: Context, status: number, code: string, extra?: Record<string, unknown>): Response =>
-    json(c, status, { error: code, ...extra })
+  const error = (
+    c: Context,
+    status: number,
+    code: string,
+    extra?: Record<string, unknown>
+  ): Response => json(c, status, { error: code, ...extra })
 
-  const html = (c: Context, status: number, body: string, headers?: Record<string, string>): Response => {
+  const html = (
+    c: Context,
+    status: number,
+    body: string,
+    headers?: Record<string, string>
+  ): Response => {
     for (const [name, value] of Object.entries({ ...AUTH_PAGE_HEADERS, ...headers })) {
       c.header(name, value)
     }
@@ -301,8 +321,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
   const sessionAuth = async (
     c: Context
   ): Promise<
-    | { ok: true; sub: string; familyId: string; createdAt: Date }
-    | { ok: false; response: Response }
+    { ok: true; sub: string; familyId: string; createdAt: Date } | { ok: false; response: Response }
   > => {
     try {
       const identity = await verifyBearer(
@@ -350,12 +369,16 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   const readAuthCookie = (c: Context): string | null => {
     const header = c.req.header('cookie')
-    if (!header) return null
+    if (!header) {
+      return null
+    }
     const part = header
       .split(';')
       .map((value) => value.trim())
       .find((value) => value.startsWith(`${AUTH_COOKIE}=`))
-    if (!part) return null
+    if (!part) {
+      return null
+    }
     let raw: string
     try {
       raw = decodeURIComponent(part.slice(AUTH_COOKIE.length + 1))
@@ -363,9 +386,13 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       return null
     }
     const [accountId, expiresAtRaw, fingerprint] = raw.split('.')
-    if (!accountId || !expiresAtRaw || !fingerprint) return null
+    if (!accountId || !expiresAtRaw || !fingerprint) {
+      return null
+    }
     const expiresAt = Number(expiresAtRaw)
-    if (!Number.isSafeInteger(expiresAt) || expiresAt < now()) return null
+    if (!Number.isSafeInteger(expiresAt) || expiresAt < now()) {
+      return null
+    }
     return safeEqual(fingerprint, authCookieValue(accountId, expiresAt).split('.')[2] ?? '')
       ? accountId
       : null
@@ -383,7 +410,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.get('/v1/desktop/auth/authorize', async (c) => {
     const parsed = parseAuthorizeRequest(new URL(c.req.url).searchParams, config)
-    if (!parsed.ok) return html(c, 400, renderErrorPage(parsed.message))
+    if (!parsed.ok) {
+      return html(c, 400, renderErrorPage(parsed.message))
+    }
     const request = parsed.value
     const userCode = shortUserCode(`${request.state}\n${request.nonce}\n${request.localProfileId}`)
     const csrf = createRequestToken(
@@ -395,13 +424,11 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     const cookieAccount = readAuthCookie(c)
     if (cookieAccount) {
       const account = await findAccountById(db, cookieAccount)
-      if (account && !account.disabledAt) email = account.email
+      if (account && !account.disabledAt) {
+        email = account.email
+      }
     }
-    return html(
-      c,
-      200,
-      renderSignInPage({ request, userCode, csrf, ...(email ? { email } : {}) })
-    )
+    return html(c, 200, renderSignInPage({ request, userCode, csrf, ...(email ? { email } : {}) }))
   })
 
   router.post('/v1/desktop/auth/authorize', formBody, async (c) => {
@@ -413,7 +440,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     }
 
     const parsed = parseAuthorizeRequest(body, config)
-    if (!parsed.ok) return html(c, 400, renderErrorPage(parsed.message))
+    if (!parsed.ok) {
+      return html(c, 400, renderErrorPage(parsed.message))
+    }
     const request = parsed.value
     const fields = canonicalAuthorizeFields(request)
     const userCode = shortUserCode(`${request.state}\n${request.nonce}\n${request.localProfileId}`)
@@ -483,14 +512,18 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/session', jsonBody, async (c) => {
     const body = SessionBody.safeParse(await readJson(c))
-    if (!body.success) return error(c, 400, 'invalid_request')
+    if (!body.success) {
+      return error(c, 400, 'invalid_request')
+    }
 
     // Codes for Kairo on a machine only; a console code must use the console callback.
     const redeemed = await redeemAuthorizationCode({ db, now }, body.data, [
       'orca-desktop',
       SERVER_CLIENT_ID
     ])
-    if (!redeemed.ok) return error(c, redeemed.status, redeemed.code)
+    if (!redeemed.ok) {
+      return error(c, redeemed.status, redeemed.code)
+    }
     const account = redeemed.account
     const server =
       redeemed.clientId === SERVER_CLIENT_ID
@@ -517,7 +550,11 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     return json(
       c,
       200,
-      await buildSession({ account, refreshToken, access: { token: access.token, expiresAt: access.expiresAt } })
+      await buildSession({
+        account,
+        refreshToken,
+        access: { token: access.token, expiresAt: access.expiresAt }
+      })
     )
   })
 
@@ -525,7 +562,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/refresh', jsonBody, async (c) => {
     const body = RefreshBody.safeParse(await readJson(c))
-    if (!body.success) return error(c, 400, 'invalid_request')
+    if (!body.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const presented = body.data.refreshToken
     const requestUserAgent = c.req.header('user-agent') ?? null
     const requestIp = clientIp(c)
@@ -533,8 +572,12 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     type Audit = { accountId: string; kind: string; detail?: Record<string, unknown> }
     const result = await db.withTransaction(async (tx) => {
       const row = await loadRefreshTokenForUpdate(tx, sha256(presented))
-      if (!row) return { status: 'invalid' as const }
-      if (row.familyRevokedAt) return { status: 'invalid' as const }
+      if (!row) {
+        return { status: 'invalid' as const }
+      }
+      if (row.familyRevokedAt) {
+        return { status: 'invalid' as const }
+      }
 
       const account = await findAccountById(tx, row.accountId)
       if (!account || account.disabledAt) {
@@ -564,8 +607,11 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
         }
         const session = await findSessionForFamily(tx, row.familyId)
         const userAgentMismatch =
-          session?.userAgent !== undefined && session?.userAgent !== null && session.userAgent !== requestUserAgent
-        const ipMismatch = session?.ip !== undefined && session?.ip !== null && session.ip !== requestIp
+          session?.userAgent !== undefined &&
+          session?.userAgent !== null &&
+          session.userAgent !== requestUserAgent
+        const ipMismatch =
+          session?.ip !== undefined && session?.ip !== null && session.ip !== requestIp
         if (userAgentMismatch || ipMismatch) {
           await revokeFamily(tx, row.familyId, 'refresh_grace_mismatch')
           return {
@@ -581,7 +627,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
         try {
           refreshToken = openSecretText(deps.encryptionKey, successor.tokenCiphertext)
         } catch (caught) {
-          if (!(caught instanceof SecretBoxError)) throw caught
+          if (!(caught instanceof SecretBoxError)) {
+            throw caught
+          }
           return revoke('refresh_unreadable', audit)
         }
         await markGraceReplayed(tx, row.id)
@@ -629,10 +677,14 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     })
 
     if (result.status === 'invalid') {
-      if ('audit' in result && result.audit) await safeAudit(db, logger, result.audit)
+      if ('audit' in result && result.audit) {
+        await safeAudit(db, logger, result.audit)
+      }
       return error(c, 401, 'invalid_refresh_token')
     }
-    if ('audit' in result && result.audit) await safeAudit(db, logger, result.audit)
+    if ('audit' in result && result.audit) {
+      await safeAudit(db, logger, result.audit)
+    }
     if (result.reused) {
       logger.info('refresh token replayed inside grace', { accountId: result.account.id })
     }
@@ -651,9 +703,13 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/capabilities', jsonBody, async (c) => {
     const auth = await sessionAuth(c)
-    if (!auth.ok) return auth.response
+    if (!auth.ok) {
+      return auth.response
+    }
     const account = await findAccountById(db, auth.sub)
-    if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (!account || account.disabledAt) {
+      return error(c, 401, 'invalid_token')
+    }
     return json(c, 200, {
       cloud: await cloudSummary(db, account, config),
       organizations: [],
@@ -663,11 +719,17 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/profile', jsonBody, async (c) => {
     const auth = await sessionAuth(c)
-    if (!auth.ok) return auth.response
+    if (!auth.ok) {
+      return auth.response
+    }
     const body = ProfileBody.safeParse(await readJson(c))
-    if (!body.success) return error(c, 400, 'invalid_request')
+    if (!body.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const account = await findAccountById(db, auth.sub)
-    if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (!account || account.disabledAt) {
+      return error(c, 401, 'invalid_token')
+    }
     if (
       body.data.orgId !== undefined &&
       body.data.orgId !== (await teamOf(db, account.id, config.auth)).orgId
@@ -675,7 +737,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       return error(c, 404, 'unknown_org')
     }
     const live = await findLiveRefreshForAccount(db, sha256(body.data.refreshToken), account.id)
-    if (!live) return error(c, 401, 'invalid_refresh_token')
+    if (!live) {
+      return error(c, 401, 'invalid_refresh_token')
+    }
 
     if (body.data.name !== undefined) {
       const name = body.data.name.trim().replace(CONTROL_GLOBAL, '')
@@ -702,11 +766,17 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/org', jsonBody, async (c) => {
     const auth = await sessionAuth(c)
-    if (!auth.ok) return auth.response
+    if (!auth.ok) {
+      return auth.response
+    }
     const body = OrgBody.safeParse(await readJson(c))
-    if (!body.success) return error(c, 400, 'invalid_request')
+    if (!body.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const account = await findAccountById(db, auth.sub)
-    if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (!account || account.disabledAt) {
+      return error(c, 401, 'invalid_token')
+    }
     if (body.data.orgId !== (await teamOf(db, account.id, config.auth)).orgId) {
       return error(c, 404, 'unknown_org')
     }
@@ -730,7 +800,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     if (refreshToken) {
       await db.withTransaction(async (tx) => {
         const row = await loadRefreshTokenForUpdate(tx, sha256(refreshToken as string))
-        if (row) await revokeFamily(tx, row.familyId, 'logout')
+        if (row) {
+          await revokeFamily(tx, row.familyId, 'logout')
+        }
       })
       await safeAudit(db, logger, { accountId: null, kind: 'logout' })
     }
@@ -742,14 +814,20 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
 
   router.post('/v1/desktop/auth/connector-token', jsonBody, async (c) => {
     const auth = await sessionAuth(c)
-    if (!auth.ok) return auth.response
+    if (!auth.ok) {
+      return auth.response
+    }
     const body = ConnectorBody.safeParse(await readJson(c))
-    if (!body.success) return error(c, 400, 'invalid_request')
+    if (!body.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const machineId = body.data.machineId
     const hostKey = body.data.hostKey
 
     const account = await findAccountById(db, auth.sub)
-    if (!account || account.disabledAt) return error(c, 401, 'invalid_token')
+    if (!account || account.disabledAt) {
+      return error(c, 401, 'invalid_token')
+    }
 
     return mintConnectorToken(c, {
       account,
@@ -773,8 +851,12 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
     }
   ): Promise<Response> {
     const { account, machineId, proof } = input
-    if (input.hasProofField && !proof) return error(c, 403, 'host_proof_invalid')
-    if (!proof) return error(c, 403, 'host_proof_required')
+    if (input.hasProofField && !proof) {
+      return error(c, 403, 'host_proof_invalid')
+    }
+    if (!proof) {
+      return error(c, 403, 'host_proof_required')
+    }
 
     // Verify the signature before spending the nonce: a forged proof must not burn a valid one.
     const verification = verifyHostProof(proof, { userId: account.id, machineId }, now())
@@ -789,14 +871,18 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       machineId,
       ttlSeconds: HOST_PROOF_NONCE_TTL_SECONDS
     })
-    if (!nonceAccepted) return error(c, 403, 'host_proof_replayed')
+    if (!nonceAccepted) {
+      return error(c, 403, 'host_proof_replayed')
+    }
 
     // The requesting session, not the account's last login, authorises a first bind or a reset.
     const sessionFresh = now() - input.sessionCreatedAt.getTime() <= HOST_KEY_RESET_WINDOW_MS
 
     const outcome = await db.withTransaction(async (tx) => {
       // Serialises the account-wide key cap and first-bind decisions across concurrent mints.
-      if (!(await lockAccount(tx, account.id))) return 'invalid_token' as const
+      if (!(await lockAccount(tx, account.id))) {
+        return 'invalid_token' as const
+      }
       const signIn = await lockSignIn(tx, input.familyId)
       if (!signIn) {
         return 'invalid_token' as const
@@ -828,13 +914,19 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
           ...(signIn.platform === null ? {} : { platform: signIn.platform })
         })
         // Another transaction may have won the insert; re-read it under the same lock.
-        if (!machine) machine = await lockMachine(tx, account.id, machineId)
-        if (!machine) return 'machine_mismatch' as const
+        if (!machine) {
+          machine = await lockMachine(tx, account.id, machineId)
+        }
+        if (!machine) {
+          return 'machine_mismatch' as const
+        }
       }
 
       const boundKeys = await liveHostKeys(tx, account.id, machineId)
       if (proof.reset === true) {
-        if (!sessionFresh) return 'recent_sign_in_required' as const
+        if (!sessionFresh) {
+          return 'recent_sign_in_required' as const
+        }
         await revokeHostKeysForMachine(tx, account.id, machineId)
         await insertHostKey(tx, { accountId: account.id, machineId, publicKey: proof.publicKey })
         await insertAuditEvent(tx, {
@@ -844,7 +936,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
           detail: { reset: true }
         })
       } else if (boundKeys.length === 0) {
-        if (!sessionFresh) return 'recent_sign_in_required' as const
+        if (!sessionFresh) {
+          return 'recent_sign_in_required' as const
+        }
         if ((await countLiveHostKeys(tx, account.id)) >= maxHostKeys) {
           return 'host_key_limit' as const
         }
@@ -857,7 +951,9 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
         })
       } else {
         const match = boundKeys.find((key) => key.publicKey === proof.publicKey)
-        if (!match) return 'host_key_mismatch' as const
+        if (!match) {
+          return 'host_key_mismatch' as const
+        }
         await touchHostKey(tx, match.id)
       }
 
@@ -874,9 +970,7 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
       return 'ok' as const
     })
     if (outcome !== 'ok') {
-      return outcome === 'invalid_token'
-        ? error(c, 401, 'invalid_token')
-        : error(c, 403, outcome)
+      return outcome === 'invalid_token' ? error(c, 401, 'invalid_token') : error(c, 403, outcome)
     }
 
     const token = await signJwt(keys, {
@@ -916,11 +1010,18 @@ export function createIdentityRoutes(deps: IdentityDeps): Hono {
   })
 
   router.onError((caught, c) => {
-    if (caught instanceof InvalidRequest) return error(c, 400, 'invalid_request')
-    if (caught instanceof BearerError) return error(c, caught.status, caught.code)
-    if (caught instanceof z.ZodError) return error(c, 400, 'invalid_request')
+    if (caught instanceof InvalidRequest) {
+      return error(c, 400, 'invalid_request')
+    }
+    if (caught instanceof BearerError) {
+      return error(c, caught.status, caught.code)
+    }
+    if (caught instanceof z.ZodError) {
+      return error(c, 400, 'invalid_request')
+    }
     logger.error('identity request failed', {
-      error: caught instanceof Error ? { name: caught.name, message: caught.message } : String(caught)
+      error:
+        caught instanceof Error ? { name: caught.name, message: caught.message } : String(caught)
     })
     return error(c, 500, 'internal')
   })
@@ -935,8 +1036,11 @@ class InvalidRequest extends Error {
 function formRecord(body: Record<string, unknown>): Record<string, string | undefined> {
   const record: Record<string, string | undefined> = {}
   for (const [key, value] of Object.entries(body)) {
-    if (typeof value === 'string') record[key] = value
-    else if (Array.isArray(value) && typeof value[0] === 'string') record[key] = value[0]
+    if (typeof value === 'string') {
+      record[key] = value
+    } else if (Array.isArray(value) && typeof value[0] === 'string') {
+      record[key] = value[0]
+    }
   }
   return record
 }
@@ -944,17 +1048,27 @@ function formRecord(body: Record<string, unknown>): Record<string, string | unde
 async function safeAudit(
   db: Database,
   logger: Logger,
-  event: { accountId: string | null; machineId?: string | null; kind: string; detail?: Record<string, unknown> }
+  event: {
+    accountId: string | null
+    machineId?: string | null
+    kind: string
+    detail?: Record<string, unknown>
+  }
 ): Promise<void> {
   try {
     await insertAuditEvent(db, event)
   } catch (error) {
-    logger.warn('audit write failed', { kind: event.kind, error: error instanceof Error ? error.name : 'unknown' })
+    logger.warn('audit write failed', {
+      kind: event.kind,
+      error: error instanceof Error ? error.name : 'unknown'
+    })
   }
 }
 
 // Kept exported so the boot path and the CLI share one validation of the key material.
 export function encryptionKeyFrom(config: Config): Buffer {
-  if (!config.tokenEncryptionKey) throw new Error('TOKEN_ENCRYPTION_KEY is required for identity')
+  if (!config.tokenEncryptionKey) {
+    throw new Error('TOKEN_ENCRYPTION_KEY is required for identity')
+  }
   return decodeEncryptionKey(config.tokenEncryptionKey)
 }

@@ -9,7 +9,9 @@ export class GitHubApiError extends Error {
     readonly operation: string,
     readonly status: number | null
   ) {
-    super(status === null ? `github ${operation} failed` : `github ${operation} failed with ${status}`)
+    super(
+      status === null ? `github ${operation} failed` : `github ${operation} failed with ${status}`
+    )
   }
 }
 
@@ -40,7 +42,9 @@ const TokenSchema = z.object({
 })
 
 const SearchSchema = z.object({
-  items: z.array(z.object({ id: z.number().int().positive(), login: z.string().min(1) })).default([])
+  items: z
+    .array(z.object({ id: z.number().int().positive(), login: z.string().min(1) }))
+    .default([])
 })
 
 export type GitHubUser = Readonly<{
@@ -87,7 +91,9 @@ export function createGitHubApi(
     } catch {
       throw new GitHubApiError(operation, null)
     }
-    if (!response.ok) throw new GitHubApiError(operation, response.status)
+    if (!response.ok) {
+      throw new GitHubApiError(operation, response.status)
+    }
     try {
       return await response.json()
     } catch {
@@ -105,16 +111,20 @@ export function createGitHubApi(
       if (!config.clientId || !config.clientSecret) {
         throw new GitHubApiError('token_exchange', null)
       }
-      const body = await request('token_exchange', `${config.oauthBaseUrl}/login/oauth/access_token`, {
-        method: 'POST',
-        headers: { ...API_HEADERS, 'content-type': 'application/json' },
-        body: JSON.stringify({
-          client_id: config.clientId,
-          client_secret: config.clientSecret,
-          code,
-          redirect_uri: redirectUri
-        })
-      })
+      const body = await request(
+        'token_exchange',
+        `${config.oauthBaseUrl}/login/oauth/access_token`,
+        {
+          method: 'POST',
+          headers: { ...API_HEADERS, 'content-type': 'application/json' },
+          body: JSON.stringify({
+            client_id: config.clientId,
+            client_secret: config.clientSecret,
+            code,
+            redirect_uri: redirectUri
+          })
+        }
+      )
       const parsed = TokenSchema.safeParse(body)
       if (!parsed.success || !parsed.data.access_token) {
         throw new GitHubApiError('token_exchange', null)
@@ -126,7 +136,9 @@ export function createGitHubApi(
       const parsed = GitHubUserSchema.safeParse(
         await request('user', `${config.apiBaseUrl}/user`, { headers: authorized(token) })
       )
-      if (!parsed.success) throw new GitHubApiError('user', null)
+      if (!parsed.success) {
+        throw new GitHubApiError('user', null)
+      }
       return {
         id: String(parsed.data.id),
         login: parsed.data.login,
@@ -141,7 +153,9 @@ export function createGitHubApi(
           headers: authorized(token)
         })
       )
-      if (!parsed.success) throw new GitHubApiError('installations', null)
+      if (!parsed.success) {
+        throw new GitHubApiError('installations', null)
+      }
       return parsed.data.installations.map((installation) => ({
         installationId: String(installation.id),
         accountLogin: installation.account.login,
@@ -151,11 +165,17 @@ export function createGitHubApi(
 
     async getAppBotUserId(slug) {
       const parsed = GitHubUserSchema.safeParse(
-        await request('app_bot', `${config.apiBaseUrl}/users/${encodeURIComponent(`${slug}[bot]`)}`, {
-          headers: API_HEADERS
-        })
+        await request(
+          'app_bot',
+          `${config.apiBaseUrl}/users/${encodeURIComponent(`${slug}[bot]`)}`,
+          {
+            headers: API_HEADERS
+          }
+        )
       )
-      if (!parsed.success) throw new GitHubApiError('app_bot', null)
+      if (!parsed.success) {
+        throw new GitHubApiError('app_bot', null)
+      }
       return String(parsed.data.id)
     },
 
@@ -164,17 +184,25 @@ export function createGitHubApi(
       // expose, so a 404 falls back to it rather than failing the Who-can-ask lookup.
       let body: unknown
       try {
-        body = await request('users', `${config.apiBaseUrl}/search/users?q=${encodeURIComponent(query)}`, {
-          headers: API_HEADERS
-        })
+        body = await request(
+          'users',
+          `${config.apiBaseUrl}/search/users?q=${encodeURIComponent(query)}`,
+          {
+            headers: API_HEADERS
+          }
+        )
       } catch (caught) {
-        if (!(caught instanceof GitHubApiError) || caught.status !== 404) throw caught
+        if (!(caught instanceof GitHubApiError) || caught.status !== 404) {
+          throw caught
+        }
         body = await request('users', `${config.apiBaseUrl}/users?q=${encodeURIComponent(query)}`, {
           headers: API_HEADERS
         })
       }
       const parsed = SearchSchema.safeParse(body)
-      if (!parsed.success) throw new GitHubApiError('users', null)
+      if (!parsed.success) {
+        throw new GitHubApiError('users', null)
+      }
       return parsed.data.items.map((item) => ({ id: String(item.id), login: item.login }))
     }
   }

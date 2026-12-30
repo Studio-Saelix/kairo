@@ -21,6 +21,7 @@ import type { SettingsStoreModel } from '../page/use-settings-store-model'
 import type { SettingsInteractionController } from '../page/use-settings-interaction-controller'
 import { hasReadyVoiceModel } from './settings-navigation-foundations'
 import { buildSettingsSearchResults } from './settings-search-results'
+import { getRepoForkParent } from '../../../../../shared/project/host-setup/repo-fork-parent'
 import { getGeneralWorkspaceSearchDescriptors } from '../general/general-search'
 import { getGeneralEditorSearchDescriptors } from '../editor/general-editor-search'
 import { GENERAL_SUB_PAGE_ENTRY_ANCHORS } from '../general/general-setting-anchors'
@@ -37,7 +38,8 @@ const EMPTY_SECTION_SEARCH_ENTRIES: SettingsSearchEntry[] = []
 
 export function useSettingsNavigationModel(
   model: SettingsStoreModel,
-  interactions: SettingsInteractionController
+  interactions: SettingsInteractionController,
+  sidebarAppearanceInSettings: boolean
 ) {
   const t = useTranslate()
   // Unrelated settings mutations must not recompute scrollback mode.
@@ -65,7 +67,8 @@ export function useSettingsNavigationModel(
   const baseNavSections = useSettingsNavigationMetadata(
     model.settingsHostScope.target,
     true,
-    model.optInOnlyExperimentRows
+    model.optInOnlyExperimentRows,
+    sidebarAppearanceInSettings
   )
   const { installed: orchestrationSkillInstalled, loading: orchestrationSkillLoading } =
     model.orchestrationSkill
@@ -256,10 +259,8 @@ export function useSettingsNavigationModel(
     )
     const getHeaderRepo = createSettingsProjectHeaderRepoLookup(model.repos)
     return navSections.flatMap((section) => {
-      if (section.group !== 'repositories') {
-        return []
-      }
-      const project = projectBySection.get(section.id)
+      const project =
+        section.group === 'repositories' ? projectBySection.get(section.id) : undefined
       if (!project) {
         return []
       }
@@ -269,7 +270,7 @@ export function useSettingsNavigationModel(
           ...section,
           badgeColor: repo?.badgeColor,
           repoIcon: repo?.repoIcon,
-          upstream: repo?.upstream,
+          upstream: getRepoForkParent(repo),
           project
         }
       ]
@@ -282,6 +283,7 @@ export function useSettingsNavigationModel(
   })
 
   return {
+    sidebarAppearanceInSettings,
     applyTheme,
     displayedGitUsername,
     navSections,

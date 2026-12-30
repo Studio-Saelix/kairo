@@ -29,7 +29,10 @@ import {
   nativeChatToolCategory,
   type NativeChatToolCategory
 } from '../../shared/native-chat/tools/native-chat-tool-icon'
-import { createToolInputDisplay } from '../../shared/native-chat/tools/native-chat-tool-summary'
+import {
+  createNormalizedToolInputDisplay,
+  normalizeToolInput
+} from '../../shared/native-chat/tools/native-chat-tool-summary'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 
 const LIMITS = CONSOLE_CHAT_LIMITS
@@ -62,7 +65,7 @@ export function consoleStepOf(call: ToolLike): ConsoleChatStep {
 
 function stepName(call: ToolLike, step: ConsoleChatStep): string | null {
   if (step === 'read' || step === 'edit') {
-    const { filePath } = createToolInputDisplay(call.input)
+    const { filePath } = createNormalizedToolInputDisplay(normalizeToolInput(call.input))
     return filePath === null ? null : getRuntimePathBasename(filePath)
   }
   if (step === 'app') {

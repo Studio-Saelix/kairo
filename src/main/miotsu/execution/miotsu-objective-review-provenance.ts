@@ -159,11 +159,11 @@ export function readObjectiveReviewTaskReport(
 }
 
 export function objectiveTaskWorkerAgent(db: OrchestrationDb, taskId: string): string | null {
-  const dispatch = db.getDispatchContext(taskId)
+  const dispatch = db.dispatches.getDispatchContext(taskId)
   if (dispatch === undefined) {
     return null
   }
-  const options = db.getWorkerDispatch(dispatch.id)?.start_options
+  const options = db.workerDispatches.getWorkerDispatch(dispatch.id)?.start_options
   return options === undefined ? null : workerStartOptionsAgent(options)
 }
 

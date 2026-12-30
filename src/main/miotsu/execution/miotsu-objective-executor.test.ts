@@ -65,15 +65,15 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(mapped.map((binding) => [binding.issueId, binding]))
     const deps = (issueId: number) => {
       const binding = byIssue.get(issueId)!
-      return context.db.getTask(binding.taskId)!.deps
+      return context.db.tasks.getTask(binding.taskId)!.deps
     }
     expect(JSON.parse(deps(101))).toEqual([])
     expect(JSON.parse(deps(102))).toEqual([byIssue.get(101)!.taskId])
     expect(JSON.parse(deps(103))).toEqual([byIssue.get(101)!.taskId])
     expect(JSON.parse(deps(104))).toEqual([byIssue.get(102)!.taskId, byIssue.get(103)!.taskId])
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
   })
 
   it('unlocks dependents only when the prerequisite issue gate passes, not when a worker reports done', async () => {
@@ -82,15 +82,15 @@ describe('Miotsu objective binding and constrained execution', () => {
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
     completeObjectiveIssueTask(context, byIssue.get(101)!, result(101))
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
-    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(103)!.taskId)!.status).toBe('pending')
 
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.passedIssues).toEqual([101])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
-    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
   })
 
   it('hands ready tasks to the dispatcher with the objective constraints', async () => {
@@ -120,7 +120,7 @@ describe('Miotsu objective binding and constrained execution', () => {
 
   it('adopts the same mapping after a restart and creates nothing on a duplicate start', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
-    const before = context.db.listTasks({ runId: association.runId }).length
+    const before = context.db.tasks.listTasks({ runId: association.runId }).length
     const duplicate = context.db.adoptMiotsuObjectiveRun({
       installationId: association.installationId,
       objectiveId: association.objectiveId,
@@ -141,13 +141,13 @@ describe('Miotsu objective binding and constrained execution', () => {
       credentialFingerprint: association.credentialFingerprint
     })
     expect(duplicate.runId).toBe(association.runId)
-    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(before)
+    expect(context.db.tasks.listTasks({ runId: association.runId })).toHaveLength(before)
     const duplicateStart = await context.service.start({
       objective: OBJECTIVE_ID,
       runId: association.runId
     })
     expect(duplicateStart.ok).toBe(true)
-    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(before)
+    expect(context.db.tasks.listTasks({ runId: association.runId })).toHaveLength(before)
 
     context.db.close()
     const reopened = new OrchestrationDb(join(context.directory, 'orchestration.db'))
@@ -164,7 +164,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     if (adopted.ok) {
       expect(adopted.adopted).toBe(true)
     }
-    expect(reopened.listTasks({ runId: association.runId })).toHaveLength(before)
+    expect(reopened.tasks.listTasks({ runId: association.runId })).toHaveLength(before)
     reopened.close()
     context.db = reopened
   })
@@ -186,14 +186,14 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(
+    context.db.taskStatus.updateTaskStatus(
       byIssue.get(101)!.taskId,
       'failed',
       JSON.stringify({ code: 'gate_failed', message: 'bad path' })
     )
     const retried = executor.retry(association, 101)
     expect(retried?.bindings.find((binding) => binding.issueId === 101)?.attempts).toBe(1)
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
 
     await executor.cancel(association, 'principal cancelled', 'cancel-1')
     const cancelled = await executor.advance(association, objectiveRecord)
@@ -286,7 +286,7 @@ describe('Miotsu objective binding and constrained execution', () => {
         requiredChecks: ['ci']
       })
     )
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.result).toContain(MERGE_SHA)
+    expect(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.result).toContain(MERGE_SHA)
   })
 
   it('pauses and reports when the objective does not authorize a merge', async () => {
@@ -335,7 +335,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(
+    context.db.taskStatus.updateTaskStatus(
       byIssue.get(101)!.taskId,
       'failed',
       JSON.stringify({ code: 'worker_crashed', message: 'process exited' })
@@ -343,7 +343,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     const retried = executor.retry(association, 101)
     expect(retried?.bindings.find((binding) => binding.issueId === 101)?.gateState).toBe('pending')
-    expect(context.db.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.status).toBe('ready')
 
     const leaseNow = 1_800_000_000_000
     const lease = {
@@ -371,13 +371,13 @@ describe('Miotsu objective binding and constrained execution', () => {
 
   it('stops a superseded revision and never builds a second Run for it', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
-    const tasksBefore = context.db.listTasks({ runId: association.runId }).length
+    const tasksBefore = context.db.tasks.listTasks({ runId: association.runId }).length
     const superseded = { ...objectiveRecord, revision: 8, version: 8 }
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     const advanced = await executor.advance(association, superseded)
     expect(advanced.cancelled).toBe(true)
     expect(advanced.dispatched).toEqual([])
-    expect(context.db.listTasks({ runId: association.runId })).toHaveLength(tasksBefore)
+    expect(context.db.tasks.listTasks({ runId: association.runId })).toHaveLength(tasksBefore)
     expect(
       context.db.getLatestMiotsuObjectiveRun(INSTALLATION, API_ORIGIN, ACCOUNT, OBJECTIVE_ID)
         ?.revision
@@ -427,19 +427,19 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(first.passedIssues).toEqual([101])
     // The prerequisite merge landed in this tick: its dependents wait for the refreshed base.
     expect(first.dispatched).toEqual([])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
-    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(103)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
 
     const afterMerge = await executor.advance(association, objectiveRecord)
     expect(afterMerge.dispatched.map((task) => task.issueId).sort()).toEqual([102, 103])
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
 
     completeTask(102)
     completeTask(103)
     const second = await executor.advance(association, objectiveRecord)
     expect([...second.passedIssues].sort()).toEqual([102, 103])
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('ready')
     expect(second.objectiveCompleted).toBe(false)
 
     const afterDependencies = await executor.advance(association, objectiveRecord)
@@ -478,12 +478,12 @@ describe('Miotsu objective binding and constrained execution', () => {
     const merged = await executor.advance(association, objectiveRecord)
     expect(merged.passedIssues).toEqual([101])
     expect(merged.dispatched).toEqual([])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
 
     // The merge landed, but the fetched base does not contain it: B is refused, never started.
     const missing = await executor.advance(association, objectiveRecord)
     expect(missing.dispatched).toEqual([])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('ready')
     expect(
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 102)?.lastError
     ).toContain('prerequisite merge')
@@ -620,7 +620,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.paused).toBe(
       true
     )
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
   })
 
   it('keeps dependents blocked when verification fails while an independent branch continues', async () => {
@@ -666,10 +666,10 @@ describe('Miotsu objective binding and constrained execution', () => {
     )
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.failedIssues).toEqual([101])
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
     expect(advanced.dispatched.map((task) => task.issueId)).toContain(103)
-    expect(context.db.getTask(byIssue.get(103)!.taskId)!.status).toBe('dispatched')
+    expect(context.db.tasks.getTask(byIssue.get(103)!.taskId)!.status).toBe('dispatched')
   })
 
   it('does not complete an issue from a worker success message alone', async () => {
@@ -686,8 +686,8 @@ describe('Miotsu objective binding and constrained execution', () => {
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.failedIssues).toEqual([101])
     expect(reportEvidence).not.toHaveBeenCalled()
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
-    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('failed')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('failed')
   })
 
   it('never completes an issue that Miotsu cancelled', async () => {
@@ -750,7 +750,7 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(first.passedIssues).toEqual([])
     expect(first.completionPending).toBe(true)
     expect(mergeCalls).toBe(1)
-    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('pending')
+    expect(context.db.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('pending')
     expect(
       context.db.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)?.evidence?.merge
         ?.mergeSha
@@ -807,6 +807,6 @@ describe('Miotsu objective binding and constrained execution', () => {
     expect(reopened.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)?.state).toBe(
       'verified'
     )
-    expect(reopened.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('passed')
+    expect(reopened.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('passed')
   })
 })

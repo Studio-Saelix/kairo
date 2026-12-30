@@ -186,7 +186,7 @@ export async function probeObjectiveIssue(
 
 function readAttemptStartedAt(db: OrchestrationDb, binding: MiotsuObjectiveIssueBinding): string {
   if (binding.dispatchId !== null) {
-    const dispatch = db.getDispatchContextById(binding.dispatchId)
+    const dispatch = db.dispatches.getDispatchContextById(binding.dispatchId)
     if (dispatch?.dispatched_at !== null && dispatch?.dispatched_at !== undefined) {
       return dispatch.dispatched_at
     }

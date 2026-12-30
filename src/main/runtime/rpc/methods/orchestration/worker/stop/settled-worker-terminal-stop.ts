@@ -19,12 +19,12 @@ export async function settleAlreadySettledWorker(
     alreadySettled: true,
     processAction: 'none'
   }
-  const resource = db.getWorkerTerminalResourceByOwner(dispatchId)
+  const resource = db.workerTerminals.getWorkerTerminalResourceByOwner(dispatchId)
   if (!resource || resource.ownership_state !== 'owned') {
     return settled
   }
   try {
-    const close = await runtime.closeTerminal(resource.terminal_handle)
+    const close = await runtime.parts.tabClose.closeTerminal(resource.terminal_handle)
     if (close.ptyKilled) {
       return {
         dispatchId,

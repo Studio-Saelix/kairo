@@ -4,7 +4,7 @@ import type { ExternalConversationHost } from '../external-conversations/externa
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import { dispatchDelivery, type DispatchMachine } from '../connector-cloud/connector-deliveries'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { refusedBecause, type ConsoleOutcome } from './console-action-outcome'
+import { refusedBecause, type ConsoleOutcome } from '../lib/console-action-outcome'
 import { consoleActionsOf } from './console-actions'
 
 const PAUSE: ConsoleAction = { do: 'bot.pause', botId: 'ada', paused: true }
@@ -84,7 +84,7 @@ it('reads afresh each time, and leaves no trace of it', async () => {
   await deliver(OPEN)
   await deliver(OPEN)
   expect(run).toHaveBeenCalledTimes(2)
-  expect(db.getMutationReceipt('console:actions', 'd1')).toBeUndefined()
+  expect(db.mutationReceipts.getMutationReceipt('console:actions', 'd1')).toBeUndefined()
 })
 
 it('runs nothing it doesn’t know, or whose time is up', async () => {

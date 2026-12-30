@@ -3,7 +3,7 @@ import type { Automation } from '../../shared/automations/automation-definition'
 import type { AutomationRun } from '../../shared/automations/history/automation-run'
 import { EVENT_ONLY_SCHEDULE } from '../../shared/automation-event-triggers'
 import { ConsoleAutomationSchema } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import type { ConsoleOutcome } from './console-action-outcome'
+import type { ConsoleOutcome } from '../lib/console-action-outcome'
 import { runAutomationAction, type AutomationAction } from './console-automation-actions'
 
 const review = {

@@ -39,7 +39,8 @@ const STATE_WORDS: Readonly<Record<SentAction['state'], { tone: Tone; word: stri
   unknown: { tone: 'warn', word: 'Unclear, check in Kairo' }
 }
 
-const refusalWords = (reason: string | null): string => REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
+const refusalWords = (reason: string | null): string =>
+  REFUSED[reason ?? 'failed'] ?? 'Kairo couldn’t do this.'
 
 export function sentState(action: SentAction): { tone: Tone; word: string; why?: string } {
   const state = STATE_WORDS[action.state]
@@ -53,7 +54,11 @@ const SWITCHES: Readonly<Record<ConsoleGroup, string>> = {
 }
 
 /** Why nothing of this kind can be done on this computer from here, or null where it can. */
-export function whyNoActions(data: ConsoleData, machineId: string, group: ConsoleGroup = 'bots'): string | null {
+export function whyNoActions(
+  data: ConsoleData,
+  machineId: string,
+  group: ConsoleGroup = 'bots'
+): string | null {
   const report = data.work.body?.hosts.find((entry) => entry.machineId === machineId)
   const name = machineLabel(data, machineId)
   const isOn = group === 'bots' ? report?.takesActions : report?.groups?.includes(group)

@@ -42,7 +42,8 @@ function asArtifact(row: Row): ArtifactRow {
     createdAtKey: String(row.created_at_key),
     updatedAt: asDate(row.updated_at),
     expiresAt: asDate(row.expires_at),
-    deletedAt: row.deleted_at === null || row.deleted_at === undefined ? null : asDate(row.deleted_at)
+    deletedAt:
+      row.deleted_at === null || row.deleted_at === undefined ? null : asDate(row.deleted_at)
   }
 }
 
@@ -176,7 +177,11 @@ export async function bumpArtifactVersion(
   return row ? asArtifact(row) : null
 }
 
-export async function saveEditToken(tx: Queryable, artifactId: string, tokenHash: Buffer): Promise<void> {
+export async function saveEditToken(
+  tx: Queryable,
+  artifactId: string,
+  tokenHash: Buffer
+): Promise<void> {
   await tx.query(
     `INSERT INTO artifact_edit_tokens (artifact_id, token_hash) VALUES ($1, $2)
      ON CONFLICT (artifact_id) DO UPDATE SET token_hash = EXCLUDED.token_hash`,
@@ -185,9 +190,10 @@ export async function saveEditToken(tx: Queryable, artifactId: string, tokenHash
 }
 
 export async function loadEditTokenHash(tx: Queryable, artifactId: string): Promise<Buffer | null> {
-  const result = await tx.query('SELECT token_hash FROM artifact_edit_tokens WHERE artifact_id = $1', [
-    artifactId
-  ])
+  const result = await tx.query(
+    'SELECT token_hash FROM artifact_edit_tokens WHERE artifact_id = $1',
+    [artifactId]
+  )
   const value = result.rows[0]?.token_hash
   return Buffer.isBuffer(value) ? value : null
 }
@@ -202,7 +208,9 @@ export async function findIdempotency(
     [accountId, key]
   )
   const row = result.rows[0]
-  if (!row || !Buffer.isBuffer(row.request_sha256)) return null
+  if (!row || !Buffer.isBuffer(row.request_sha256)) {
+    return null
+  }
   return { requestSha256: row.request_sha256, artifactId: String(row.artifact_id) }
 }
 

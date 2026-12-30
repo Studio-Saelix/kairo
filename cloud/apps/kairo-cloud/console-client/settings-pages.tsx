@@ -3,9 +3,24 @@ import { countedHosts, hostLabel, useConsole } from './console-data.js'
 import { Icon } from './console-icons.js'
 import { ago } from './console-text.js'
 import { NotReported, PageHead, Section, Segmented, Switch } from './page-parts.js'
-import { SKY_THEMES, themeForHour, type Glass, type Look, type Mode, type SkyTheme } from './sky-themes.js'
+import {
+  SKY_THEMES,
+  themeForHour,
+  type Glass,
+  type Look,
+  type Mode,
+  type SkyTheme
+} from './sky-themes.js'
 
-function Setting({ title, about, end }: { title: string; about: ReactNode; end?: ReactNode }): ReactNode {
+function Setting({
+  title,
+  about,
+  end
+}: {
+  title: string
+  about: ReactNode
+  end?: ReactNode
+}): ReactNode {
   return (
     <div className="row row-pair">
       <span>
@@ -34,8 +49,16 @@ export function AccountPage({ onSignOut }: { onSignOut: () => void }): ReactNode
       <Section title="Ways to sign in">
         <div className="rows wide">
           <Setting title="Password and authenticator code" about={`As ${viewer.email}`} />
-          <Setting title="Passkeys" about="Sign in with this device" end={<NotReported>Not built yet</NotReported>} />
-          <Setting title="Recovery codes" about="For a lost phone" end={<NotReported>Not built yet</NotReported>} />
+          <Setting
+            title="Passkeys"
+            about="Sign in with this device"
+            end={<NotReported>Not built yet</NotReported>}
+          />
+          <Setting
+            title="Recovery codes"
+            about="For a lost phone"
+            end={<NotReported>Not built yet</NotReported>}
+          />
         </div>
       </Section>
       <Section title="Signed in on">
@@ -116,12 +139,26 @@ export function AppearancePage({
         <Setting
           title="Mode"
           about="Every preset has a light and a dark version"
-          end={<Segmented label="Mode" value={look.mode} options={MODES} onChange={(mode) => onChange({ mode })} />}
+          end={
+            <Segmented
+              label="Mode"
+              value={look.mode}
+              options={MODES}
+              onChange={(mode) => onChange({ mode })}
+            />
+          }
         />
         <Setting
           title="Glass"
           about="Quiet keeps the sky at the edges. Full lets it through the panels"
-          end={<Segmented label="Glass" value={look.glass} options={GLASS} onChange={(glass) => onChange({ glass })} />}
+          end={
+            <Segmented
+              label="Glass"
+              value={look.glass}
+              options={GLASS}
+              onChange={(glass) => onChange({ glass })}
+            />
+          }
         />
         <Setting
           title="Follow the time of day"
@@ -168,7 +205,11 @@ const ALERTS = [
 export function AlertsPage(): ReactNode {
   return (
     <>
-      <PageHead title="Alerts" lede="Browser alerts on this device" end={<NotReported>Not built yet</NotReported>} />
+      <PageHead
+        title="Alerts"
+        lede="Browser alerts on this device"
+        end={<NotReported>Not built yet</NotReported>}
+      />
       <div className="rows wide">
         {ALERTS.map(([title, about]) => (
           <Setting
@@ -187,10 +228,18 @@ const READS = [
   ['Figures on the open page', 'Counts, times, tokens and costs, already added up', 'Always'],
   ['Names', 'Of projects, objectives, bots and issues', 'Your choice'],
   ['Text from bot chats', 'Off unless you want answers about what was said', 'Your choice'],
-  ['Code, files, keys and sign-in details', 'Kairo Cloud doesn’t hold your code, and never passes on the rest', 'Never']
+  [
+    'Code, files, keys and sign-in details',
+    'Kairo Cloud doesn’t hold your code, and never passes on the rest',
+    'Never'
+  ]
 ] as const
 const DOES = [
-  ['Answer questions and write reports', 'Reports are saved to Artifacts when you say so', 'Always'],
+  [
+    'Answer questions and write reports',
+    'Reports are saved to Artifacts when you say so',
+    'Always'
+  ],
   ['Suggest a message to a bot', 'It opens in that bot’s chat, and you send it', 'Your choice'],
   ['Act by itself', 'It doesn’t message bots, answer their questions or change anything', 'Never']
 ] as const
@@ -199,7 +248,12 @@ function Promises({ list }: { list: readonly (readonly [string, string, string])
   return (
     <div className="rows wide">
       {list.map(([title, about, when]) => (
-        <Setting key={title} title={title} about={about} end={<small className="never">{when}</small>} />
+        <Setting
+          key={title}
+          title={title}
+          about={about}
+          end={<small className="never">{when}</small>}
+        />
       ))}
     </div>
   )

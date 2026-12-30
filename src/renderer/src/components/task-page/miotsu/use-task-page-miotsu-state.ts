@@ -1,4 +1,4 @@
-import type { TaskPageJiraListEffectsModel } from '../jira/listing/use-task-page-jira-list-effects'
+import type { TaskPageGroups } from '../task-page-groups'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { MiotsuCredentialError } from '../../../../../shared/miotsu/miotsu-credential-types'
 import type {
@@ -32,15 +32,20 @@ export function mergeMiotsuIssues(
  * The task page's Miotsu state. It owns the project picker and cursor pages; the provider service
  * absorbs Miotsu's pagination, so this pane only ever follows `nextCursor`.
  */
-export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
+export function useTaskPageMiotsuState(
+  groups: Pick<TaskPageGroups, 'sourceState' | 'resumeState' | 'miotsuScope' | 'providerStatus'>
+) {
+  const { taskSource } = groups.sourceState
+  const { taskResumeApplied } = groups.resumeState
   const {
-    taskSource,
-    taskResumeApplied,
     miotsuConnection,
     miotsuTarget,
     miotsuStatusCurrent,
-    verifyMiotsuConnection
-  } = model
+    miotsuTaskConnections,
+    miotsuConnected,
+    selectMiotsuConnection
+  } = groups.miotsuScope
+  const { verifyMiotsuConnection } = groups.providerStatus
   const selection = useMemo(() => miotsuSelectionOf(miotsuConnection), [miotsuConnection])
   const connectionKey = miotsuConnection ? miotsuConnectionKey(miotsuConnection) : null
   const statusReady = miotsuStatusCurrent
@@ -256,10 +261,13 @@ export function useTaskPageMiotsuState(model: TaskPageJiraListEffectsModel) {
   }, [miotsuTarget, selection, verifyMiotsuConnection])
 
   return {
-    ...model,
-
     miotsuStatusReady: statusReady,
+    miotsuConnection,
+    miotsuTarget,
     miotsuSelection: selection,
+    miotsuTaskConnections,
+    miotsuConnected,
+    selectMiotsuConnection,
     miotsuProjects: projects,
     miotsuProjectsLoading: projectsLoading,
     miotsuProjectsError: projectsError,

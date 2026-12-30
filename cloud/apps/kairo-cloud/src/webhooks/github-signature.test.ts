@@ -14,9 +14,9 @@ describe('GitHub webhook signature', () => {
   })
 
   it('refuses a different body, secret or header shape', () => {
-    expect(verifyGitHubSignature(SECRET, Buffer.from('{"action":"closed"}'), signatureOf(BODY))).toBe(
-      false
-    )
+    expect(
+      verifyGitHubSignature(SECRET, Buffer.from('{"action":"closed"}'), signatureOf(BODY))
+    ).toBe(false)
     expect(verifyGitHubSignature(SECRET, BODY, signatureOf(BODY, 'another-secret'))).toBe(false)
     expect(verifyGitHubSignature(SECRET, BODY, signatureOf(BODY).toUpperCase())).toBe(true)
     expect(verifyGitHubSignature(SECRET, BODY, `sha1=${signatureOf(BODY).slice(7)}`)).toBe(false)

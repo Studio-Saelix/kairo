@@ -22,12 +22,20 @@ export function verifyRequestToken(
   fields: string,
   now: number = Date.now()
 ): boolean {
-  if (!token) return false
+  if (!token) {
+    return false
+  }
   const separator = token.indexOf('.')
-  if (separator <= 0) return false
+  if (separator <= 0) {
+    return false
+  }
   const expiresAt = Number(token.slice(0, separator))
-  if (!Number.isSafeInteger(expiresAt)) return false
-  if (expiresAt < now || expiresAt > now + MAX_LIFETIME_MS) return false
+  if (!Number.isSafeInteger(expiresAt)) {
+    return false
+  }
+  if (expiresAt < now || expiresAt > now + MAX_LIFETIME_MS) {
+    return false
+  }
   const presented = Buffer.from(token.slice(separator + 1), 'utf8')
   const expected = Buffer.from(signature(secret, fields, expiresAt), 'utf8')
   return presented.length === expected.length && timingSafeEqual(presented, expected)

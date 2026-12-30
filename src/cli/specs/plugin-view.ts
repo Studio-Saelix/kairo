@@ -6,6 +6,7 @@ export const PLUGIN_VIEW_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'open'],
     summary: "Show a plugin's panel in Kairo's right sidebar, or open a file in its editor",
+    rootHelp: { section: 'Plugins', order: 2, summary: "Show a plugin's panel or editor in Kairo" },
     usage: 'kairo plugin open <plugin-key> [--panel <id> | --editor <file>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'plugin', 'panel', 'editor'],
     positionalArgs: ['plugin'],
@@ -25,6 +26,11 @@ export const PLUGIN_VIEW_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['plugin', 'shot'],
     summary: 'Save a PNG of a plugin panel exactly as Kairo draws it, to look at what you built',
+    rootHelp: {
+      section: 'Plugins',
+      order: 2,
+      summary: 'Save a PNG of a plugin panel as Kairo draws it'
+    },
     usage:
       "kairo plugin shot <plugin-key|dir> [--panel <id> | --editor <file> | --status-bar | --window] [--theme <light|dark>] [--width <px>] [--height <px>] [--act '<json>' [--in-place] | --scenario <name>] [--out <file.png>] [--json]",
     allowedFlags: [

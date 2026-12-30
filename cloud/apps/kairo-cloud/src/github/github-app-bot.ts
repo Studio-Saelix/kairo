@@ -22,13 +22,10 @@ export type AppBotUserIdResolverDeps = Readonly<{
   negativeTtlMs?: number
 }>
 
-export function createAppBotUserIdResolver(
-  deps: AppBotUserIdResolverDeps
-): AppBotUserIdResolver {
+export function createAppBotUserIdResolver(deps: AppBotUserIdResolverDeps): AppBotUserIdResolver {
   const now = deps.now ?? (() => Date.now())
   const negativeTtlMs = deps.negativeTtlMs ?? APP_BOT_NEGATIVE_TTL_MS
-  const api =
-    deps.api ?? createGitHubApi(deps.config, deps.fetch ?? fetch)
+  const api = deps.api ?? createGitHubApi(deps.config, deps.fetch ?? fetch)
   let cached: string | null | undefined
   let retryAt = 0
 
@@ -39,7 +36,9 @@ export function createAppBotUserIdResolver(
         cached = stored
         return stored
       }
-      if (cached === null && now() < retryAt) return null
+      if (cached === null && now() < retryAt) {
+        return null
+      }
       try {
         const resolved = await api.getAppBotUserId(deps.config.appSlug ?? 'kairo-connect')
         await storeAppBotUserId(deps.db, resolved)

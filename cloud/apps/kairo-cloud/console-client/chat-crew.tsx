@@ -1,4 +1,8 @@
-import type { ConsoleChatItem, ConsoleChatState, ConsoleChatWorker } from '@orca-cloud/connector-contract'
+import type {
+  ConsoleChatItem,
+  ConsoleChatState,
+  ConsoleChatWorker
+} from '@orca-cloud/connector-contract'
 import type { ReactNode } from 'react'
 import { doingNow, doingStep, shapeOf, type Step } from './chat-story.js'
 import type { OpenChat } from './console-chats.js'
@@ -13,10 +17,18 @@ import { leadState, sinceChange } from './work-story.js'
 const FULL_PERCENT = 85
 
 const shortCount = (amount: number): string =>
-  amount >= 1_000_000 ? `${(amount / 1_000_000).toFixed(1)} M` : amount >= 1000 ? `${Math.round(amount / 1000)} K` : String(amount)
+  amount >= 1_000_000
+    ? `${(amount / 1_000_000).toFixed(1)} M`
+    : amount >= 1000
+      ? `${Math.round(amount / 1000)} K`
+      : String(amount)
 
 /** How much of what the bot can keep in mind this chat fills. */
-function ContextUse({ context: { percent, window } }: { context: NonNullable<ConsoleChatState['context']> }): ReactNode {
+function ContextUse({
+  context: { percent, window }
+}: {
+  context: NonNullable<ConsoleChatState['context']>
+}): ReactNode {
   const shown = Math.min(100, Math.round(percent))
   return (
     <span className="context-use">
@@ -51,7 +63,9 @@ function Workers({
     <ul className="helpers">
       {workers.map(({ id, name, state, doing, tokens }) => {
         const { tone, word } = WORKER_STATES[state]
-        const last = items.findLast((item): item is Step => item.kind === 'step' && item.worker === id)
+        const last = items.findLast(
+          (item): item is Step => item.kind === 'step' && item.worker === id
+        )
         const step = state === 'working' ? (doing ?? last?.step) : undefined
         const file = step !== undefined && last?.step === step ? last.name : undefined
         return (
@@ -91,7 +105,15 @@ function CrewBot({ view, label }: { view: BotView; label: string }): ReactNode {
   )
 }
 
-function CrewEnd({ label, name, children }: { label: string; name: string; children: ReactNode }): ReactNode {
+function CrewEnd({
+  label,
+  name,
+  children
+}: {
+  label: string
+  name: string
+  children: ReactNode
+}): ReactNode {
   return (
     <p className="crew-bot">
       {children}
@@ -117,7 +139,9 @@ export function ChatCrew({
 }): ReactNode {
   const { data } = useConsole()
   const { machineId, id, name, tone, word } = view
-  const giver = botsOf(data).find((bot) => bot.machineId === machineId && bot.name === now?.handedBy)
+  const giver = botsOf(data).find(
+    (bot) => bot.machineId === machineId && bot.name === now?.handedBy
+  )
   const { workers = [], context = null } = chat.state ?? {}
   const planned = now?.steps ?? []
   const waiting = openWorkOf(data, machineId, id).filter((entry) => entry !== now)
@@ -144,25 +168,37 @@ export function ChatCrew({
             <strong>{name}</strong>
             <State tone={tone}>{word}</State>
           </header>
-          <p>{(isHeard ? doingNow(chat) : null) ?? now?.title ?? chat.state?.title ?? 'Nothing right now'}</p>
+          <p>
+            {(isHeard ? doingNow(chat) : null) ??
+              now?.title ??
+              chat.state?.title ??
+              'Nothing right now'}
+          </p>
           {context !== null && <ContextUse context={context} />}
         </div>
         {workers.length > 0 ? (
           <>
             <p className="crew-count">
-              {count(workers.length, 'worker')}, {workers.filter(({ state }) => state === 'working').length} working
+              {count(workers.length, 'worker')},{' '}
+              {workers.filter(({ state }) => state === 'working').length} working
             </p>
             <Workers workers={workers} items={chat.items} isHeard={isHeard} />
           </>
-        ) : planned.length > 0 && (
-          <>
-            <p className="crew-count">
-              {count(planned.length, 'worker')}, {planned.filter(({ state }) => state === 'working').length} working
-            </p>
-            <Helpers entry={now} />
-          </>
+        ) : (
+          planned.length > 0 && (
+            <>
+              <p className="crew-count">
+                {count(planned.length, 'worker')},{' '}
+                {planned.filter(({ state }) => state === 'working').length} working
+              </p>
+              <Helpers entry={now} />
+            </>
+          )
         )}
-        <CrewEnd label="After this" name={now === undefined ? 'Nothing planned' : 'Not reported yet'}>
+        <CrewEnd
+          label="After this"
+          name={now === undefined ? 'Nothing planned' : 'Not reported yet'}
+        >
           <Glyph tone="todo" />
         </CrewEnd>
       </div>

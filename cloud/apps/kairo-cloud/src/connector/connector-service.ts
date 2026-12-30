@@ -120,12 +120,22 @@ const hostState = async (
     [accountId, machineId]
   )
   const row = result.rows[0]
-  if (!row) return { kind: 'revoked' }
-  if (row.disabled_at !== null) return { kind: 'disabled' }
-  if (row.revoked_at !== null) return { kind: 'revoked' }
-  if (row.hello_rev === null) return { kind: 'stale' }
+  if (!row) {
+    return { kind: 'revoked' }
+  }
+  if (row.disabled_at !== null) {
+    return { kind: 'disabled' }
+  }
+  if (row.revoked_at !== null) {
+    return { kind: 'revoked' }
+  }
+  if (row.hello_rev === null) {
+    return { kind: 'stale' }
+  }
   const current = asNumber(row.hello_rev)
-  if (helloRev !== undefined && current !== helloRev) return { kind: 'stale' }
+  if (helloRev !== undefined && current !== helloRev) {
+    return { kind: 'stale' }
+  }
   return { kind: 'ok', helloRev: current }
 }
 
@@ -160,9 +170,13 @@ const readJson = async (c: Context): Promise<unknown> => {
 }
 
 const replySettlement = (body: unknown): Record<string, unknown> | null => {
-  if (!isRecord(body)) throw new InvalidRequest()
+  if (!isRecord(body)) {
+    throw new InvalidRequest()
+  }
   const deliveryIds = Array.isArray(body.deliveryIds)
-    ? body.deliveryIds.filter((id): id is string => typeof id === 'string').slice(0, MAX_ACKS_PER_REQUEST)
+    ? body.deliveryIds
+        .filter((id): id is string => typeof id === 'string')
+        .slice(0, MAX_ACKS_PER_REQUEST)
     : []
   const deliveryId =
     typeof body.answerDeliveryId === 'string'
@@ -176,11 +190,21 @@ const replySettlement = (body: unknown): Record<string, unknown> | null => {
       ? body.count
       : deliveryIds.length
   const settlement: Record<string, unknown> = {}
-  if (typeof body.replyId === 'string') settlement.replyId = body.replyId.slice(0, 128)
-  if (deliveryId !== undefined) settlement.deliveryId = deliveryId.slice(0, 128)
-  if (outcome !== undefined) settlement.outcome = outcome
-  if (count > 0) settlement.count = count
-  if (deliveryIds.length > 0) settlement.deliveryIds = deliveryIds
+  if (typeof body.replyId === 'string') {
+    settlement.replyId = body.replyId.slice(0, 128)
+  }
+  if (deliveryId !== undefined) {
+    settlement.deliveryId = deliveryId.slice(0, 128)
+  }
+  if (outcome !== undefined) {
+    settlement.outcome = outcome
+  }
+  if (count > 0) {
+    settlement.count = count
+  }
+  if (deliveryIds.length > 0) {
+    settlement.deliveryIds = deliveryIds
+  }
   return Object.keys(settlement).length === 0 ? null : settlement
 }
 
@@ -213,17 +237,22 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     const header = c.req.header('content-length')
     if (header !== undefined) {
       const length = Number(header)
-      if (!Number.isSafeInteger(length) || length < 0 || length > CONNECTOR_LIMITS.maxRequestBytes) {
+      if (
+        !Number.isSafeInteger(length) ||
+        length < 0 ||
+        length > CONNECTOR_LIMITS.maxRequestBytes
+      ) {
         return payloadTooLarge(c)
       }
     }
     return streamingLimit(c, next)
   }
 
-  const throttle = (
-    bucket: TokenBucket,
-    route: string
-  ): ((c: Context, next: () => Promise<void>) => Promise<Response | void>) =>
+  const throttle =
+    (
+      bucket: TokenBucket,
+      route: string
+    ): ((c: Context, next: () => Promise<void>) => Promise<Response | void>) =>
     async (c, next) => {
       const { sub, mid } = identity(c)
       const retryAfterMs = bucket.take(`${sub}:${mid}`)
@@ -252,7 +281,10 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     }
   }
 
-  const requireConnector = async (c: Context, next: () => Promise<void>): Promise<Response | void> => {
+  const requireConnector = async (
+    c: Context,
+    next: () => Promise<void>
+  ): Promise<Response | void> => {
     try {
       const bearer = await verifyBearer(
         db,
@@ -261,7 +293,9 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         'connector',
         issuer
       )
-      if (!bearer.mid) return error(c, 401, 'invalid_token')
+      if (!bearer.mid) {
+        return error(c, 401, 'invalid_token')
+      }
       c.set('connector', { sub: bearer.sub, mid: bearer.mid })
     } catch (caught) {
       if (caught instanceof BearerError) {
@@ -279,7 +313,9 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
 
   const auditRejection = async (c: Context, next: () => Promise<void>): Promise<void> => {
     await next()
-    if (![400, 401, 403, 409, 413, 429].includes(c.res.status)) return
+    if (![400, 401, 403, 409, 413, 429].includes(c.res.status)) {
+      return
+    }
     const { sub, mid } = identity(c)
     await safeAudit({
       accountId: sub,
@@ -299,8 +335,12 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   }
 
   const hostError = (c: Context, state: Exclude<HostState, { kind: 'ok' }>): Response => {
-    if (state.kind === 'disabled') return error(c, 401, 'invalid_token')
-    if (state.kind === 'revoked') return error(c, 403, 'machine_mismatch')
+    if (state.kind === 'disabled') {
+      return error(c, 401, 'invalid_token')
+    }
+    if (state.kind === 'revoked') {
+      return error(c, 403, 'machine_mismatch')
+    }
     return error(c, 409, 'hello_required')
   }
 
@@ -406,11 +446,15 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   router.put('/v1/connector/hello', throttle(helloThrottle, 'hello'), async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorHelloRequestSchema.safeParse(await readJson(c))
-    if (!parsed.success) return error(c, 400, 'invalid_request')
+    if (!parsed.success) {
+      return error(c, 400, 'invalid_request')
+    }
     if (parsed.data.contract !== CONNECTOR_CONTRACT_VERSION) {
       return error(c, 426, 'client_too_old')
     }
-    if (parsed.data.botPages !== undefined) return error(c, 404, 'bot_pages_missing')
+    if (parsed.data.botPages !== undefined) {
+      return error(c, 404, 'bot_pages_missing')
+    }
     const helloRev = await replaceHello(sub, mid, parsed.data)
     return c.json({ helloRev, features: [...CONNECTOR_V1_FEATURES] })
   })
@@ -423,20 +467,25 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
     signal: AbortSignal,
     shutdown: AbortSignal | undefined
   ): Promise<
-    | { kind: 'ok'; first: boolean; deliveries: unknown[] }
-    | Exclude<HostState, { kind: 'ok' }>
+    { kind: 'ok'; first: boolean; deliveries: unknown[] } | Exclude<HostState, { kind: 'ok' }>
   > => {
     const deadline = now() + holdMs
     let first = false
     let markPoll = true
     for (;;) {
       // A closed socket or a shutdown frees the machine's poll slot now, not when the hold ends.
-      if (signal.aborted || shutdown?.aborted === true) return { kind: 'ok', first, deliveries: [] }
+      if (signal.aborted || shutdown?.aborted === true) {
+        return { kind: 'ok', first, deliveries: [] }
+      }
       const state = await hostState(db, accountId, machineId, helloRev)
-      if (state.kind !== 'ok') return state
+      if (state.kind !== 'ok') {
+        return state
+      }
       const leased = await leaseDeliveries(db, { accountId, machineId, helloRev, markPoll })
       markPoll = false
-      if (leased.kind !== 'ok') return { kind: 'missing' }
+      if (leased.kind !== 'ok') {
+        return { kind: 'missing' }
+      }
       first = first || leased.first
       if (leased.deliveries.length > 0) {
         const deliveries: unknown[] = []
@@ -450,7 +499,9 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
             continue
           }
           const size = Buffer.byteLength(JSON.stringify(delivery), 'utf8')
-          if (deliveries.length > 0 && bytes + size > CONNECTOR_LIMITS.maxPollDeliveryBytes) break
+          if (deliveries.length > 0 && bytes + size > CONNECTOR_LIMITS.maxPollDeliveryBytes) {
+            break
+          }
           deliveries.push(delivery)
           returned.add(row.id)
           bytes += size
@@ -471,10 +522,14 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         if (unreturned.length > 0) {
           await releaseDeliveryLeases(db, { accountId, machineId, ids: unreturned })
         }
-        if (deliveries.length > 0) return { kind: 'ok', first, deliveries }
+        if (deliveries.length > 0) {
+          return { kind: 'ok', first, deliveries }
+        }
       }
       const remaining = deadline - now()
-      if (remaining <= 0) return { kind: 'ok', first, deliveries: [] }
+      if (remaining <= 0) {
+        return { kind: 'ok', first, deliveries: [] }
+      }
       const waitMs = Math.min(recheckMs, remaining)
       const work = deps.notifier
         ? deps.notifier.wait(`${accountId}:${machineId}`, waitMs)
@@ -495,14 +550,18 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   router.post('/v1/connector/poll', throttle(pollThrottle, 'poll'), async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorPollRequestSchema.safeParse(await readJson(c))
-    if (!parsed.success) return error(c, 400, 'invalid_request')
+    if (!parsed.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const holdMs = clampHold(parsed.data.holdMs)
     const key = `${sub}:${mid}`
     // One held poll per machine: a second returns at once rather than queueing behind the first,
     // after the same state and hello checks the held poll would have made.
     if (activePolls.has(key)) {
       const state = await hostState(db, sub, mid, parsed.data.helloRev)
-      if (state.kind !== 'ok') return hostError(c, state)
+      if (state.kind !== 'ok') {
+        return hostError(c, state)
+      }
       return c.json({ v: 1 as const, serverNow: now(), holdMs: 0, deliveries: [] })
     }
     activePolls.add(key)
@@ -515,8 +574,12 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         c.req.raw.signal,
         deps.shutdown
       )
-      if (result.kind !== 'ok') return hostError(c, result)
-      const unsettled = result.first ? await listUnsettled(db, { accountId: sub, machineId: mid }) : []
+      if (result.kind !== 'ok') {
+        return hostError(c, result)
+      }
+      const unsettled = result.first
+        ? await listUnsettled(db, { accountId: sub, machineId: mid })
+        : []
       return c.json({
         v: 1 as const,
         serverNow: now(),
@@ -532,10 +595,16 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   router.post('/v1/connector/acks', async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorAcksRequestSchema.safeParse(await readJson(c))
-    if (!parsed.success) return error(c, 400, 'invalid_request')
-    if (parsed.data.acks.length > MAX_ACKS_PER_REQUEST) return error(c, 400, 'invalid_request')
+    if (!parsed.success) {
+      return error(c, 400, 'invalid_request')
+    }
+    if (parsed.data.acks.length > MAX_ACKS_PER_REQUEST) {
+      return error(c, 400, 'invalid_request')
+    }
     const state = await hostState(db, sub, mid, parsed.data.helloRev)
-    if (state.kind !== 'ok') return hostError(c, state)
+    if (state.kind !== 'ok') {
+      return hostError(c, state)
+    }
     const answers = new Map<string, ConsoleAnswer>()
     const acks = parsed.data.acks.map((ack): Ack => {
       if (ack.step !== 'done' || !('console' in ack.result)) {
@@ -561,9 +630,13 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   router.post('/v1/connector/events', async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorEventsRequestSchema.safeParse(await readJson(c))
-    if (!parsed.success) return error(c, 400, 'invalid_request')
+    if (!parsed.success) {
+      return error(c, 400, 'invalid_request')
+    }
     const state = await hostState(db, sub, mid, parsed.data.helloRev)
-    if (state.kind !== 'ok') return hostError(c, state)
+    if (state.kind !== 'ok') {
+      return hostError(c, state)
+    }
     const updated = await db.query(
       `UPDATE connector_hosts
           SET events_seq = GREATEST(events_seq, $3)
@@ -571,14 +644,18 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
         RETURNING hello_rev`,
       [sub, mid, parsed.data.seq, parsed.data.helloRev]
     )
-    if (!updated.rows[0]) return error(c, 409, 'hello_required')
+    if (!updated.rows[0]) {
+      return error(c, 409, 'hello_required')
+    }
     return c.body(null, 204)
   })
 
   router.post('/v1/connector/replies', async (c) => {
     const { sub, mid } = identity(c)
     const parsed = ConnectorReplyRequestSchema.safeParse(await readJson(c))
-    if (!parsed.success) return error(c, 400, 'invalid_request')
+    if (!parsed.success) {
+      return error(c, 400, 'invalid_request')
+    }
     // Keep only settlement fields: agent prose is never stored.
     const settlement = replySettlement(parsed.data)
     if (settlement) {
@@ -684,10 +761,18 @@ export function createConnectorRoutes(deps: ConnectorDeps): Hono {
   router.all('/v1/connector/*', deferConnector)
 
   router.onError((caught, c) => {
-    if (caught instanceof RequestTooLarge) return error(c, 413, 'request_too_large')
-    if (caught instanceof InvalidRequest) return error(c, 400, 'invalid_request')
-    if (caught instanceof BearerError) return error(c, caught.status, caught.code)
-    if (caught instanceof z.ZodError) return error(c, 400, 'invalid_request')
+    if (caught instanceof RequestTooLarge) {
+      return error(c, 413, 'request_too_large')
+    }
+    if (caught instanceof InvalidRequest) {
+      return error(c, 400, 'invalid_request')
+    }
+    if (caught instanceof BearerError) {
+      return error(c, caught.status, caught.code)
+    }
+    if (caught instanceof z.ZodError) {
+      return error(c, 400, 'invalid_request')
+    }
     logger.error('connector request failed', {
       requestId: c.get('requestId'),
       ...errorFields(caught)

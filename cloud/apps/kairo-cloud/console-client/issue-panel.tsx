@@ -40,7 +40,12 @@ function Move({
         </select>
       </label>
       <Problem>{problem}</Problem>
-      <button type="button" className="button" disabled={isBusy} onClick={() => void step(move, `Moved to ${next.name}.`)}>
+      <button
+        type="button"
+        className="button"
+        disabled={isBusy}
+        onClick={() => void step(move, `Moved to ${next.name}.`)}
+      >
         {isBusy ? 'One moment' : `Move to ${next.name}`}
       </button>
     </div>
@@ -54,7 +59,9 @@ function LinkPull({ entry, at, tool }: { entry: WorkEntry; at: At; tool: string 
     <section>
       <h3>Link a pull request</h3>
       {tool === 'GitHub' && (
-        <p className="muted note">This adds “Closes {at.key}” to the pull request, so merging it closes the issue too.</p>
+        <p className="muted note">
+          This adds “Closes {at.key}” to the pull request, so merging it closes the issue too.
+        </p>
       )}
       <div className="buttons">
         {pulls.map(({ ref, url }) => (
@@ -63,7 +70,9 @@ function LinkPull({ entry, at, tool }: { entry: WorkEntry; at: At; tool: string 
             type="button"
             className="button"
             disabled={isBusy}
-            onClick={() => void act({ do: 'issue.link', ...at, url }, { done: `${ref} is linked.` })}
+            onClick={() =>
+              void act({ do: 'issue.link', ...at, url }, { done: `${ref} is linked.` })
+            }
           >
             {ref}
           </button>
@@ -100,7 +109,13 @@ export function IssuePanel({
       </Facts>
       <Asking reading={reading} what="this issue" />
       {issue !== null && allows('move') && (
-        <Move key={JSON.stringify(issue)} machineId={machineId} at={at} issue={issue} onChange={() => void read()} />
+        <Move
+          key={JSON.stringify(issue)}
+          machineId={machineId}
+          at={at}
+          issue={issue}
+          onChange={() => void read()}
+        />
       )}
       {issue !== null && allows('link_pull_request') && (entry.pullRequests?.length ?? 0) > 0 && (
         <LinkPull entry={entry} at={at} tool={tool} />

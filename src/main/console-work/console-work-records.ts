@@ -1,6 +1,10 @@
 // A bot's items and Miotsu objectives as Kairo Cloud's console may show them (ADR-0012): titles, states
 // and open questions. Prompts, reports, code and tool output never pass through here.
-import { botItemLinksOnePerChain, botItemPrUrl, type BotItem } from '../../shared/bots/bot-items'
+import {
+  botItemLinksOnePerChain,
+  botItemPrUrl,
+  type BotItem
+} from '../../shared/bots/items/bot-items'
 import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
 import {
   WORK_LIMITS,

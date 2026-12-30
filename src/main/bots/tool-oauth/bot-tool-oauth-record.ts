@@ -11,7 +11,10 @@ export const BotToolOAuthRecordSchema = lazyZodSchema(() =>
     issuer: z.string().optional(),
     resourceMetadataUrl: z.string().optional(),
     scope: z.string().optional(),
-    /** The registration Kairo got from the authorization server, for `redirectUri` only. */
+    /**
+     * The registration Kairo got from the authorization server, for `redirectUri` only; or just
+     * Kairo's client ID metadata document URL as `client_id`, for any loopback port.
+     */
     client: z
       .looseObject({
         client_id: z.string(),

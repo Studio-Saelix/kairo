@@ -25,13 +25,19 @@ function sign(secret: Buffer, payload: Record<string, unknown>): string {
 }
 
 function verify(secret: Buffer, token: string | undefined): Record<string, unknown> | null {
-  if (!token || token.length > 4096) return null
+  if (!token || token.length > 4096) {
+    return null
+  }
   const separator = token.indexOf('.')
-  if (separator <= 0) return null
+  if (separator <= 0) {
+    return null
+  }
   const body = token.slice(0, separator)
   const presented = Buffer.from(token.slice(separator + 1), 'utf8')
   const expected = Buffer.from(mac(secret, body), 'utf8')
-  if (presented.length !== expected.length || !timingSafeEqual(presented, expected)) return null
+  if (presented.length !== expected.length || !timingSafeEqual(presented, expected)) {
+    return null
+  }
   try {
     const parsed: unknown = JSON.parse(Buffer.from(body, 'base64url').toString('utf8'))
     return parsed !== null && typeof parsed === 'object' && !Array.isArray(parsed)
@@ -44,10 +50,7 @@ function verify(secret: Buffer, token: string | undefined): Record<string, unkno
 
 function instant(value: unknown, now: number, ttlMs: number): value is number {
   return (
-    typeof value === 'number' &&
-    Number.isSafeInteger(value) &&
-    value > now &&
-    value <= now + ttlMs
+    typeof value === 'number' && Number.isSafeInteger(value) && value > now && value <= now + ttlMs
   )
 }
 
@@ -59,10 +62,7 @@ export type SkillPolicyClaims = Readonly<{
   expiresAt: number
 }>
 
-export function signSkillPolicy(
-  secrets: SkillSigningSecrets,
-  input: SkillPolicyClaims
-): string {
+export function signSkillPolicy(secrets: SkillSigningSecrets, input: SkillPolicyClaims): string {
   return sign(secrets.policy, {
     v: 1,
     u: input.uploadId,

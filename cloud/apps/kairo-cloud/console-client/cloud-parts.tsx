@@ -24,11 +24,19 @@ export function MachineName({ machineId }: { machineId: string }): ReactNode {
 }
 
 export function InstallationState({ installation }: { installation: Installation }): ReactNode {
-  return installation.suspendedAt === null ? <State tone="good">Connected</State> : <State tone="bad">Suspended</State>
+  return installation.suspendedAt === null ? (
+    <State tone="good">Connected</State>
+  ) : (
+    <State tone="bad">Suspended</State>
+  )
 }
 
 export function DeliveryState({ delivery }: { delivery: Delivery }): ReactNode {
-  return delivery.state === 'done' ? <State tone="done">Done</State> : <State tone="bad">Expired</State>
+  return delivery.state === 'done' ? (
+    <State tone="done">Done</State>
+  ) : (
+    <State tone="bad">Expired</State>
+  )
 }
 
 export function Moment({ at, empty = 'Never' }: { at: string | null; empty?: string }): ReactNode {
@@ -51,6 +59,12 @@ export function hostAbout(host: Host): string {
 }
 
 export function installationAbout(installation: Installation): string {
-  const repositories = count(installation.repositories.length, 'selected repository', 'selected repositories')
-  return installation.repositorySelection === 'all' ? 'GitHub, all repositories' : `GitHub, ${repositories}`
+  const repositories = count(
+    installation.repositories.length,
+    'selected repository',
+    'selected repositories'
+  )
+  return installation.repositorySelection === 'all'
+    ? 'GitHub, all repositories'
+    : `GitHub, ${repositories}`
 }

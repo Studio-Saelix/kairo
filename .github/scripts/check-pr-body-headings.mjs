@@ -69,18 +69,15 @@ function hasVideoLink(text) {
     if (host === 'youtu.be' && path.length > 1) {
       return true
     }
-    if (host === 'loom.com' || host === 'www.loom.com') {
-      if (
-        (path.startsWith('/share/') || path.startsWith('/embed/')) &&
-        path.length > '/share/'.length
-      ) {
-        return true
-      }
+    if (
+      (host === 'loom.com' || host === 'www.loom.com') &&
+      (path.startsWith('/share/') || path.startsWith('/embed/')) &&
+      path.length > '/share/'.length
+    ) {
+      return true
     }
-    if (host === 'vimeo.com' || host === 'www.vimeo.com') {
-      if (/^\/\d+\/?$/.test(path)) {
-        return true
-      }
+    if ((host === 'vimeo.com' || host === 'www.vimeo.com') && /^\/\d+\/?$/.test(path)) {
+      return true
     }
   }
   return false

@@ -1,4 +1,4 @@
-// Packaged-Windows D7: a terminal the installed desktop app opened (its daemon forked from the
+// Packaged Windows: a terminal the installed desktop app opened (its daemon forked from the
 // relocated %LOCALAPPDATA%\Kairo\daemon-host) survives `kairo serve` taking the same profile on
 // orcad, and the desktop reattaches it afterwards. Also proves the desktop still writes its
 // settings once orcad has applied its data-root ACL. Windows-only; run on a disposable runner.

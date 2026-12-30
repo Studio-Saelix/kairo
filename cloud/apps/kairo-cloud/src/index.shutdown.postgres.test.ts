@@ -43,7 +43,9 @@ function p256(): string {
 }
 
 async function waitForExit(child: ChildProcess, timeoutMs: number): Promise<number | null> {
-  if (child.exitCode !== null) return child.exitCode
+  if (child.exitCode !== null) {
+    return child.exitCode
+  }
   const exited = Promise.race([
     once(child, 'exit').then(([code]) => code as number | null),
     new Promise<null>((resolve) => setTimeout(() => resolve(null), timeoutMs))
@@ -80,7 +82,9 @@ describe.skipIf(!databaseUrl)('shutdown with a held poll', () => {
   }, 60_000)
 
   afterAll(async () => {
-    if (child !== null && child.exitCode === null) child.kill('SIGKILL')
+    if (child !== null && child.exitCode === null) {
+      child.kill('SIGKILL')
+    }
     await db?.close()
     await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
     await admin?.close()
@@ -93,13 +97,11 @@ describe.skipIf(!databaseUrl)('shutdown with a held poll', () => {
       ...process.env,
       PORT: String(port),
       PUBLIC_BASE_URL: baseUrl,
-      DATABASE_URL: (
-        await (async () => {
-          const url = new URL(databaseUrl as string)
-          url.searchParams.set('options', `-c search_path=${schema},public`)
-          return url.href
-        })()
-      ),
+      DATABASE_URL: await (async () => {
+        const url = new URL(databaseUrl as string)
+        url.searchParams.set('options', `-c search_path=${schema},public`)
+        return url.href
+      })(),
       SESSION_SIGNING_KEY: signingMaterial,
       SESSION_SIGNING_KEY_ID: 'shutdown-test',
       TOKEN_ENCRYPTION_KEY: randomBytes(32).toString('base64'),
@@ -117,14 +119,20 @@ describe.skipIf(!databaseUrl)('shutdown with a held poll', () => {
 
     const deadline = Date.now() + 30_000
     for (;;) {
-      if (child.exitCode !== null) throw new Error(`app exited early:\n${output}`)
+      if (child.exitCode !== null) {
+        throw new Error(`app exited early:\n${output}`)
+      }
       try {
         const response = await fetch(`${baseUrl}/readyz`)
-        if (response.status === 200) break
+        if (response.status === 200) {
+          break
+        }
       } catch {
         // Not listening yet.
       }
-      if (Date.now() > deadline) throw new Error(`app not ready:\n${output}`)
+      if (Date.now() > deadline) {
+        throw new Error(`app not ready:\n${output}`)
+      }
       await new Promise((resolve) => setTimeout(resolve, 100))
     }
 

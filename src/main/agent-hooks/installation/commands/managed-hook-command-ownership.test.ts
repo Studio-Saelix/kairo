@@ -24,8 +24,8 @@ import {
   isCursorManagedCommand
 } from '../../../cursor/hook-script'
 import { getPosixManagedCommand as getCopilotPosixManagedCommand } from '../../../copilot/copilot-managed-hook-definitions'
-import { quotePosixShell } from '../../../../shared/shell/launch/shell-argument-quoting'
-import { quoteStartupArg } from '../../../../shared/agent-launch/startup/tui-agent-startup-shell'
+import { quotePosixShell } from '#shared/shell/launch/shell-argument-quoting'
+import { quoteStartupArg } from '#shared/agent-launch/startup/tui-agent-startup-shell'
 
 describe('createManagedCommandMatcher ownership across Kairo hook builders', () => {
   it('matches Codex POSIX and Windows hook commands and keeps real-home planning idempotent', () => {

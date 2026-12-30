@@ -55,7 +55,11 @@ async function startedObjective(overrides: Partial<MiotsuObjectiveRecord> = {}):
 }
 
 function complete(context: Awaited<ReturnType<typeof createObjectiveTestContext>>, taskId: string) {
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.taskStatus.updateTaskStatus(
+    taskId,
+    'completed',
+    JSON.stringify({ outcome: 'completed' })
+  )
   const binding = context.db.getMiotsuObjectiveIssueBindingByTask(taskId)
   if (binding !== null) {
     completeObjectiveReview(context, binding, taskId)
@@ -68,7 +72,7 @@ function reviewTask(
   implementationTaskId: string,
   attempt = 0
 ) {
-  return context.db.createTask({
+  return context.db.tasks.createTask({
     runId,
     parentId: implementationTaskId,
     spec: objectiveReviewTaskSpec({
@@ -83,6 +87,22 @@ function reviewTask(
       baseBranch: 'main'
     })
   })
+}
+
+function abandonWorkerDispatch(
+  context: Awaited<ReturnType<typeof createObjectiveTestContext>>,
+  taskId: string,
+  taskRunId: string,
+  agent: 'claude' | 'codex'
+): void {
+  const started = context.db.workerStarts.createStartingWorkerDispatch({
+    taskId,
+    taskRunId,
+    creator: { kind: 'system' },
+    maxDepth: 10,
+    startOptions: { agent }
+  })
+  context.db.workerAbandonment.abandonWorkerDispatch(started.dispatch.id, 'test-runtime')
 }
 
 describe('Miotsu objective production adapters', () => {
@@ -124,7 +144,7 @@ describe('Miotsu objective production adapters', () => {
   it('creates and dispatches a pinned review Task when implementation completes', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    context.db.updateTaskStatus(
+    context.db.taskStatus.updateTaskStatus(
       binding.taskId,
       'completed',
       JSON.stringify({ outcome: 'completed' })
@@ -152,7 +172,7 @@ describe('Miotsu objective production adapters', () => {
     const first = await executor.advance(association, objectiveRecord)
     expect(first.passedIssues).toEqual([])
     expect(first.completionPending).toBe(true)
-    const review = context.db
+    const review = context.db.tasks
       .listTasks({ runId: association.runId })
       .find((task) => task.parent_id === binding.taskId)
     expect(review?.spec).toContain('KAIRO OBJECTIVE REVIEW TASK')
@@ -164,27 +184,13 @@ describe('Miotsu objective production adapters', () => {
   it('ignores an unrelated completed Task and an implementer review Task', async () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
-    const implementation = context.db.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: implementation.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
+    abandonWorkerDispatch(context, implementation.id, runId, 'codex')
     complete(context, implementation.id)
 
-    const unrelated = context.db.createTask({ spec: 'Some other completed work', runId })
-    const unrelatedDispatch = context.db.createStartingWorkerDispatch({
-      taskId: unrelated.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'claude' }
-    })
-    context.db.abandonWorkerDispatch(unrelatedDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    const unrelated = context.db.tasks.createTask({ spec: 'Some other completed work', runId })
+    abandonWorkerDispatch(context, unrelated.id, runId, 'claude')
+    context.db.taskStatus.updateTaskStatus(
       unrelated.id,
       'completed',
       JSON.stringify({
@@ -205,15 +211,15 @@ describe('Miotsu objective production adapters', () => {
     ).toBe(false)
 
     const selfReview = reviewTask(context, runId, implementation.id)
-    const selfDispatch = context.db.createStartingWorkerDispatch({
+    const selfDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: selfReview.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(selfDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(selfDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       selfReview.id,
       'completed',
       JSON.stringify({
@@ -239,26 +245,19 @@ describe('Miotsu objective production adapters', () => {
   it('keeps a blocking finding open when a real worker report says approve', async () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
-    const implementation = context.db.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: implementation.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
+    abandonWorkerDispatch(context, implementation.id, runId, 'codex')
     complete(context, implementation.id)
     const review = reviewTask(context, runId, implementation.id)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
+    const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: review.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',
       JSON.stringify({
@@ -286,14 +285,7 @@ describe('Miotsu objective production adapters', () => {
   it('lets the probe report a missing review as none and fails the gate on an open blocking finding', async () => {
     const { context, association, objective: objectiveRecord } = await startedObjective()
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: binding.taskId,
-      taskRunId: association.runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    abandonWorkerDispatch(context, binding.taskId, association.runId, 'codex')
     const none = readObjectiveReviewForProbe(context.db, {
       runId: association.runId,
       implementationTaskId: binding.taskId,
@@ -306,15 +298,15 @@ describe('Miotsu objective production adapters', () => {
     }
 
     const review = reviewTask(context, association.runId, binding.taskId, binding.attempts)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
+    const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: review.id,
       taskRunId: association.runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',
       JSON.stringify({
@@ -399,13 +391,17 @@ describe('Miotsu objective production adapters', () => {
     const executor = new MiotsuObjectiveExecutor(context.db, ports({}, context.db))
     await executor.advance(association, objectiveRecord)
     const binding = bindings(context, association.runId).find((entry) => entry.issueId === 101)!
-    context.db.updateTaskStatus(binding.taskId, 'failed', JSON.stringify({ reason: 'worker exit' }))
+    context.db.taskStatus.updateTaskStatus(
+      binding.taskId,
+      'failed',
+      JSON.stringify({ reason: 'worker exit' })
+    )
     context.db.db
       .prepare(`UPDATE dispatch_contexts SET status = 'dispatched' WHERE id = ?`)
       .run(binding.dispatchId)
     const retried = executor.retry(association, 101)
     expect(retried?.bindings.find((entry) => entry.issueId === 101)?.attempts).toBe(0)
-    expect(context.db.getTask(binding.taskId)?.status).toBe('failed')
+    expect(context.db.tasks.getTask(binding.taskId)?.status).toBe('failed')
   })
 
   it('writes a probe observation the gate accepts, keyed by the issue Task', async () => {
@@ -450,33 +446,26 @@ describe('Miotsu objective production adapters', () => {
     expect(context.db.getMiotsuObjectiveIssueEvidence(bindingKey(association), 101)?.state).toBe(
       'rejected'
     )
-    expect(context.db.getTask(binding.taskId)?.status).toBe('failed')
-    expect(context.db.getTaskCompletionGate(binding.taskId)?.state).toBe('failed')
+    expect(context.db.tasks.getTask(binding.taskId)?.status).toBe('failed')
+    expect(context.db.tasks.getTaskCompletionGate(binding.taskId)?.state).toBe('failed')
   })
 
   it('ignores a review written by the implementation worker and accepts another agent', async () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
-    const implementation = context.db.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: implementation.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
+    abandonWorkerDispatch(context, implementation.id, runId, 'codex')
     complete(context, implementation.id)
     const review = reviewTask(context, runId, implementation.id)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
+    const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: review.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'codex' }
     })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',
       JSON.stringify({
@@ -499,15 +488,8 @@ describe('Miotsu objective production adapters', () => {
     ).toBe(false)
 
     const independent = reviewTask(context, runId, implementation.id, 1)
-    const independentDispatch = context.db.createStartingWorkerDispatch({
-      taskId: independent.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'claude' }
-    })
-    context.db.abandonWorkerDispatch(independentDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    abandonWorkerDispatch(context, independent.id, runId, 'claude')
+    context.db.taskStatus.updateTaskStatus(
       independent.id,
       'completed',
       JSON.stringify({
@@ -536,26 +518,19 @@ describe('Miotsu objective production adapters', () => {
   it('accepts a genuine worker review task and keeps an open finding open', async () => {
     const { context, association } = await startedObjective()
     const runId = association.runId
-    const implementation = context.db.createTask({ spec: 'Implement it', runId })
-    const implementationDispatch = context.db.createStartingWorkerDispatch({
-      taskId: implementation.id,
-      taskRunId: runId,
-      creator: { kind: 'system' },
-      maxDepth: 10,
-      startOptions: { agent: 'codex' }
-    })
-    context.db.abandonWorkerDispatch(implementationDispatch.dispatch.id, 'test-runtime')
+    const implementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
+    abandonWorkerDispatch(context, implementation.id, runId, 'codex')
     complete(context, implementation.id)
     const review = reviewTask(context, runId, implementation.id)
-    const reviewDispatch = context.db.createStartingWorkerDispatch({
+    const reviewDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: review.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(reviewDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',
       JSON.stringify({
@@ -578,17 +553,17 @@ describe('Miotsu objective production adapters', () => {
       expect(accepted.review.ref).toBe('worker_report:msg_review_1')
     }
 
-    const noCommitImplementation = context.db.createTask({ spec: 'Implement it', runId })
+    const noCommitImplementation = context.db.tasks.createTask({ spec: 'Implement it', runId })
     const noCommit = reviewTask(context, runId, noCommitImplementation.id, 1)
-    const noCommitDispatch = context.db.createStartingWorkerDispatch({
+    const noCommitDispatch = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: noCommit.id,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.abandonWorkerDispatch(noCommitDispatch.dispatch.id, 'test-runtime')
-    context.db.updateTaskStatus(
+    context.db.workerAbandonment.abandonWorkerDispatch(noCommitDispatch.dispatch.id, 'test-runtime')
+    context.db.taskStatus.updateTaskStatus(
       noCommit.id,
       'completed',
       JSON.stringify({
@@ -654,14 +629,14 @@ describe('Miotsu objective production adapters', () => {
     let probes = 0
     const heads: string[] = []
     const dispatch = vi.fn(async (task: { taskId: string }) => {
-      const started = context.db.createStartingWorkerDispatch({
+      const started = context.db.workerStarts.createStartingWorkerDispatch({
         taskId: task.taskId,
         taskRunId: association.runId,
         creator: { kind: 'system' },
         maxDepth: 10,
         startOptions: { agent: 'claude' }
       })
-      context.db.markWorkerDispatchReady(started.dispatch.id)
+      context.db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
       return { ok: true as const, dispatchId: started.dispatch.id }
     })
     const executor = new MiotsuObjectiveExecutor(
@@ -708,12 +683,12 @@ describe('Miotsu objective production adapters', () => {
     expect(advanced.passedIssues).toEqual([])
     expect(probes).toBe(2)
     expect(heads).toEqual([SHA])
-    const review = context.db
+    const review = context.db.tasks
       .listTasks({ runId: association.runId })
       .findLast((task) => task.parent_id === binding.taskId)!
     expect(review.spec).toContain(`head=${moved}`)
-    context.db.completeActiveDispatchesForTask(review.id)
-    context.db.updateTaskStatus(
+    context.db.dispatchCompletion.completeActiveDispatchesForTask(review.id)
+    context.db.taskStatus.updateTaskStatus(
       review.id,
       'completed',
       JSON.stringify({

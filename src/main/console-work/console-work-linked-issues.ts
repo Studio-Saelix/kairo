@@ -8,8 +8,6 @@ import type { WorkspaceAttachmentMetadata } from '../../shared/workspace-attachm
 import { getWorkspaceAttachments } from '../../shared/workspace-attachments/workspace-attachments'
 import { splitWorktreeId } from '../../shared/worktree/id'
 import type { WorkspaceAttachment } from '../../shared/worktree/types'
-import { getIssue as getGitLabIssue } from '../gitlab/issues/gitlab-issue-queries'
-import { getWorkItemByProjectRef } from '../gitlab/work-items/work-item-queries'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { getLocalProjectWorktreeGitOptions } from '../workspaces/execution-host/project-runtime-git-options'
@@ -271,10 +269,22 @@ export function linkedIssueSource(
       // Never starts a stopped WSL: nobody asked for this read.
       return guardWslUncPathAccess(
         repo.path,
-        async (): Promise<RepoIssue | null> =>
-          project
-            ? getWorkItemByProjectRef(repo.path, project, number, 'issue', connectionId, options)
-            : getGitLabIssue(repo.path, number, connectionId, options),
+        async (): Promise<RepoIssue | null> => {
+          if (project) {
+            const { getWorkItemByProjectRef } =
+              await import('../gitlab/work-items/work-item-queries')
+            return getWorkItemByProjectRef(
+              repo.path,
+              project,
+              number,
+              'issue',
+              connectionId,
+              options
+            )
+          }
+          const { getIssue: getGitLabIssue } = await import('../gitlab/issues/gitlab-issue-queries')
+          return getGitLabIssue(repo.path, number, connectionId, options)
+        },
         { wslDistro: options.wslDistro }
       )
     },

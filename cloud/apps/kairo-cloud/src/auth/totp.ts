@@ -22,19 +22,25 @@ export function base32Encode(buffer: Buffer): string {
       bits -= 5
     }
   }
-  if (bits > 0) output += BASE32_ALPHABET[(value << (5 - bits)) & 31]
+  if (bits > 0) {
+    output += BASE32_ALPHABET[(value << (5 - bits)) & 31]
+  }
   return output
 }
 
 export function base32Decode(encoded: string): Buffer | null {
   const clean = encoded.trim().replaceAll(' ', '').replaceAll('=', '').toUpperCase()
-  if (clean.length === 0) return null
+  if (clean.length === 0) {
+    return null
+  }
   let bits = 0
   let value = 0
   const bytes: number[] = []
   for (const character of clean) {
     const index = BASE32_ALPHABET.indexOf(character)
-    if (index === -1) return null
+    if (index === -1) {
+      return null
+    }
     value = (value << 5) | index
     bits += 5
     if (bits >= 8) {
@@ -49,7 +55,7 @@ function hotp(secret: Buffer, counter: number): string {
   const message = Buffer.alloc(8)
   message.writeBigUInt64BE(BigInt(counter))
   const digest = createHmac('sha1', secret).update(message).digest()
-  const offset = digest[digest.length - 1]! & 0x0f
+  const offset = digest.at(-1)! & 0x0f
   const binary =
     ((digest[offset]! & 0x7f) << 24) |
     ((digest[offset + 1]! & 0xff) << 16) |
@@ -61,23 +67,33 @@ function hotp(secret: Buffer, counter: number): string {
 // Exported for tests and the operator CLI's `totp` helper, never for a request path.
 export function totpAt(secretBase32: string, epochMs: number): string | null {
   const secret = base32Decode(secretBase32)
-  if (!secret) return null
+  if (!secret) {
+    return null
+  }
   return hotp(secret, Math.floor(epochMs / 1000 / TOTP_STEP_SECONDS))
 }
 
 // Returns the matched step so the caller can refuse a code whose step was already accepted.
 export function verifyTotpStep(secretBase32: string, code: string, epochMs: number): number | null {
-  if (!/^\d{6}$/.test(code)) return null
+  if (!/^\d{6}$/.test(code)) {
+    return null
+  }
   const secret = base32Decode(secretBase32)
-  if (!secret) return null
+  if (!secret) {
+    return null
+  }
   const step = Math.floor(epochMs / 1000 / TOTP_STEP_SECONDS)
   let matched: number | null = null
   for (let delta = -TOTP_WINDOW_STEPS; delta <= TOTP_WINDOW_STEPS; delta += 1) {
     const counter = step + delta
-    if (counter < 0) continue
+    if (counter < 0) {
+      continue
+    }
     const expected = Buffer.from(hotp(secret, counter))
     // Compare every candidate so the timing does not reveal which step matched.
-    if (timingSafeEqual(expected, Buffer.from(code)) && matched === null) matched = counter
+    if (timingSafeEqual(expected, Buffer.from(code)) && matched === null) {
+      matched = counter
+    }
   }
   return matched
 }

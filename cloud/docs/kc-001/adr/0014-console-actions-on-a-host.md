@@ -12,14 +12,15 @@ Hosts already collect deliveries from the cloud, and the contract already carrie
 
 1. **Actions belong to four groups, and each action is listed by name:**
 
-   | Group | Actions | Step |
-   | --- | --- | --- |
-   | Bots and automations | Open a chat, message, answer, stop, go back, send or remove a waiting message; pause a bot and change its settings; pause, resume, run, stop, create, edit and delete automations | 3 and 4 |
-   | Pull requests and issues | Create, link, comment, mark ready, ask for a review, rerun checks, merge; create, move and comment on issues in every project tool that allows it | 3a |
-   | Files and commits | Read and edit files, stage, discard, commit, push, change branch; create, sleep and remove workspaces | 4a |
-   | Terminal and browser | Terminal, Kairo's browser, agent accounts | 4b, after its own record |
+   | Group                    | Actions                                                                                                                                                                           | Step                     |
+   | ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+   | Bots and automations     | Open a chat, message, answer, stop, go back, send or remove a waiting message; pause a bot and change its settings; pause, resume, run, stop, create, edit and delete automations | 3 and 4                  |
+   | Pull requests and issues | Create, link, comment, mark ready, ask for a review, rerun checks, merge; create, move and comment on issues in every project tool that allows it                                 | 3a                       |
+   | Files and commits        | Read and edit files, stage, discard, commit, push, change branch; create, sleep and remove workspaces                                                                             | 4a                       |
+   | Terminal and browser     | Terminal, Kairo's browser, agent accounts                                                                                                                                         | 4b, after its own record |
 
    The host refuses any action that isn't on its own list, whatever the cloud sends. Adding a group needs a record. Adding an action to a group needs a line here.
+
 2. **Each group has a switch on each host.** All start off, so connecting a host never grants control by itself. Only a Kairo desktop app, on the host or paired with it, can turn one on. A browser and the phone app can't.
 3. **The channel is the existing queue.** The host collects, and the cloud never opens a connection to it. Console actions get their own source, so a host can tell them from outside conversations. Messages, answers, settings and pauses wait up to 24 hours. Everything else expires after 5 minutes. The terminal can't use a queue, so its record decides how it connects.
 4. **Each action happens once.** It carries an id, and the host answers received, done, refused with a reason, or expired. The console shows that state and never assumes success.

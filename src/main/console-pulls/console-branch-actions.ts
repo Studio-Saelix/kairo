@@ -1,18 +1,14 @@
 // A pull request made from the console, out of the branch that a piece of work left on this computer.
-import type { HostedReviewCreationBlockedReason } from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import { splitWorktreeId } from '../../shared/worktree/id'
-import { sliceAtCodeUnitLimit } from '../../shared/text/surrogate-safe-text-slice'
+import type { HostedReviewCreationBlockedReason } from '#shared/source-control/hosted-review/hosted-review-contracts'
+import { splitWorktreeId } from '#shared/worktree/id'
+import { sliceAtCodeUnitLimit } from '#shared/text/surrogate-safe-text-slice'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
   CONSOLE_PULL_LIMITS,
   type ConsoleBranch
 } from '../../../cloud/packages/connector-contract/src/console-pull-messages'
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import {
-  refusedBecause,
-  refusedSaying,
-  type ConsoleOutcome
-} from '../console-actions/console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsolePullWork } from './console-pull-work'
 import { said } from './console-pull-actions'
 

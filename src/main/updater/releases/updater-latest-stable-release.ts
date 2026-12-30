@@ -1,5 +1,5 @@
 import { PROTOCOL_VERSION } from '../../daemon/protocol/daemon-protocol-version'
-import { normalizeTagToVersion } from '../../../shared/updater/release-channel'
+import { normalizeTagToVersion } from '#shared/updater/release-channel'
 import {
   KAIRO_RELEASES_LATEST_URL,
   KAIRO_RELEASES_TAG_PATH

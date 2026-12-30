@@ -3,7 +3,7 @@ import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { getDefaultWorkspaceDir, getHistoricalDefaultWorkspaceDir } from './constants'
 import { getDefaultCreateProjectParent } from '../../main/runtime/repositories/default-create-project-parent'
-import { computeWorktreePath } from '../../main/ipc/worktrees/paths/worktree-logic'
+import { computeWorktreePath } from '../../main/workspaces/paths/worktree-logic'
 
 describe('Kairo workspace defaults', () => {
   it('gives a fresh profile a Kairo-owned worktree root', () => {
@@ -25,8 +25,7 @@ describe('Kairo workspace defaults', () => {
   it('preserves an explicit directory override', () => {
     expect(
       getDefaultCreateProjectParent({
-        workspaceDir: '/data/worktrees',
-        hostSettingOverrides: {}
+        workspaceDir: '/data/worktrees'
       })
     ).toBe('/data/worktrees')
     expect(
@@ -42,7 +41,7 @@ describe('Kairo workspace defaults', () => {
       getDefaultWorkspaceDir(homedir()),
       getHistoricalDefaultWorkspaceDir(homedir())
     ]) {
-      expect(getDefaultCreateProjectParent({ workspaceDir, hostSettingOverrides: {} })).toBe(
+      expect(getDefaultCreateProjectParent({ workspaceDir })).toBe(
         join(homedir(), 'kairo', 'projects')
       )
     }

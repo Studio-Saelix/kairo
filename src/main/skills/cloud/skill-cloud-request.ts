@@ -15,7 +15,9 @@ export async function skillCloudRequest<T>(input: {
   body?: unknown
   signal?: AbortSignal
   idempotencyKey?: string
-  fetcher?: typeof fetch
+  fetcher?: typeof mainSessionFetch
+  /** Runs once the network is ready, just before the request leaves; throwing stops it. */
+  beforeSend?: () => void
   timeoutMs?: number
 }): Promise<T> {
   if (!KAIRO_CLOUD_CONFIGURED) {
@@ -42,7 +44,8 @@ export async function skillCloudRequest<T>(input: {
       },
       ...(input.body === undefined ? {} : { body: JSON.stringify(input.body) }),
       signal: deadline.signal,
-      redirect: 'error'
+      redirect: 'error',
+      ...(input.beforeSend ? { beforeSend: input.beforeSend } : {})
     })
     if (response.status === 204) {
       return undefined as T

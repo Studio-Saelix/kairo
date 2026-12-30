@@ -1,6 +1,6 @@
 // What Kairo does with one issue in each project tool, in one shape. Another tool needs a case here.
-import { parseGitHubIssueOrPRLink } from '../../shared/github/repositories/links'
-import { parseGitLabIssueOrMRLink } from '../../shared/new-workspace/gitlab-links'
+import { parseGitHubIssueOrPRLink } from '#shared/github/repositories/links'
+import { parseGitLabIssueOrMRLink } from '#shared/new-workspace/gitlab-links'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
   githubState,

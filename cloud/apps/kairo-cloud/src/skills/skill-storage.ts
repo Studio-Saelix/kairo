@@ -56,12 +56,16 @@ export type SkillBlobStoreHooks = Readonly<{
 }>
 
 export function skillStorageKey(archiveSha256: string): string {
-  if (!SHA256.test(archiveSha256)) throw new Error('skill archive digest is not a sha256')
+  if (!SHA256.test(archiveSha256)) {
+    throw new Error('skill archive digest is not a sha256')
+  }
   return `blobs/${archiveSha256.slice(0, 2)}/${archiveSha256}.tar.gz`
 }
 
 function assertUploadId(uploadId: string): void {
-  if (!UUID.test(uploadId)) throw new Error('skill upload id is not a uuid')
+  if (!UUID.test(uploadId)) {
+    throw new Error('skill upload id is not a uuid')
+  }
 }
 
 function storagePath(root: string, storageKey: string): string {
@@ -78,7 +82,9 @@ function quarantineDirectory(root: string, uploadId: string): string {
 }
 
 function quarantinePath(root: string, uploadId: string, archiveSha256: string): string {
-  if (!SHA256.test(archiveSha256)) throw new Error('skill archive digest is not a sha256')
+  if (!SHA256.test(archiveSha256)) {
+    throw new Error('skill archive digest is not a sha256')
+  }
   return join(quarantineDirectory(root, uploadId), `${archiveSha256}.tar.gz`)
 }
 
@@ -127,13 +133,17 @@ export function createSkillBlobStore(
         const info = await stat(target)
         existing = info.isFile() ? info.size : null
       } catch (error) {
-        if ((error as { code?: unknown }).code !== 'ENOENT') throw error
+        if ((error as { code?: unknown }).code !== 'ENOENT') {
+          throw error
+        }
       }
       if (existing === expectedBytes) {
         // The same bytes were already promoted (a retry after a crash, or a concurrent post).
         await rm(tempPath, { force: true })
       } else {
-        if (existing !== null) await rm(target, { force: true })
+        if (existing !== null) {
+          await rm(target, { force: true })
+        }
         await rename(tempPath, target)
         await syncDirectory(directory)
       }
@@ -146,9 +156,13 @@ export function createSkillBlobStore(
       const path = quarantinePath(root, uploadId, archiveSha256)
       try {
         const info = await stat(path)
-        if (!info.isFile()) return null
+        if (!info.isFile()) {
+          return null
+        }
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return null
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return null
+        }
         throw error
       }
       return createReadStream(path)
@@ -180,7 +194,9 @@ export function createSkillBlobStore(
         }
       }
       await syncDirectory(bucket)
-      if (hooks.afterPromote !== undefined) await hooks.afterPromote(key)
+      if (hooks.afterPromote !== undefined) {
+        await hooks.afterPromote(key)
+      }
       return key
     },
 
@@ -189,13 +205,19 @@ export function createSkillBlobStore(
       let size: number
       try {
         const info = await stat(path)
-        if (!info.isFile()) return null
+        if (!info.isFile()) {
+          return null
+        }
         size = info.size
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return null
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return null
+        }
         throw error
       }
-      if (size < 1 || size > SKILL_LIMITS.maxCompressedBytes) return null
+      if (size < 1 || size > SKILL_LIMITS.maxCompressedBytes) {
+        return null
+      }
       return { stream: createReadStream(path), size }
     },
 
@@ -211,7 +233,9 @@ export function createSkillBlobStore(
           .filter((entry) => entry.isDirectory() && /^[a-f0-9]{2}$/.test(entry.name))
           .map((entry) => entry.name)
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return 0
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return 0
+        }
         throw error
       }
       for (const bucket of buckets) {
@@ -226,7 +250,9 @@ export function createSkillBlobStore(
         }
         for (const name of files) {
           const key = `blobs/${bucket}/${name}`
-          if (keep.has(key)) continue
+          if (keep.has(key)) {
+            continue
+          }
           const path = join(directory, name)
           const deletedAt = deletedAtByKey.get(key)
           const eligible =
@@ -234,14 +260,18 @@ export function createSkillBlobStore(
               ? // A grant minted before the delete stays valid for its full 5 minutes.
                 deletedAt <= cutoffMs
               : await isOlderThan(path, orphanCutoffMs)
-          if (!eligible) continue
+          if (!eligible) {
+            continue
+          }
           if (gate === undefined) {
             await removeBlob(path)
             removed += 1
             continue
           }
           const removedHere = await gate(key, () => removeBlob(path))
-          if (removedHere) removed += 1
+          if (removedHere) {
+            removed += 1
+          }
         }
       }
       return removed
@@ -251,17 +281,23 @@ export function createSkillBlobStore(
       const directory = join(root, 'quarantine')
       let files: string[]
       try {
-        files = (await readdir(directory))
+        files = await readdir(directory)
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return 0
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return 0
+        }
         throw error
       }
       let removed = 0
       for (const name of files) {
         const path = join(directory, name)
-        if (!(await isOlderThan(path, cutoffMs))) continue
+        if (!(await isOlderThan(path, cutoffMs))) {
+          continue
+        }
         const uploadId = name.slice(0, 36)
-        if (activeUploadIds.has(uploadId)) continue
+        if (activeUploadIds.has(uploadId)) {
+          continue
+        }
         await rm(path, { recursive: true, force: true })
         removed += 1
       }

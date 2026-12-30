@@ -36,7 +36,7 @@ describe('Miotsu objective worker-start adapter', () => {
   it('launches a Task through the real worker-start placement and records its Dispatch', async () => {
     const { runtime } = harness.setup(false)
     const context = await createObjectiveTestContext({ objective: objective() })
-    runtime.setOrchestrationDb(context.db)
+    runtime.parts.crew.setOrchestrationDb(context.db)
     // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the fixture supplies the store fields readiness reads.
     ;(runtime as unknown as { store: unknown }).store = {
       getSettings: () => ({
@@ -79,7 +79,7 @@ describe('Miotsu objective worker-start adapter', () => {
       await baseCleanup()
       await rm(repoDirectory, { recursive: true, force: true })
     }
-    vi.spyOn(runtime, 'listWorkspaceReferences').mockResolvedValue(
+    vi.spyOn(runtime.parts.catalog, 'listWorkspaceReferences').mockResolvedValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the adapter reads only the worktree placement fields.
       {
         worktree: {
@@ -101,11 +101,11 @@ describe('Miotsu objective worker-start adapter', () => {
       } as never
     )
     const paneKey = 'tab_objective:aaaaaaaa-aaaa-4aaa-8aaa-aaaaaaaaaaaa'
-    vi.spyOn(runtime, 'showManagedTerminalWorkspace').mockResolvedValue(
+    vi.spyOn(runtime.parts.catalog, 'showManagedTerminalWorkspace').mockResolvedValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: placement reads only workspace identifiers.
       { id: 'repo::objective', repoId: 'repo' } as never
     )
-    vi.spyOn(runtime, 'createTerminal').mockResolvedValue(
+    vi.spyOn(runtime.parts.launches, 'createTerminal').mockResolvedValue(
       // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: placement reads only the terminal handle and workspace.
       {
         handle: 'term_objective',
@@ -124,11 +124,13 @@ describe('Miotsu objective worker-start adapter', () => {
         hostScope: { kind: 'local', hostId: 'local' }
       } as never
     )
-    vi.spyOn(runtime, 'resolveOrchestrationAgentLauncher').mockImplementation((selector) =>
-      selector === 'codex' ? 'codex' : undefined
+    vi.spyOn(runtime.parts.workers, 'resolveOrchestrationAgentLauncher').mockImplementation(
+      (selector) => (selector === 'codex' ? 'codex' : undefined)
     )
-    vi.spyOn(runtime, 'validateOrchestrationAgentLauncher').mockImplementation(() => undefined)
-    vi.spyOn(runtime, 'waitForTerminal').mockResolvedValue({
+    vi.spyOn(runtime.parts.workers, 'validateOrchestrationAgentLauncher').mockImplementation(
+      () => undefined
+    )
+    vi.spyOn(runtime.parts.input, 'waitForTerminal').mockResolvedValue({
       handle: 'term_objective',
       condition: 'tui-idle',
       satisfied: true,
@@ -139,21 +141,21 @@ describe('Miotsu objective worker-start adapter', () => {
       cliCommand: 'orca',
       runsOnNativeWindows: false
     })
-    vi.spyOn(runtime, 'sendTerminalAgentPrompt').mockResolvedValue({
+    vi.spyOn(runtime.parts.input, 'sendTerminalAgentPrompt').mockResolvedValue({
       handle: 'term_objective',
       accepted: true,
       bytesWritten: 1
     })
-    vi.spyOn(runtime, 'isTerminalRunningAgent').mockResolvedValue(true)
-    vi.spyOn(runtime, 'getExactWorkerProviderSession').mockReturnValue(null)
-    vi.spyOn(runtime, 'readTerminal').mockResolvedValue({
+    vi.spyOn(runtime.parts.agents, 'isTerminalRunningAgent').mockResolvedValue(true)
+    vi.spyOn(runtime.parts.workers, 'getExactWorkerProviderSession').mockReturnValue(null)
+    vi.spyOn(runtime.parts.queries, 'readTerminal').mockResolvedValue({
       handle: 'term_objective',
       status: 'running',
       tail: [],
       truncated: false,
       nextCursor: '0'
     })
-    vi.spyOn(runtime, 'waitForFreshWorkerComposer').mockResolvedValue({
+    vi.spyOn(runtime.parts.startupPrompts, 'waitForFreshWorkerComposer').mockResolvedValue({
       handle: 'term_objective',
       condition: 'tui-idle',
       satisfied: true,
@@ -183,19 +185,21 @@ describe('Miotsu objective worker-start adapter', () => {
     })
     const launched = await ports.dispatch!(dispatch)
     if (!launched.ok) {
-      const dispatchRow = context.db.getDispatchContext(binding.taskId)
+      const dispatchRow = context.db.dispatches.getDispatchContext(binding.taskId)
       expect(dispatchRow).toBeDefined()
     }
     expect(launched.ok).toBe(true)
     if (!launched.ok) {
       return
     }
-    expect(context.db.getDispatchContextById(launched.dispatchId)?.task_id).toBe(binding.taskId)
-    expect(context.db.getTask(binding.taskId)?.status).toBe('dispatched')
+    expect(context.db.dispatches.getDispatchContextById(launched.dispatchId)?.task_id).toBe(
+      binding.taskId
+    )
+    expect(context.db.tasks.getTask(binding.taskId)?.status).toBe('dispatched')
     expect(
       context.db.getMiotsuObjectiveIssueBinding(bindingKey(started.association), 101)
     ).toBeTruthy()
-    await context.db.abandonWorkerDispatch(launched.dispatchId, 'test-runtime')
+    await context.db.workerAbandonment.abandonWorkerDispatch(launched.dispatchId, 'test-runtime')
 
     const wrongRepository = await ports.dispatch!({
       ...dispatch,

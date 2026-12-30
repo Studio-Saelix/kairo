@@ -25,12 +25,11 @@ import { createServer as createHttpServer } from 'node:http'
 import { createRequire } from 'node:module'
 import { createServer } from 'node:net'
 import { tmpdir } from 'node:os'
-import { dirname, join, resolve } from 'node:path'
+import { join, resolve } from 'node:path'
 import { setTimeout as delay } from 'node:timers/promises'
-import { fileURLToPath } from 'node:url'
 import pg from 'pg'
 
-const appDir = resolve(dirname(fileURLToPath(import.meta.url)), '..')
+const appDir = resolve(import.meta.dirname, '..')
 const cloudRoot = resolve(appDir, '..', '..')
 const repoRoot = resolve(appDir, '..', '..', '..')
 const requireFromApp = createRequire(join(appDir, 'package.json'))
@@ -82,11 +81,15 @@ const sleep = delay
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 
 function assert(condition, message) {
-  if (!condition) throw new Error(message)
+  if (!condition) {
+    throw new Error(message)
+  }
 }
 
 async function step(name, work) {
-  if (failure !== null) return
+  if (failure !== null) {
+    return
+  }
   const started = Date.now()
   try {
     const evidence = await work()
@@ -145,7 +148,9 @@ function base32Encode(bytes) {
       bits -= 5
     }
   }
-  if (bits > 0) output += alphabet[(value << (5 - bits)) & 31]
+  if (bits > 0) {
+    output += alphabet[(value << (5 - bits)) & 31]
+  }
   return output
 }
 
@@ -156,7 +161,9 @@ function totp(secretText, epochMs = Date.now()) {
   const bytes = []
   for (const character of secretText.replaceAll('=', '').replaceAll(' ', '').toUpperCase()) {
     const index = alphabet.indexOf(character)
-    if (index === -1) throw new Error('invalid base32 TOTP secret')
+    if (index === -1) {
+      throw new Error('invalid base32 TOTP secret')
+    }
     value = (value << 5) | index
     bits += 5
     if (bits >= 8) {
@@ -168,7 +175,7 @@ function totp(secretText, epochMs = Date.now()) {
   const message = Buffer.alloc(8)
   message.writeBigUInt64BE(BigInt(counter))
   const digest = createHmac('sha1', Buffer.from(bytes)).update(message).digest()
-  const offset = digest[digest.length - 1] & 0x0f
+  const offset = digest.at(-1) & 0x0f
   const binary =
     ((digest[offset] & 0x7f) << 24) |
     ((digest[offset + 1] & 0xff) << 16) |
@@ -207,11 +214,15 @@ function runCommand(command, args, options = {}) {
     let stderr = ''
     child.stdout.on('data', (chunk) => {
       stdout += chunk
-      if (stdout.length > 64_000) stdout = stdout.slice(-64_000)
+      if (stdout.length > 64_000) {
+        stdout = stdout.slice(-64_000)
+      }
     })
     child.stderr.on('data', (chunk) => {
       stderr += chunk
-      if (stderr.length > 64_000) stderr = stderr.slice(-64_000)
+      if (stderr.length > 64_000) {
+        stderr = stderr.slice(-64_000)
+      }
     })
     child.on('error', reject)
     child.on('close', (code) => resolveRun({ code, stdout, stderr }))
@@ -250,7 +261,8 @@ function startDockerPostgres() {
     )
   }
   const image = ['postgres:17.12-alpine', 'postgres:17-alpine', 'postgres:16-alpine'].find(
-    (candidate) => spawnSync('docker', ['image', 'inspect', candidate], { stdio: 'ignore' }).status === 0
+    (candidate) =>
+      spawnSync('docker', ['image', 'inspect', candidate], { stdio: 'ignore' }).status === 0
   )
   if (image === undefined) {
     throw new Error(
@@ -313,7 +325,9 @@ async function createDisposableDatabase() {
 }
 
 async function dropDisposableDatabase() {
-  if (disposable === null) return
+  if (disposable === null) {
+    return
+  }
   const admin = new pg.Client({ connectionString: disposable.adminUrl })
   try {
     await admin.connect()
@@ -336,7 +350,9 @@ function ensureContractBuilt() {
     'dist',
     'index.js'
   )
-  if (existsSync(contractDist)) return null
+  if (existsSync(contractDist)) {
+    return null
+  }
   const built = spawnSync('pnpm', ['--filter', '@orca-cloud/connector-contract...', 'build'], {
     cwd: cloudRoot,
     encoding: 'utf8',
@@ -361,7 +377,9 @@ async function startFakeGitHub(config) {
     if (request.method === 'GET' && path === '/login/oauth/authorize') {
       const redirectUri = url.searchParams.get('redirect_uri')
       const state = url.searchParams.get('state')
-      if (!redirectUri || !state) return json(400, { error: 'missing redirect_uri or state' })
+      if (!redirectUri || !state) {
+        return json(400, { error: 'missing redirect_uri or state' })
+      }
       const target = new URL(redirectUri)
       target.searchParams.set('code', 'e2e-github-code')
       target.searchParams.set('state', state)
@@ -415,9 +433,13 @@ async function startApp(env) {
   let output = ''
   const capture = (chunk) => {
     output += chunk
-    if (output.length > 32_000) output = output.slice(-32_000)
+    if (output.length > 32_000) {
+      output = output.slice(-32_000)
+    }
     appLog += chunk
-    if (appLog.length > 32_000) appLog = appLog.slice(-32_000)
+    if (appLog.length > 32_000) {
+      appLog = appLog.slice(-32_000)
+    }
   }
   child.stdout.on('data', capture)
   child.stderr.on('data', capture)
@@ -430,7 +452,9 @@ async function startApp(env) {
       const response = await fetch(`${baseUrl}/readyz`)
       if (response.status === 200) {
         const body = await response.json()
-        if (body.ready === true) return { child, output: () => output }
+        if (body.ready === true) {
+          return { child, output: () => output }
+        }
       }
     } catch {
       // Not listening yet.
@@ -444,19 +468,29 @@ async function startApp(env) {
 }
 
 async function waitForExit(child, timeoutMs) {
-  if (child.exitCode !== null) return true
+  if (child.exitCode !== null) {
+    return true
+  }
   return Promise.race([
-    once(child, 'exit').then(() => true).catch(() => true),
+    once(child, 'exit')
+      .then(() => true)
+      .catch(() => true),
     sleep(timeoutMs).then(() => false)
   ])
 }
 
 async function stopApp(target) {
-  if (target === null) return
+  if (target === null) {
+    return
+  }
   const { child } = target
-  if (child.exitCode !== null) return
+  if (child.exitCode !== null) {
+    return
+  }
   child.kill('SIGTERM')
-  if (await waitForExit(child, 10_000)) return
+  if (await waitForExit(child, 10_000)) {
+    return
+  }
   child.kill('SIGKILL')
   await waitForExit(child, 2_000)
 }
@@ -498,7 +532,10 @@ async function assertClientMirror(delivery) {
   }
   const zodEntry = requireFromApp.resolve('zod')
   const scratch = existsSync('/tmp/opencode') ? '/tmp/opencode' : tmpdir()
-  const temp = join(scratch, `kairo-e2e-mirror-${process.pid}-${randomBytes(4).toString('hex')}.mjs`)
+  const temp = join(
+    scratch,
+    `kairo-e2e-mirror-${process.pid}-${randomBytes(4).toString('hex')}.mjs`
+  )
   mirrorTempFile = temp
   writeFileSync(
     temp,
@@ -546,11 +583,17 @@ async function query(sql, values = []) {
 async function cleanup() {
   await stopApp(app)
   app = null
-  if (fake !== null) await fake.close().catch(() => {})
+  if (fake !== null) {
+    await fake.close().catch(() => {})
+  }
   fake = null
-  if (dbClient !== null) await dbClient.end().catch(() => {})
+  if (dbClient !== null) {
+    await dbClient.end().catch(() => {})
+  }
   dbClient = null
-  if (mirrorTempFile !== null) rmSync(mirrorTempFile, { force: true })
+  if (mirrorTempFile !== null) {
+    rmSync(mirrorTempFile, { force: true })
+  }
   mirrorTempFile = null
   if (KEEP) {
     if (disposable !== null) {
@@ -590,7 +633,9 @@ async function main() {
     throw new Error('tsx is not installed; run pnpm install in cloud/')
   }
   const preflight = ensureContractBuilt()
-  if (preflight !== null) process.stdout.write(`${preflight}\n`)
+  if (preflight !== null) {
+    process.stdout.write(`${preflight}\n`)
+  }
 
   const contract = await import('@orca-cloud/connector-contract')
   const {
@@ -676,7 +721,9 @@ async function main() {
           .filter((file) => /^\d{4}_.*\.sql$/.test(file))
           .map((file) => Number(file.slice(0, 4)))
       )
-      const [{ version }] = await query('SELECT max(version)::int AS version FROM schema_migrations')
+      const [{ version }] = await query(
+        'SELECT max(version)::int AS version FROM schema_migrations'
+      )
       assert(version === latest, `expected migration ${latest}, found ${version}`)
       return `db=${disposable.name} migrations=1..${version}`
     })
@@ -811,14 +858,20 @@ async function main() {
         }
       })
       expectStatus(session, 200, 'session')
-      assert(
-        session.headers.get('cache-control') === 'no-store',
-        'session response is cacheable'
-      )
+      assert(session.headers.get('cache-control') === 'no-store', 'session response is cacheable')
       const body = session.json
-      assert(typeof body?.accessToken === 'string' && body.accessToken.length > 0, 'session.accessToken')
-      assert(typeof body?.refreshToken === 'string' && body.refreshToken.length > 0, 'session.refreshToken')
-      assert(typeof body?.expiresAt === 'number' && body.expiresAt > Date.now(), 'session.expiresAt')
+      assert(
+        typeof body?.accessToken === 'string' && body.accessToken.length > 0,
+        'session.accessToken'
+      )
+      assert(
+        typeof body?.refreshToken === 'string' && body.refreshToken.length > 0,
+        'session.refreshToken'
+      )
+      assert(
+        typeof body?.expiresAt === 'number' && body.expiresAt > Date.now(),
+        'session.expiresAt'
+      )
       assert(UUID.test(body?.cloud?.userId ?? ''), 'session.cloud.userId is not a uuid')
       assert(
         body.cloud.cloudProfileId === body.cloud.userId,
@@ -844,10 +897,7 @@ async function main() {
       })
       expectStatus(refreshed, 200, 'refresh')
       assert(refreshed.json?.cloud?.userId === userId, 'cloud.userId changed across refresh')
-      assert(
-        refreshed.json?.refreshToken !== refreshToken,
-        'refresh token did not rotate'
-      )
+      assert(refreshed.json?.refreshToken !== refreshToken, 'refresh token did not rotate')
       refreshedAccessToken = refreshed.json.accessToken
       return `refresh=200 userId=${refreshed.json.cloud.userId} rotated=yes`
     })
@@ -954,7 +1004,10 @@ async function main() {
         redeem.json,
         'GitHub redeem response'
       )
-      assert(redeemed.identity.userId === ownerId, `redeemed GitHub user ${redeemed.identity.userId}`)
+      assert(
+        redeemed.identity.userId === ownerId,
+        `redeemed GitHub user ${redeemed.identity.userId}`
+      )
       assert(redeemed.install === 'installed', `GitHub install outcome ${redeemed.install}`)
       const stateResponse = await requestJson('/v1/connector/github/state', {
         token: connectorToken
@@ -967,15 +1020,16 @@ async function main() {
       )
       assert(githubState.account?.userId === ownerId, 'GitHub state account')
       assert(
-        githubState.installations.some(
-          (entry) => entry.installationId === String(installationId)
-        ),
+        githubState.installations.some((entry) => entry.installationId === String(installationId)),
         'GitHub state does not list the installation'
       )
       const [{ app_bot_user_id: storedBotId }] = await query(
         'SELECT app_bot_user_id FROM github_app_settings WHERE singleton'
       )
-      assert(String(storedBotId) === String(appBotId), 'the App bot id was not resolved from the fake')
+      assert(
+        String(storedBotId) === String(appBotId),
+        'the App bot id was not resolved from the fake'
+      )
       return `installation=${installationId} owner=${ownerId} botId=${storedBotId} install=installed`
     })
 
@@ -1100,7 +1154,10 @@ async function main() {
       })
       expectStatus(polled, 200, 'poll')
       const response = parseWith(ConnectorPollResponseSchema, polled.json, 'poll response')
-      assert(response.deliveries.length === 1, `expected one delivery, got ${response.deliveries.length}`)
+      assert(
+        response.deliveries.length === 1,
+        `expected one delivery, got ${response.deliveries.length}`
+      )
       assert(
         response.unsettled === undefined || response.unsettled.length === 0,
         'first poll unexpectedly listed unsettled deliveries'
@@ -1267,23 +1324,19 @@ async function main() {
         )
       })
       expectStatus(polled, 200, 'recovery poll')
-      const response = parseWith(
-        ConnectorPollResponseSchema,
-        polled.json,
-        'recovery poll response'
-      )
+      const response = parseWith(ConnectorPollResponseSchema, polled.json, 'recovery poll response')
       assert(
         response.deliveries.length === 1,
         `recovery poll returned ${response.deliveries.length} deliveries`
       )
       const again = response.deliveries[0]
       parseWith(ConnectorDeliverySchema, again, 're-offered delivery')
-      assert(again.deliveryId === deliveryId, `re-offered ${again.deliveryId}, expected ${deliveryId}`)
-      assert(again.seq === delivery.seq, 're-offered delivery changed seq')
       assert(
-        again.event.key === delivery.event.key,
-        're-offered delivery changed event key'
+        again.deliveryId === deliveryId,
+        `re-offered ${again.deliveryId}, expected ${deliveryId}`
       )
+      assert(again.seq === delivery.seq, 're-offered delivery changed seq')
+      assert(again.event.key === delivery.event.key, 're-offered delivery changed event key')
       return `restart=ok reoffered=${again.deliveryId} waited=${Math.round(
         (Date.now() - started) / 1_000
       )}s`
@@ -1325,12 +1378,11 @@ async function main() {
         )
       })
       expectStatus(polled, 200, 'post-ack poll')
-      const response = parseWith(
-        ConnectorPollResponseSchema,
-        polled.json,
-        'post-ack poll response'
+      const response = parseWith(ConnectorPollResponseSchema, polled.json, 'post-ack poll response')
+      assert(
+        response.deliveries.length === 0,
+        `post-ack poll returned ${response.deliveries.length}`
       )
-      assert(response.deliveries.length === 0, `post-ack poll returned ${response.deliveries.length}`)
       assert(
         response.unsettled === undefined || response.unsettled.length === 0,
         'post-ack poll listed unsettled deliveries'
@@ -1358,9 +1410,7 @@ async function main() {
       )
       const [deliveryRows] = await query('SELECT count(*)::int AS count FROM deliveries')
       assert(deliveryRows.count === 1, `duplicate webhook made ${deliveryRows.count} deliveries`)
-      const [webhookRows] = await query(
-        'SELECT count(*)::int AS count FROM webhook_deliveries'
-      )
+      const [webhookRows] = await query('SELECT count(*)::int AS count FROM webhook_deliveries')
       assert(webhookRows.count === 1, `duplicate webhook made ${webhookRows.count} dedupe rows`)
       const polled = await requestJson('/v1/connector/poll', {
         method: 'POST',
@@ -1377,10 +1427,7 @@ async function main() {
         polled.json,
         'duplicate webhook poll response'
       )
-      assert(
-        pollResponse.deliveries.length === 0,
-        'a duplicate webhook produced a second delivery'
-      )
+      assert(pollResponse.deliveries.length === 0, 'a duplicate webhook produced a second delivery')
       return `webhook=204 deliveries=1 dedupeRows=1 polled=0`
     })
 
@@ -1452,12 +1499,14 @@ try {
   if (missing.length > 0) {
     exitCode = 1
     process.stderr.write(
-      `\n${missing.length} step(s) were skipped, which is a failure:\n` +
-        missing.map((name) => `  - ${name}`).join('\n') +
-        '\n'
+      `\n${missing.length} step(s) were skipped, which is a failure:\n${missing
+        .map((name) => `  - ${name}`)
+        .join('\n')}\n`
     )
   }
   const failed = [...results.entries()].filter(([, result]) => result.status !== 'PASS')
-  if (failed.length > 0) exitCode = 1
+  if (failed.length > 0) {
+    exitCode = 1
+  }
   process.exitCode = exitCode
 }

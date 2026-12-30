@@ -1,5 +1,8 @@
-import { useEffect, useLayoutEffect, useRef } from 'react'
-import type { PluginMarketplaceHostSourceState } from '../../../../../preload/api/plugins/plugin-host-api'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import type {
+  PluginMarketplaceHostListing,
+  PluginMarketplaceHostSourceState
+} from '../../../../../preload/api/plugins/plugin-host-api'
 import {
   isSameGitRepository,
   OFFICIAL_MARKETPLACE_GIT_SOURCE,
@@ -26,23 +29,37 @@ export function isKnownInstallLinkCatalog(
   return sources.some((known) => isSameGitRepository(known.source.url, source.url))
 }
 
+function installLinkSources(
+  catalog: PluginInstallLinkCatalog,
+  sources: readonly PluginMarketplaceHostSourceState[]
+): PluginMarketplaceHostSourceState[] {
+  const source = installLinkCatalogSource(catalog)
+  return sources.filter((known) => isSameGitRepository(known.source.url, source.url))
+}
+
 /**
  * Serves an install link once the catalog has loaded: opens the plugin's page, or first asks
- * before adding a catalog the user doesn't have. Never installs.
+ * before adding a catalog the user doesn't have. A plugin the cached catalog doesn't list gets one
+ * refresh of the link's catalog. Never installs.
  */
 export function usePluginInstallLink({
+  plugins,
   sources,
+  listings,
   loading,
   loadMarketplaceData,
   open
 }: {
+  plugins: readonly { pluginKey: string }[]
   sources: readonly PluginMarketplaceHostSourceState[]
+  listings: readonly PluginMarketplaceHostListing[]
   loading: boolean
   loadMarketplaceData: () => Promise<void>
   open?: (pluginKey: string) => void
 }) {
   const link = usePluginPreviewRequestStore((state) => state.link)
   const catalogToAdd = usePluginPreviewRequestStore((state) => state.catalogToAdd)
+  const [refreshingKey, setRefreshingKey] = useState<string | null>(null)
   const openRef = useRef(open)
   useLayoutEffect(() => {
     openRef.current = open
@@ -51,19 +68,30 @@ export function usePluginInstallLink({
     if (!link || loading) {
       return
     }
-    if (isKnownInstallLinkCatalog(link.catalog, sources)) {
+    const { pluginKey } = link
+    const linkSources = installLinkSources(link.catalog, sources)
+    if (linkSources.length > 0) {
       usePluginPreviewRequestStore.setState({ link: null, catalogToAdd: null })
-      openRef.current?.(link.pluginKey)
+      openRef.current?.(pluginKey)
+      const found = [...plugins, ...listings].some((entry) => entry.pluginKey === pluginKey)
+      if (!found && linkSources.length > 0) {
+        const refreshLinkSources = async (): Promise<void> => {
+          setRefreshingKey(pluginKey)
+          await Promise.allSettled(
+            linkSources.map(({ id }) => window.api.plugins.refreshMarketplaces({ sourceId: id }))
+          )
+          await loadMarketplaceData()
+          setRefreshingKey((current) => (current === pluginKey ? null : current))
+        }
+        void refreshLinkSources()
+      }
     } else {
       usePluginPreviewRequestStore.setState({
         link: null,
-        catalogToAdd: {
-          pluginKey: link.pluginKey,
-          source: installLinkCatalogSource(link.catalog)
-        }
+        catalogToAdd: { pluginKey, source: installLinkCatalogSource(link.catalog) }
       })
     }
-  }, [link, loading, sources])
+  }, [link, loading, plugins, sources, listings, loadMarketplaceData])
 
   const confirmCatalog = async (): Promise<void> => {
     if (!catalogToAdd) {
@@ -75,5 +103,5 @@ export function usePluginInstallLink({
     openRef.current?.(catalogToAdd.pluginKey)
   }
   const cancelCatalog = (): void => usePluginPreviewRequestStore.setState({ catalogToAdd: null })
-  return { catalogToAdd, confirmCatalog, cancelCatalog }
+  return { refreshingKey, catalogToAdd, confirmCatalog, cancelCatalog }
 }

@@ -131,7 +131,7 @@ async function dispatchObjectiveTask(
     if (!text.ok) {
       return { ok: false, code: 'unsupported_capability', message: text.message }
     }
-    const brief = db.getTask(task.taskId)
+    const brief = db.tasks.getTask(task.taskId)
     if (brief === undefined) {
       return {
         ok: false,
@@ -139,14 +139,14 @@ async function dispatchObjectiveTask(
         message: `Task ${task.taskId} is not in the orchestration store.`
       }
     }
-    db.setTaskSpec(task.taskId, objectiveTaskSpecWithIssueText(brief.spec, text.text))
+    db.tasks.setTaskSpec(task.taskId, objectiveTaskSpecWithIssueText(brief.spec, text.text))
   }
   const environment = await verifyDispatchEnvironment(workspace.path, task)
   if (!environment.ok) {
     return { ok: false, code: 'unsupported_capability', message: environment.message }
   }
-  const run = db.getRun(task.runId)
-  const existingTask = db.getTask(task.taskId)
+  const run = db.runs.getRun(task.runId)
+  const existingTask = db.tasks.getTask(task.taskId)
   if (run === undefined || existingTask === undefined) {
     return {
       ok: false,

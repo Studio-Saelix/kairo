@@ -11,8 +11,9 @@ const work: ConsolePullWork = {
   issue: null,
   worktreeId: 'repo-1::/work/tree'
 }
-type Item = NonNullable<
-  Awaited<ReturnType<ConsolePullDeps['runtime']['getRepoWorkItemByOwnerRepo']>>
+type Item = Exclude<
+  NonNullable<Awaited<ReturnType<ConsolePullDeps['runtime']['getRepoWorkItemByOwnerRepo']>>>,
+  'refused'
 >
 const open: Item = {
   id: '1',

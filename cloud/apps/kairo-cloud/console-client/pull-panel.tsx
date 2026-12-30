@@ -17,7 +17,8 @@ const WAYS: Readonly<Record<ConsoleMergeWay, { label: string; how: string }>> = 
 
 const STOPS: Readonly<Record<NonNullable<ConsolePull['stop']>, string>> = {
   draft: 'It’s a draft. Mark it ready for review first.',
-  conflicts: 'It has conflicts with its base branch. A bot or someone in Kairo has to solve them first.',
+  conflicts:
+    'It has conflicts with its base branch. A bot or someone in Kairo has to solve them first.',
   review: 'It needs an approving review on GitHub first.',
   behind: 'Its branch is behind its base branch. Update it on GitHub or in Kairo first.',
   rules: 'A rule of its base branch isn’t met yet. GitHub says which.',
@@ -28,7 +29,12 @@ const STOPS: Readonly<Record<NonNullable<ConsolePull['stop']>, string>> = {
 
 const shortCommit = (commit: string): string => commit.slice(0, 7)
 
-type Parts = { machineId: string; at: { workId: string; url: string }; pull: ConsolePull; onChange: () => void }
+type Parts = {
+  machineId: string
+  at: { workId: string; url: string }
+  pull: ConsolePull
+  onChange: () => void
+}
 
 function Checks({ checks }: { checks: ConsolePull['checks'] }): ReactNode {
   const { passed, running, failed } = checks
@@ -42,7 +48,9 @@ function Checks({ checks }: { checks: ConsolePull['checks'] }): ReactNode {
   ]
   return (
     <>
-      <State tone={failed.length > 0 ? 'bad' : running > 0 ? 'wait' : 'good'}>{words.join(', ')}</State>
+      <State tone={failed.length > 0 ? 'bad' : running > 0 ? 'wait' : 'good'}>
+        {words.join(', ')}
+      </State>
       {failed.length > 0 && <small className="failed-checks">{failed.join(', ')}</small>}
     </>
   )
@@ -116,7 +124,12 @@ function AskReview({ machineId, at, pull, onChange }: Parts): ReactNode {
         type="button"
         className="button"
         disabled={isBusy}
-        onClick={() => void step({ do: 'pull.review', ...at, people: [person] }, `${person} was asked for a review.`)}
+        onClick={() =>
+          void step(
+            { do: 'pull.review', ...at, people: [person] },
+            `${person} was asked for a review.`
+          )
+        }
       >
         {isBusy ? 'One moment' : `Ask ${person}`}
       </button>
@@ -135,10 +148,16 @@ function OneStep({ machineId, at, pull, onChange }: Parts): ReactNode {
     pull.state === 'draft'
       ? step({ do: 'pull.ready', ...at }, 'It’s ready for review.')
       : step({ do: 'pull.rerun', ...at, commit: pull.commit }, 'GitHub runs them again.')
-  const label = pull.state === 'draft' ? 'Mark ready for review' : `Rerun ${count(failed, 'failed check')}`
+  const label =
+    pull.state === 'draft' ? 'Mark ready for review' : `Rerun ${count(failed, 'failed check')}`
   return (
     <>
-      <button type="button" className="button is-block" disabled={isBusy} onClick={() => void next()}>
+      <button
+        type="button"
+        className="button is-block"
+        disabled={isBusy}
+        onClick={() => void next()}
+      >
         {isBusy ? 'One moment' : label}
       </button>
       <Problem>{problem}</Problem>
@@ -154,7 +173,10 @@ export function PullPanel({ entry, url }: { entry: WorkEntry; url: string }): Re
   const reading = useReading(machineId, { do: 'pull.open', ...at }, ({ pull }) => pull)
   const { body: pull, read } = reading
   const isOpen = pull?.state === 'open' || pull?.state === 'draft'
-  const now = pull === null ? undefined : { ref: '', url, state: pull.state, review: pull.review, conflicts: pull.conflicts }
+  const now =
+    pull === null
+      ? undefined
+      : { ref: '', url, state: pull.state, review: pull.review, conflicts: pull.conflicts }
   const shown = now ?? known
   const parts = pull === null ? null : { machineId, at, pull, onChange: () => void read() }
   return (
@@ -177,12 +199,16 @@ export function PullPanel({ entry, url }: { entry: WorkEntry; url: string }): Re
           </Fact>
         )}
         {shown !== undefined &&
-          pullRequestFacts({ ...shown, ...(pull === null ? {} : { checks: undefined }) }).map(({ label, tone, word }) => (
-            <Fact key={label} label={label}>
-              <State tone={tone}>{word}</State>
-            </Fact>
-          ))}
-        {pull !== null && pull.asked.length > 0 && <Fact label="Asked">{pull.asked.join(', ')}</Fact>}
+          pullRequestFacts({ ...shown, ...(pull === null ? {} : { checks: undefined }) }).map(
+            ({ label, tone, word }) => (
+              <Fact key={label} label={label}>
+                <State tone={tone}>{word}</State>
+              </Fact>
+            )
+          )}
+        {pull !== null && pull.asked.length > 0 && (
+          <Fact label="Asked">{pull.asked.join(', ')}</Fact>
+        )}
       </Facts>
       <Asking reading={reading} what="this pull request" />
       {parts !== null && isOpen && (
@@ -193,7 +219,13 @@ export function PullPanel({ entry, url }: { entry: WorkEntry; url: string }): Re
           <AskReview key={parts.pull.people.join()} {...parts} />
         </>
       )}
-      {parts !== null && <CommentForm machineId={machineId} commentOf={(text) => ({ do: 'pull.comment', ...at, text })} place="GitHub" />}
+      {parts !== null && (
+        <CommentForm
+          machineId={machineId}
+          commentOf={(text) => ({ do: 'pull.comment', ...at, text })}
+          place="GitHub"
+        />
+      )}
       {parts !== null && <AwayNote machineId={machineId} isHeld={false} />}
       <SentLately machineId={machineId} target={workId} only="pull." />
     </>

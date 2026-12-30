@@ -8,7 +8,7 @@ import {
   type ConsoleAction,
   type ConsoleAutomation
 } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import { refusedBecause, refusedSaying, type ConsoleOutcome } from './console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsoleRpc } from './console-action-rpc'
 import { consoleScheduleOf, rruleOf } from './console-automation-schedule'
 

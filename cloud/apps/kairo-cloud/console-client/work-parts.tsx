@@ -1,7 +1,15 @@
 import { useState, type ReactNode } from 'react'
 import { useConsole, type WorkEntry } from './console-data.js'
 import { Glyph, Icon } from './console-icons.js'
-import { agentName, ago, count, formatClock, formatExact, formatSpan, spelled } from './console-text.js'
+import {
+  agentName,
+  ago,
+  count,
+  formatClock,
+  formatExact,
+  formatSpan,
+  spelled
+} from './console-text.js'
 import { mention } from './entity-mention.js'
 import { blockerOf, botName, hostWord, stamp, tasksOf, workState } from './work-data.js'
 import { MachineName } from './cloud-parts.js'
@@ -26,7 +34,9 @@ function WaitsFor({ entry }: { entry: WorkEntry }): ReactNode {
     return (
       <>
         Waits for{' '}
-        <span {...mention({ kind: 'work', machineId: blocker.machineId, id: blocker.id })}>{blocker.title}</span>
+        <span {...mention({ kind: 'work', machineId: blocker.machineId, id: blocker.id })}>
+          {blocker.title}
+        </span>
       </>
     )
   }
@@ -48,7 +58,9 @@ export function Story({ entry }: { entry: WorkEntry }): ReactNode {
     )
   }
   const waiting = waitersOf(data, entry).length
-  const running = [...tasksOf(data, entry), ...(entry.steps ?? [])].filter(({ state }) => state === 'working').length
+  const running = [...tasksOf(data, entry), ...(entry.steps ?? [])].filter(
+    ({ state }) => state === 'working'
+  ).length
   switch (lead.state) {
     case 'needs_you':
       return `${bot ?? 'It'} waits for your answer.`
@@ -143,7 +155,11 @@ export function Helpers({ entry }: { entry: WorkEntry | undefined }): ReactNode 
   )
 }
 
-function CardSteps({ steps }: { steps: readonly { key: string; title: string; entry: WorkEntry }[] }): ReactNode {
+function CardSteps({
+  steps
+}: {
+  steps: readonly { key: string; title: string; entry: WorkEntry }[]
+}): ReactNode {
   const { data } = useConsole()
   return (
     <ol className="card-list">
@@ -195,7 +211,12 @@ export function WorkCard({ entry }: { entry: WorkEntry }): ReactNode {
           </small>
         </p>
       ) : (
-        <button type="button" className="card-foot" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+        <button
+          type="button"
+          className="card-foot"
+          aria-expanded={isOpen}
+          onClick={() => setOpen(!isOpen)}
+        >
           <Glyph tone={tone} />
           <small>
             <StageAndSpan entry={entry} />
@@ -204,7 +225,13 @@ export function WorkCard({ entry }: { entry: WorkEntry }): ReactNode {
             {steps.map((step) => (
               <i
                 key={step.key}
-                className={step.entry.state === 'done' ? 'done' : step.entry.state === 'planned' ? undefined : 'moving'}
+                className={
+                  step.entry.state === 'done'
+                    ? 'done'
+                    : step.entry.state === 'planned'
+                      ? undefined
+                      : 'moving'
+                }
               />
             ))}
           </span>

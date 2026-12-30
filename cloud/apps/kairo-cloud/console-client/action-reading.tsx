@@ -41,7 +41,13 @@ export function useReading<Body>(
 }
 
 /** What stands in a reading's place until there is one. */
-export function Asking<Body>({ reading, what }: { reading: Reading<Body>; what: string }): ReactNode {
+export function Asking<Body>({
+  reading,
+  what
+}: {
+  reading: Reading<Body>
+  what: string
+}): ReactNode {
   const { body, read, isBusy, problem, why } = reading
   if (why !== null) {
     return <p className="muted note">{why}</p>
@@ -52,7 +58,9 @@ export function Asking<Body>({ reading, what }: { reading: Reading<Body>; what: 
   return (
     <>
       <p className="muted note" role="status">
-        {isBusy ? `Reading ${what} through its computer.` : `Kairo reads ${what} while its computer is on.`}
+        {isBusy
+          ? `Reading ${what} through its computer.`
+          : `Kairo reads ${what} while its computer is on.`}
       </p>
       <Problem>{problem}</Problem>
       {!isBusy && (
@@ -68,7 +76,11 @@ export function Asking<Body>({ reading, what }: { reading: Reading<Body>; what: 
 export function useStep(
   machineId: string,
   readAgain: () => void
-): { step: (action: ConsoleAction, done: string) => Promise<void>; isBusy: boolean; problem: string | null } {
+): {
+  step: (action: ConsoleAction, done: string) => Promise<void>
+  isBusy: boolean
+  problem: string | null
+} {
   const { announce } = useConsole()
   const { act, isBusy, problem } = useAction(machineId)
   const step = useCallback(

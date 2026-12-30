@@ -77,7 +77,15 @@ const AutomationFields = {
 // One question's answer: the options picked, by index, or the person's own words, or both.
 const Answer = z
   .object({
-    options: z.array(z.number().int().min(0).max(L.options - 1)).max(L.options),
+    options: z
+      .array(
+        z
+          .number()
+          .int()
+          .min(0)
+          .max(L.options - 1)
+      )
+      .max(L.options),
     text: words(L.text).optional()
   })
   .refine((answer) => answer.options.length > 0 || answer.text !== undefined)
@@ -103,7 +111,10 @@ export const ConsoleActionSchema = z.discriminatedUnion('do', [
       // What the bot is for, with the version it was opened at.
       purpose: z.object({ text: z.string().max(L.document), version: Version }).optional()
     })
-    .refine((bot) => bot.name !== undefined || bot.notifications !== undefined || bot.purpose !== undefined),
+    .refine(
+      (bot) =>
+        bot.name !== undefined || bot.notifications !== undefined || bot.purpose !== undefined
+    ),
   // Shows one chat to the page that asked, until no page has it open. Nothing of it is stored.
   z.object({ do: z.literal('chat.open'), botId: Id, chatId: ChatId.optional(), watchId: z.uuid() }),
   z.object({ do: z.literal('chat.stop'), botId: Id, chatId: ChatId, turnId: ChatId }),

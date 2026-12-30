@@ -91,7 +91,9 @@ export async function consumeConsoleSession(
       [input.presentedTokenHash, input.rotateAfterMs, input.maxAgeSeconds]
     )
     const row = found.rows[0]
-    if (!row) return null
+    if (!row) {
+      return null
+    }
 
     if (row.is_current !== true && row.in_grace !== true) {
       // The presented value is the replaced token and its grace is over.
@@ -109,21 +111,19 @@ export async function consumeConsoleSession(
     }
 
     const rotates = row.is_current === true && row.rotate_due === true
-    if (rotates) {
-      await tx.query(
-        `UPDATE console_sessions
-            SET token_hash = $2,
-                token_issued_at = now(),
-                previous_token_hash = token_hash,
-                previous_token_valid_until = now() + ($3::int) * interval '1 millisecond',
-                previous_replay_count = 0,
-                last_used_at = now()
-          WHERE id = $1`,
-        [row.id, input.nextTokenHash, input.graceMs]
-      )
-    } else {
-      await tx.query('UPDATE console_sessions SET last_used_at = now() WHERE id = $1', [row.id])
-    }
+    await (rotates
+      ? tx.query(
+          `UPDATE console_sessions
+              SET token_hash = $2,
+                  token_issued_at = now(),
+                  previous_token_hash = token_hash,
+                  previous_token_valid_until = now() + ($3::int) * interval '1 millisecond',
+                  previous_replay_count = 0,
+                  last_used_at = now()
+            WHERE id = $1`,
+          [row.id, input.nextTokenHash, input.graceMs]
+        )
+      : tx.query('UPDATE console_sessions SET last_used_at = now() WHERE id = $1', [row.id]))
     return { session: toSession(row), rotated: rotates }
   })
 }

@@ -46,14 +46,21 @@ export type ConsoleActionDeps = Readonly<{
   requireSession: Guard
   csrfGuard: Guard
   // Null once it has spent a fresh authenticator code; otherwise the refusal to send.
-  requireStepUp: (c: Context, accountId: string, code: string | undefined) => Promise<Response | null>
+  requireStepUp: (
+    c: Context,
+    accountId: string,
+    code: string | undefined
+  ) => Promise<Response | null>
   shutdown?: AbortSignal | undefined
   now?: () => number
   answerWaitMs?: number
 }>
 
 /** Whether an action can't be taken back, so a session alone isn't enough for it (ADR-0014). */
-const needsCode = (action: ConsoleAction, question: { undoable?: true | undefined } | null): boolean =>
+const needsCode = (
+  action: ConsoleAction,
+  question: { undoable?: true | undefined } | null
+): boolean =>
   action.do === 'automation.delete' ||
   action.do === 'pull.merge' ||
   (action.do === 'chat.back' && action.files !== undefined) ||
@@ -70,8 +77,11 @@ export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<Session
     return c.json(body, status as 200)
   }
 
-  const answered = (c: Context, action: ConsoleActionRow | null, answer: ConsoleAnswer | null): Response =>
-    json(c, 200, { action, ...(answer ? { answer } : {}) })
+  const answered = (
+    c: Context,
+    action: ConsoleActionRow | null,
+    answer: ConsoleAnswer | null
+  ): Response => json(c, 200, { action, ...(answer ? { answer } : {}) })
 
   router.get('/admin/api/actions', deps.requireSession, async (c) =>
     json(c, 200, {
@@ -84,7 +94,10 @@ export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<Session
     '/admin/api/actions',
     deps.requireSession,
     deps.csrfGuard,
-    bodyLimit({ maxSize: MAX_BODY_BYTES, onError: (c) => json(c, 413, { error: 'payload_too_large' }) }),
+    bodyLimit({
+      maxSize: MAX_BODY_BYTES,
+      onError: (c) => json(c, 413, { error: 'payload_too_large' })
+    }),
     async (c) => {
       const { accountId } = c.get('consoleSession')
       if (throttle.take(accountId) > 0) {

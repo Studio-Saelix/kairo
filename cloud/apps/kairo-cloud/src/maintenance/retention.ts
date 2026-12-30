@@ -21,11 +21,7 @@ export type RetentionCounts = Readonly<{
 
 export type MaintenanceCounts = RetentionCounts & Readonly<{ auditEvents: number }>
 
-async function affected(
-  tx: Queryable,
-  sql: string,
-  values?: readonly unknown[]
-): Promise<number> {
+async function affected(tx: Queryable, sql: string, values?: readonly unknown[]): Promise<number> {
   const result = await tx.query(sql, values)
   return result.rowCount ?? result.rows.length
 }

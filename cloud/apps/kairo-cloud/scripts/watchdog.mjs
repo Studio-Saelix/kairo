@@ -5,7 +5,9 @@ const REQUEST_TIMEOUT_MS = 10_000
 
 function thresholdSetting(name, fallback) {
   const raw = process.env[name]
-  if (raw === undefined || raw === '') return fallback
+  if (raw === undefined || raw === '') {
+    return fallback
+  }
   const value = Number(raw)
   if (!/^\d+$/.test(raw) || !Number.isSafeInteger(value)) {
     throw new Error(`invalid ${name}`)
@@ -72,7 +74,9 @@ async function readState(path) {
   try {
     return JSON.parse(await readFile(path, 'utf8'))
   } catch (error) {
-    if (error.code === 'ENOENT') return {}
+    if (error.code === 'ENOENT') {
+      return {}
+    }
     throw new Error('watchdog state could not be read')
   }
 }
@@ -112,8 +116,12 @@ async function run() {
         const previous = state[condition]
         const at = Date.now()
         const recovering = failure === null
-        if (recovering && !previous?.announced) continue
-        if (!recovering && previous && at - previous.lastAlertAt < repeatSeconds * 1_000) continue
+        if (recovering && !previous?.announced) {
+          continue
+        }
+        if (!recovering && previous && at - previous.lastAlertAt < repeatSeconds * 1_000) {
+          continue
+        }
         if (
           !(await notify(webhook, fingerprint, failure === null ? 'recovered' : 'firing', failure))
         ) {

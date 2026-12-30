@@ -1,27 +1,16 @@
 import { describe, expect, it } from 'vitest'
 import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
+import { resolveCliInstallEnvironment } from './cli-install-environment'
 import { CliInstallLocation } from './cli-install-location'
 
-class CommandPathProbe extends CliInstallLocation {
-  protected inspectSymlink(): Promise<CliInstallStatus> {
+const inspection = {
+  inspectSymlink: async (): Promise<CliInstallStatus> => {
     throw new Error('not used: this probe only resolves command paths')
-  }
-
-  protected isLinuxAppImage(): boolean {
-    return false
-  }
-
-  resolveCommandPathForTest(): string | null {
-    return this.resolveCommandPath()
-  }
-
-  resolveCommandNameForTest(): string {
-    return this.commandName
   }
 }
 
-function probe(platform: NodeJS.Platform, isPackaged: boolean): CommandPathProbe {
-  return new CommandPathProbe({
+function options(platform: NodeJS.Platform, isPackaged: boolean) {
+  return {
     platform,
     isPackaged,
     userDataPath: '/home/me/.config/Kairo',
@@ -34,22 +23,32 @@ function probe(platform: NodeJS.Platform, isPackaged: boolean): CommandPathProbe
     processPathEnv: '',
     // The host's real /usr/local/bin decides the packaged macOS path; pin the empty-slot fallback.
     defaultMacCommandPath: '/home/me/.local/bin/kairo'
-  })
+  }
+}
+
+function commandPathFor(platform: NodeJS.Platform, isPackaged: boolean): string | null {
+  const environment = resolveCliInstallEnvironment(options(platform, isPackaged))
+  const spec = new CliInstallLocation(environment, inspection).resolveInstallSpec()
+  return spec?.commandPath.replaceAll('\\', '/') ?? null
+}
+
+function commandNameFor(platform: NodeJS.Platform, isPackaged: boolean): string {
+  return resolveCliInstallEnvironment(options(platform, isPackaged)).commandName
 }
 
 describe('CLI command path identity', () => {
   it('installs only Kairo-named commands on every platform', () => {
-    expect(probe('linux', true).resolveCommandPathForTest()).toBe('/home/me/.local/bin/kairo')
-    expect(probe('darwin', true).resolveCommandPathForTest()).toBe('/home/me/.local/bin/kairo')
-    expect(probe('win32', true).resolveCommandPathForTest()).toBe(
+    expect(commandPathFor('linux', true)).toBe('/home/me/.local/bin/kairo')
+    expect(commandPathFor('darwin', true)).toBe('/home/me/.local/bin/kairo')
+    expect(commandPathFor('win32', true)).toBe(
       'C:/Users/me/AppData/Local/Programs/Kairo/bin/kairo.cmd'
     )
   })
 
   it('gives development builds their own command, never the production one', () => {
-    expect(probe('linux', false).resolveCommandPathForTest()).toBe('/home/me/.local/bin/kairo-dev')
-    expect(probe('darwin', false).resolveCommandPathForTest()).toBe('/usr/local/bin/kairo-dev')
-    expect(probe('win32', false).resolveCommandPathForTest()).toBe(
+    expect(commandPathFor('linux', false)).toBe('/home/me/.local/bin/kairo-dev')
+    expect(commandPathFor('darwin', false)).toBe('/usr/local/bin/kairo-dev')
+    expect(commandPathFor('win32', false)).toBe(
       'C:/Users/me/AppData/Local/Programs/Kairo Dev/bin/kairo-dev.cmd'
     )
   })
@@ -57,15 +56,15 @@ describe('CLI command path identity', () => {
   it('never resolves to an executable name Kairo owns', () => {
     for (const platform of ['linux', 'darwin', 'win32'] as const) {
       for (const isPackaged of [true, false]) {
-        const commandPath = probe(platform, isPackaged).resolveCommandPathForTest() ?? ''
+        const commandPath = commandPathFor(platform, isPackaged) ?? ''
         expect(commandPath.toLowerCase()).not.toMatch(/[\\/]orca(?:-ide|-dev)?(?:\.cmd)?$/)
       }
     }
   })
 
   it('reports the resolved command name the installer uses', () => {
-    expect(probe('linux', true).resolveCommandNameForTest()).toBe('kairo')
-    expect(probe('win32', true).resolveCommandNameForTest()).toBe('kairo.cmd')
-    expect(probe('linux', false).resolveCommandNameForTest()).toBe('kairo-dev')
+    expect(commandNameFor('linux', true)).toBe('kairo')
+    expect(commandNameFor('win32', true)).toBe('kairo.cmd')
+    expect(commandNameFor('linux', false)).toBe('kairo-dev')
   })
 })

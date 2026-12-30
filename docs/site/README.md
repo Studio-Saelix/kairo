@@ -45,17 +45,18 @@ pnpm start
 
 `pnpm start` serves the production build on port 3004. Paths:
 
-| Path                | Purpose                                                                                                  |
-| ------------------- | -------------------------------------------------------------------------------------------------------- |
-| `/`                 | Redirects to `/docs`                                                                                     |
-| `/robots.txt`       | Blocks crawling on standalone `*.vercel.app` origins (`orca.dev/robots.txt` stays on the marketing zone) |
-| `/docs`             | Docs index                                                                                               |
-| `/docs/...`         | Nested doc pages from `content/docs`                                                                     |
-| `/docs/api/search`  | CDN-cached Fumadocs search index                                                                         |
-| `/docs/og/...`      | Per-page Open Graph PNG image route (1200×630)                                                           |
-| `/docs/sitemap.xml` | XML sitemap with per-page `lastModified` timestamps                                                      |
-| `/docs/llms.txt`    | Structured AI/LLM documentation index                                                                    |
-| `/docs/raw/...`     | Clean raw Markdown per page (`X-Robots-Tag: noindex, follow`)                                            |
+| Path                      | Purpose                                                                                                  |
+| ------------------------- | -------------------------------------------------------------------------------------------------------- |
+| `/`                       | Redirects to `/docs`                                                                                     |
+| `/robots.txt`             | Blocks crawling on standalone `*.vercel.app` origins (`orca.dev/robots.txt` stays on the marketing zone) |
+| `/docs`                   | Docs index                                                                                               |
+| `/docs/...`               | Nested doc pages from `content/docs`                                                                     |
+| `/docs/search-index.json` | Static index for the in-browser docs search                                                              |
+| `/docs/og/...`            | Per-page Open Graph PNG image route (1200×630)                                                           |
+| `/docs/sitemap.xml`       | XML sitemap with per-page `lastModified` timestamps                                                      |
+| `/docs/llms.txt`          | Structured AI/LLM documentation index                                                                    |
+| `/docs/<page>.md`         | Clean Markdown per page (`X-Robots-Tag: noindex, follow`); the docs home is `/docs/index.md`             |
+| `/docs/raw/...`           | Backing route for the `.md` URLs                                                                         |
 
 ## Layout
 
@@ -127,6 +128,12 @@ deployment needs `basePath`, first move the route tree to an unprefixed
 Kairo does not deploy docs to an Orca-owned Vercel project. The docs workflow only
 lints, typechecks, and builds the site. Do not add `VERCEL_TOKEN`, `VERCEL_ORG_ID`, or
 `VERCEL_PROJECT_ID`; a Kairo-owned deployment target needs explicit authorization first.
+
+Before redeploying an older tag, or cutting a stable release from an older
+branch, check that it contains `public/docs/oauth/client-metadata.json`. Kairo signs in to some MCP servers with
+that address as its identity. A deploy from a tag without the file removes it:
+new sign-ins at those servers fail, and existing ones stop renewing until a
+deploy brings it back.
 
 ## Versioning
 

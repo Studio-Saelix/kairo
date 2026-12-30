@@ -9,7 +9,7 @@ import { getWorkspaceTokenDir as getLinearWorkspaceTokenDir } from '../linear/ac
 import { getMiniMaxCookiePath } from '../minimax/minimax-cookie-store'
 import { getOpenAiKeyPath } from '../speech/openai-api-key-store'
 import { getZcodePlanApiKeyPath } from '../zcode/zcode-plan-api-key-store'
-import { botToolCredentialsPath } from '../bots/bot-tool-credentials'
+import { botToolCredentialsPath } from '../bots/tools/bot-tool-credentials'
 import { defaultTelegramStatePath } from '../telegram/telegram-state-store'
 import { defaultTelegramCredentialStorePath } from '../telegram/telegram-credential-store'
 import { defaultLarkCredentialStorePath } from '../lark/lark-credential-store'

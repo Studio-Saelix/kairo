@@ -13,18 +13,18 @@ from the desktop app (`src/`), so the service can be extracted to its own reposi
 
 ## Endpoints
 
-| Method | Path                                | Purpose                                              |
-| ------ | ----------------------------------- | ---------------------------------------------------- |
-| GET    | `/v1/desktop/auth/authorize`        | Sign-in and approval page (never redirects on error) |
-| POST   | `/v1/desktop/auth/authorize`        | Approve or deny the request                          |
-| POST   | `/v1/desktop/auth/session`          | Exchange the one-use code + PKCE verifier            |
-| POST   | `/v1/desktop/auth/refresh`          | Rotate a refresh token (60 s replay grace)           |
-| POST   | `/v1/desktop/auth/capabilities`     | Capability flags for a live access token             |
-| POST   | `/v1/desktop/auth/profile`          | Profile/session refresh                              |
-| POST   | `/v1/desktop/auth/org`              | Select the configured organization                   |
-| POST   | `/v1/desktop/auth/logout`           | Revoke the refresh-token family (idempotent)         |
-| POST   | `/v1/desktop/auth/connector-token`  | Mint a 5-minute connector token (Ed25519 proof)      |
-| GET    | `/.well-known/jwks.json`            | ES256 public keys, current and previous              |
+| Method | Path                               | Purpose                                              |
+| ------ | ---------------------------------- | ---------------------------------------------------- |
+| GET    | `/v1/desktop/auth/authorize`       | Sign-in and approval page (never redirects on error) |
+| POST   | `/v1/desktop/auth/authorize`       | Approve or deny the request                          |
+| POST   | `/v1/desktop/auth/session`         | Exchange the one-use code + PKCE verifier            |
+| POST   | `/v1/desktop/auth/refresh`         | Rotate a refresh token (60 s replay grace)           |
+| POST   | `/v1/desktop/auth/capabilities`    | Capability flags for a live access token             |
+| POST   | `/v1/desktop/auth/profile`         | Profile/session refresh                              |
+| POST   | `/v1/desktop/auth/org`             | Select the configured organization                   |
+| POST   | `/v1/desktop/auth/logout`          | Revoke the refresh-token family (idempotent)         |
+| POST   | `/v1/desktop/auth/connector-token` | Mint a 5-minute connector token (Ed25519 proof)      |
+| GET    | `/.well-known/jwks.json`           | ES256 public keys, current and previous              |
 
 Every auth response is `Cache-Control: no-store`; tokens, codes, passwords and TOTP secrets are
 never logged. Errors use the desktop's vocabulary (`invalid_token`, `machine_mismatch`,
@@ -36,13 +36,13 @@ Published documents. The API stays on the identity origin; `/a/{slug}` is only s
 `KAIRO_ARTIFACTS_PUBLIC_URL`, a distinct host, because the sign-in cookie is `Path=/` and uploader
 HTML must never run beside it. Both directions are refused by the app itself, not only by Caddy.
 
-| Method | Path                        | Auth                                    |
-| ------ | --------------------------- | --------------------------------------- |
-| GET    | `/v1/artifacts?cursor=`     | Bearer session                          |
-| POST   | `/v1/artifacts`             | Bearer session + `Idempotency-Key`      |
-| PUT    | `/v1/artifacts/{slug}`      | Bearer session + `X-Kairo-Edit-Token`   |
-| DELETE | `/v1/artifacts/{slug}`      | Bearer session                          |
-| GET    | `/a/{slug}`                 | none (`?embed=1` accepted)              |
+| Method | Path                    | Auth                                  |
+| ------ | ----------------------- | ------------------------------------- |
+| GET    | `/v1/artifacts?cursor=` | Bearer session                        |
+| POST   | `/v1/artifacts`         | Bearer session + `Idempotency-Key`    |
+| PUT    | `/v1/artifacts/{slug}`  | Bearer session + `X-Kairo-Edit-Token` |
+| DELETE | `/v1/artifacts/{slug}`  | Bearer session                        |
+| GET    | `/a/{slug}`             | none (`?embed=1` accepted)            |
 
 - List pages are 50 rows, ordered `created_at DESC, id DESC`, with an opaque base64url keyset cursor
   carrying Postgres' microsecond timestamp text so a burst of same-millisecond inserts cannot be
@@ -71,21 +71,21 @@ must be `true` (or `1`), otherwise none of these routes exist and every one is a
 `404 {error:'not_found'}` from the app's not-found handler — it fails closed and touches neither the
 skill tables nor the storage volume.
 
-| Method | Path                                                          | Auth               |
-| ------ | ------------------------------------------------------------- | ------------------ |
-| POST   | `/v1/skill-packages/uploads`                                   | owner + key        |
-| POST   | `<policy.url>` (`/v1/skill-packages/uploads/{id}/archive`)     | signed policy      |
-| POST   | `/v1/skill-packages/uploads/{uploadId}/finalize`               | owner + key        |
-| POST   | `/v1/skill-packages/{packageId}/shares`                        | owner + key        |
-| GET    | `/v1/skill-packages/{packageId}`                               | owner              |
-| GET    | `/v1/skill-packages/by-name/{name}`                            | owner              |
-| POST   | `/v1/skill-packages/{packageId}/versions/{versionId}/download-grants` | owner      |
-| GET    | `/v1/skill-shares/{shareId}`                                   | anonymous          |
-| POST   | `/v1/skill-shares/{shareId}/download-grants`                   | anonymous          |
-| GET    | `/v1/skill-shares`                                             | owner              |
-| DELETE | `/v1/skill-shares/{shareId}`                                   | owner              |
-| DELETE | `/v1/skill-packages/{packageId}`                               | owner              |
-| GET    | `<grant.url>` (`/v1/skill-grants/{token}`)                     | signed grant, GET  |
+| Method | Path                                                                  | Auth              |
+| ------ | --------------------------------------------------------------------- | ----------------- |
+| POST   | `/v1/skill-packages/uploads`                                          | owner + key       |
+| POST   | `<policy.url>` (`/v1/skill-packages/uploads/{id}/archive`)            | signed policy     |
+| POST   | `/v1/skill-packages/uploads/{uploadId}/finalize`                      | owner + key       |
+| POST   | `/v1/skill-packages/{packageId}/shares`                               | owner + key       |
+| GET    | `/v1/skill-packages/{packageId}`                                      | owner             |
+| GET    | `/v1/skill-packages/by-name/{name}`                                   | owner             |
+| POST   | `/v1/skill-packages/{packageId}/versions/{versionId}/download-grants` | owner             |
+| GET    | `/v1/skill-shares/{shareId}`                                          | anonymous         |
+| POST   | `/v1/skill-shares/{shareId}/download-grants`                          | anonymous         |
+| GET    | `/v1/skill-shares`                                                    | owner             |
+| DELETE | `/v1/skill-shares/{shareId}`                                          | owner             |
+| DELETE | `/v1/skill-packages/{packageId}`                                      | owner             |
+| GET    | `<grant.url>` (`/v1/skill-grants/{token}`)                            | signed grant, GET |
 
 "owner + key" means a Cloud access token plus an `Idempotency-Key` header, scoped to the account.
 Another account's id (or a tombstoned one) is an identical `404` with a code, never a `403`.
@@ -100,7 +100,7 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   the file or a repeated file part are refused. The archive streams into `skills/quarantine/`; the
   actual size and sha256 are recomputed and a mismatch marks the upload failed
   (`skill_package_upload_mismatch`, or `skill_package_compressed_size_limit` past 40 MiB). The
-  verified bytes are promoted to `quarantine/<uploadId>/<sha256>.tar.gz` *before* the receipt
+  verified bytes are promoted to `quarantine/<uploadId>/<sha256>.tar.gz` _before_ the receipt
   commits and the promotion is idempotent by content hash, so a crash between the two leaves an
   upload that retries with the same policy, never a consumed receipt without bytes or an orphan. A
   replay of the same policy is verified and discarded (the stored quarantine is never rewritten or
@@ -122,7 +122,7 @@ Another account's id (or a tombstoned one) is an identical `404` with a code, ne
   package must be owned by the caller, the name must be unique among live packages, and neither id
   may be reused; anything else is a coded `409`. Every refusal that needs the package id is decided
   before the first write, so a refusal can never leave an empty live package. Bytes are hard-linked
-  into a content-addressed key *before* the version row commits, under an advisory lock shared with
+  into a content-addressed key _before_ the version row commits, under an advisory lock shared with
   the blob sweeper, and the quarantine copy is removed only after the commit: a crash in between
   leaves the upload retryable, and a failure leaves no version and releases the reservation.
 - **Storage.** `SKILL_STORAGE_ROOT` (default `skills/` under `ARTIFACTS_DIR`) holds
@@ -176,17 +176,17 @@ row. Request bodies are capped at 1 MiB with a `Content-Length` pre-check and a 
 a chunked body is refused with `413` before it is buffered. `hello` and `poll` also have a small
 per-machine token bucket and answer `429` with `Retry-After` when it is empty.
 
-| Method | Path                        | Behaviour                                                        |
-| ------ | --------------------------- | ---------------------------------------------------------------- |
-| PUT    | `/v1/connector/hello`       | Replace the snapshot atomically; one `helloRev` bump per hello   |
-| POST   | `/v1/connector/poll`        | Held poll; at most 20 deliveries and 8 MiB                       |
-| POST   | `/v1/connector/acks`        | `received` stops the lease; `done` settles (first `done` wins)    |
-| POST   | `/v1/connector/events`      | Keep only the `snapshot` high-water mark per `helloRev`          |
-| POST   | `/v1/connector/replies`     | Accept settlement fields only and answer `{status:'queued'}`     |
-| POST   | `/v1/connector/actions`     | `{ok:false, refusal:'unsupported', message}`                     |
-| GET    | `/v1/connector/work`        | `{v:1}`: this cloud takes a host's work for the console          |
-| PUT    | `/v1/connector/work`        | A host's work, whole or changed since the last report (ADR-0012) |
-| POST   | `/v1/connector/chat`        | A chat someone has open, and each change to it; kept in memory   |
+| Method | Path                    | Behaviour                                                        |
+| ------ | ----------------------- | ---------------------------------------------------------------- |
+| PUT    | `/v1/connector/hello`   | Replace the snapshot atomically; one `helloRev` bump per hello   |
+| POST   | `/v1/connector/poll`    | Held poll; at most 20 deliveries and 8 MiB                       |
+| POST   | `/v1/connector/acks`    | `received` stops the lease; `done` settles (first `done` wins)   |
+| POST   | `/v1/connector/events`  | Keep only the `snapshot` high-water mark per `helloRev`          |
+| POST   | `/v1/connector/replies` | Accept settlement fields only and answer `{status:'queued'}`     |
+| POST   | `/v1/connector/actions` | `{ok:false, refusal:'unsupported', message}`                     |
+| GET    | `/v1/connector/work`    | `{v:1}`: this cloud takes a host's work for the console          |
+| PUT    | `/v1/connector/work`    | A host's work, whole or changed since the last report (ADR-0012) |
+| POST   | `/v1/connector/chat`    | A chat someone has open, and each change to it; kept in memory   |
 
 **Queue contract.** Per conversation the head is the lowest `queued` `seq`; a leased-but-unreceived
 head hands out nothing, while `received` releases the next row and `done` settles. The head rule is
@@ -322,9 +322,9 @@ The runtime role has `INSERT` only on `audit_events` and no `EXECUTE` on any pru
 
 ## Health
 
-| Path       | Answers                                                                              |
-| ---------- | ------------------------------------------------------------------------------------ |
-| `/healthz` | `200 {status:'ok'}` while the process serves requests. No database access.            |
+| Path       | Answers                                                                                                                                                                                                                                                                                                   |
+| ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/healthz` | `200 {status:'ok'}` while the process serves requests. No database access.                                                                                                                                                                                                                                |
 | `/readyz`  | `200 {ready:true}` when the database answers, its newest applied migration equals the newest file in the image and the core tables exist; otherwise `503 {ready:false}`. The reason, observed/expected migration versions and any missing tables are logged, never returned to an unauthenticated caller. |
 
 The image's `HEALTHCHECK` uses `/healthz`. A reverse proxy or orchestrator should route traffic on

@@ -129,7 +129,10 @@ export async function tellConsole(tx: Queryable, accountId: string): Promise<voi
   await tx.query('SELECT pg_notify($1, $2)', [CONSOLE_CHANNEL, accountId])
 }
 
-export async function forgetHostWork(tx: Queryable, { accountId, machineId }: HostKey): Promise<void> {
+export async function forgetHostWork(
+  tx: Queryable,
+  { accountId, machineId }: HostKey
+): Promise<void> {
   await tx.query('DELETE FROM host_work_reports WHERE account_id = $1 AND machine_id = $2', [
     accountId,
     machineId
@@ -155,7 +158,10 @@ type Shown<T> = T extends WorkRecord
   : never
 export type WorkRow = Readonly<Shown<WorkRecord>>
 
-export async function listReportingHosts(db: Queryable, accountId: string): Promise<ReportingHost[]> {
+export async function listReportingHosts(
+  db: Queryable,
+  accountId: string
+): Promise<ReportingHost[]> {
   const result = await db.query(
     `SELECT machine_id, reported_at, left_out, takes_actions, tools, action_groups,
             reported_at > now() - $2::int * interval '1 second' AS fresh

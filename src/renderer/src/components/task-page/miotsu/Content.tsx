@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { LoaderCircle } from 'lucide-react'
-import type { TaskPageComposerActionsModel } from '../use-task-page-composer-actions'
+import type { TaskPageGroups } from '../task-page-groups'
 import { buildMiotsuTokenSettingsUrl } from '../../../../../shared/miotsu/miotsu-browser-url'
 import { RailPageScroll } from '@/components/rail-page/RailPage'
 import { appStoreActions } from '@/store/actions'
@@ -17,14 +17,7 @@ import { MiotsuUnavailable } from './miotsu-unavailable'
 
 const LOCAL_TARGET: RuntimeClientTarget = { kind: 'local' }
 
-export function TaskPageMiotsuContent({
-  model
-}: {
-  model: TaskPageComposerActionsModel
-}): React.JSX.Element {
-  const openSettingsPage = appStoreActions.openSettingsPage
-  const openSettingsTarget = appStoreActions.openSettingsTarget
-  const [actionError, setActionError] = useState<string | null>(null)
+export function TaskPageMiotsuContent({ groups }: { groups: TaskPageGroups }): React.JSX.Element {
   const {
     miotsuStatusReady,
     miotsuConnection,
@@ -51,7 +44,10 @@ export function TaskPageMiotsuContent({
     handleMiotsuIssueUpdated,
     handleMiotsuIssueCreated,
     verifyMiotsuAccess
-  } = model
+  } = groups.miotsu
+  const openSettingsPage = appStoreActions.openSettingsPage
+  const openSettingsTarget = appStoreActions.openSettingsTarget
+  const [actionError, setActionError] = useState<string | null>(null)
   const pushStatus = useMiotsuPushStatus(miotsuTarget ?? LOCAL_TARGET, miotsuTarget !== null)
   const pageState = resolveMiotsuPageState({
     statusReady: miotsuStatusReady,

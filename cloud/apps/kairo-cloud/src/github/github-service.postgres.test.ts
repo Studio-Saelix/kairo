@@ -1,7 +1,12 @@
 import { generateKeyPairSync, randomBytes } from 'node:crypto'
-import { createServer, type Server } from 'node:http'
+import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
-import { CONNECTOR_AUDIENCE, CONNECTOR_PURPOSE, loadSigningKeys, signJwt } from '../auth/signing-keys.js'
+import {
+  CONNECTOR_AUDIENCE,
+  CONNECTOR_PURPOSE,
+  loadSigningKeys,
+  signJwt
+} from '../auth/signing-keys.js'
 import { parseConfig } from '../config.js'
 import { latestVersion, loadMigrations, migrate } from '../db/migrate.js'
 import { createDatabase, type Database } from '../db/pool.js'
@@ -19,7 +24,12 @@ const STATE_KEYS = ['account', 'accounts', 'defaultBotId', 'installUrl', 'instal
 type ClientState = {
   installUrl: string
   account: { userId: string; login: string } | null
-  accounts: { userId: string; login: string; installations: string[]; defaultBotId: string | null }[]
+  accounts: {
+    userId: string
+    login: string
+    installations: string[]
+    defaultBotId: string | null
+  }[]
   installations: {
     installationId: string
     accountLogin: string
@@ -60,7 +70,9 @@ class FakeGitHub {
   async start(): Promise<void> {
     await new Promise<void>((resolve) => this.server.listen(0, '127.0.0.1', resolve))
     const address = this.server.address()
-    if (address === null || typeof address === 'string') throw new Error('fake GitHub did not bind')
+    if (address === null || typeof address === 'string') {
+      throw new Error('fake GitHub did not bind')
+    }
     this.baseUrl = `http://127.0.0.1:${address.port}`
   }
 
@@ -88,12 +100,11 @@ class FakeGitHub {
     return this.calls.filter((call) => call.path === '/login/oauth/access_token').length
   }
 
-  private async handle(
-    request: import('node:http').IncomingMessage,
-    response: import('node:http').ServerResponse
-  ): Promise<void> {
+  private async handle(request: IncomingMessage, response: ServerResponse): Promise<void> {
     const chunks: Buffer[] = []
-    for await (const chunk of request) chunks.push(Buffer.from(chunk as Buffer))
+    for await (const chunk of request) {
+      chunks.push(Buffer.from(chunk as Buffer))
+    }
     const body = Buffer.concat(chunks).toString('utf8')
     const url = new URL(request.url ?? '/', this.baseUrl || 'http://127.0.0.1')
     this.calls.push({
@@ -510,7 +521,9 @@ describe.skipIf(!databaseUrl)('GitHub connect and link state against PostgreSQL'
     const { tripId } = await connectTrip(tokenA)
     const { state, cookie } = await openStart(tripId)
     const callback = await verifyCallback(state, { cookie })
-    const result = new URL(callback.headers.get('location') as string).searchParams.get('r') as string
+    const result = new URL(callback.headers.get('location') as string).searchParams.get(
+      'r'
+    ) as string
 
     const otherAccount = await redeem(tokenB, result)
     expect(otherAccount.status).toBe(409)
@@ -531,7 +544,9 @@ describe.skipIf(!databaseUrl)('GitHub connect and link state against PostgreSQL'
       cookie,
       extra: '&installation_id=777&setup_action=install'
     })
-    const result = new URL(callback.headers.get('location') as string).searchParams.get('r') as string
+    const result = new URL(callback.headers.get('location') as string).searchParams.get(
+      'r'
+    ) as string
     expect((await redeem(tokenA, result)).status).toBe(200)
 
     const rows = await db.query(
@@ -549,9 +564,10 @@ describe.skipIf(!databaseUrl)('GitHub connect and link state against PostgreSQL'
       addAccess?: { workspace?: string }
     }): Promise<string> => {
       fake.installations = options.installations
-      const { tripId } = await connectTrip(tokenA, {
-        ...(options.addAccess === undefined ? {} : { addAccess: options.addAccess })
-      })
+      const { tripId } = await connectTrip(
+        tokenA,
+        options.addAccess === undefined ? {} : { addAccess: options.addAccess }
+      )
       const { state, cookie } = await openStart(tripId)
       const callback = await verifyCallback(state, { cookie })
       const result = new URL(callback.headers.get('location') as string).searchParams.get(

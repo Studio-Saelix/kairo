@@ -16,11 +16,23 @@ const TABS: readonly { key: Talk; label: string }[] = [
 ]
 
 /** The right side: who you talk to, or the details of one thing in its place. */
-export function SidePanel({ page, open, onFold }: { page: Page; open: boolean; onFold: () => void }): ReactNode {
+export function SidePanel({
+  page,
+  open,
+  onFold
+}: {
+  page: Page
+  open: boolean
+  onFold: () => void
+}): ReactNode {
   const { data, selection, select } = useConsole()
   const { talk, setTalk, chat, isSnoozed } = useView()
-  const chatBot = botsOf(data).find((bot) => bot.machineId === chat?.machineId && bot.id === chat.id) ?? botsOf(data)[0]
-  const waiting = questionsOf(data).filter((entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)).length
+  const chatBot =
+    botsOf(data).find((bot) => bot.machineId === chat?.machineId && bot.id === chat.id) ??
+    botsOf(data)[0]
+  const waiting = questionsOf(data).filter(
+    (entry) => !isSnoozed(`${entry.machineId}/${entry.id}`)
+  ).length
   const isTalk = selection === null
   return (
     <aside
@@ -33,7 +45,13 @@ export function SidePanel({ page, open, onFold }: { page: Page; open: boolean; o
           {isTalk ? (
             <div className="side-tabs" role="tablist" aria-label="Who you talk to">
               {TABS.map(({ key, label }) => (
-                <button key={key} type="button" role="tab" aria-selected={talk === key} onClick={() => setTalk(key)}>
+                <button
+                  key={key}
+                  type="button"
+                  role="tab"
+                  aria-selected={talk === key}
+                  onClick={() => setTalk(key)}
+                >
                   <span>{label}</span>
                   {key === 'bots' && waiting > 0 && (
                     <b>

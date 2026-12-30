@@ -1,8 +1,11 @@
 import { createHash } from 'node:crypto'
 import path from 'node:path'
-import type { AgentSessionRewindCheckpointUnavailableReason } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind'
-import type { AgentSessionRewindReason } from '../../../shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
-import { GitCommandTimeoutError } from '../../../shared/git/commands/git-command-timeout'
+import type {
+  AgentSessionRewindCheckpointUnavailableReason,
+  AgentSessionRewindPartlyRestored
+} from '#shared/agent-session/lifecycle/rewind/agent-session-rewind'
+import type { AgentSessionRewindReason } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
+import { GitCommandTimeoutError } from '#shared/git/commands/git-command-timeout'
 import { CHECKPOINT_REFS_PREFIX } from './git-checkpoint-env'
 import type { CheckpointRestoreChange } from './git-checkpoint-restore-list'
 
@@ -37,7 +40,11 @@ export type RewindCheckpointWorkspaceBusyCheck = (
 
 export type RewindFileRestoreOutcome =
   | { ok: true }
-  | { ok: false; reason: AgentSessionRewindReason; rollbackIncomplete?: boolean }
+  | {
+      ok: false
+      reason: AgentSessionRewindReason
+      partlyRestored?: AgentSessionRewindPartlyRestored
+    }
 
 export type RewindRestoreList =
   | { ok: true; changes: CheckpointRestoreChange[] }
@@ -105,12 +112,9 @@ export {
   ACTIVE_RESTORE_SCOPE_TIMEOUT_MS,
   ACTIVE_RESTORE_WAIT_TIMEOUT_MS,
   isWorkspaceRestoreWaitTimeoutError,
-  normalizeWorkspaceWslDistro,
-  resolveWorkspaceScope,
   WORKSPACE_RESTORE_WAIT_TIMEOUT_MESSAGE,
   WorkspaceLockMap,
   WorkspaceRestoreWaitTimeoutError,
-  workspaceScopesOverlap,
   type WorkspaceScope
 } from './rewind-checkpoint-workspace-fence'
 

@@ -13,7 +13,9 @@ export function clientIpFrom(
       .map((part) => part.trim())
       .filter((part) => part.length > 0)
     const candidate = parts.length >= hops ? parts[parts.length - hops] : undefined
-    if (candidate && isIP(candidate) !== 0) return candidate
+    if (candidate && isIP(candidate) !== 0) {
+      return candidate
+    }
   }
   return remoteAddress && isIP(remoteAddress) !== 0 ? remoteAddress : null
 }

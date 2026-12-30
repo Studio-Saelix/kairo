@@ -15,10 +15,8 @@ export const DELIVERY_LEASE_MS = CONNECTOR_LIMITS.leaseMs
 export const DELIVERY_GRACE_MS = CONNECTOR_LIMITS.leasedExpiryGraceMs
 export const MAX_OPEN_DELIVERIES_PER_MACHINE = 1_000
 export const MAX_DELIVERY_STORAGE_BYTES = 64 * 1024 * 1024
-export const triggerExpiresAt = (
-  graceMinutes: number,
-  now: number = Date.now()
-): number => now + Math.min(Math.max(0, Math.trunc(graceMinutes)) * 60_000, CONNECTOR_LIMITS.maxTriggerWaitMs)
+export const triggerExpiresAt = (graceMinutes: number, now: number = Date.now()): number =>
+  now + Math.min(Math.max(0, Math.trunc(graceMinutes)) * 60_000, CONNECTOR_LIMITS.maxTriggerWaitMs)
 const OPEN_STATES = "('queued', 'received')"
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
 const PLACE_SOURCES: readonly string[] = CONNECTOR_PLACE_SOURCES
@@ -86,18 +84,28 @@ const capabilityRefusal = (
 ): CapabilityRefusal | null => {
   const kind = kindOf(payload)
   if (source === CONSOLE_SOURCE) {
-    const feature = Object.entries(CONSOLE_GROUP_FEATURES).find(([group]) => group === payload.group)?.[1]
+    const feature = Object.entries(CONSOLE_GROUP_FEATURES).find(
+      ([group]) => group === payload.group
+    )?.[1]
     return feature !== undefined && capabilities.features.includes(feature) ? null : 'switched_off'
   }
-  if (kind === 'trigger' && !capabilities.features.includes('trigger')) return 'trigger'
-  if (source !== undefined && PLACE_SOURCES.includes(source) && !capabilities.sources.includes(source)) {
+  if (kind === 'trigger' && !capabilities.features.includes('trigger')) {
+    return 'trigger'
+  }
+  if (
+    source !== undefined &&
+    PLACE_SOURCES.includes(source) &&
+    !capabilities.sources.includes(source)
+  ) {
     return 'source'
   }
   return null
 }
 
 const sourceOf = (conversation: unknown): string | undefined =>
-  isRecord(conversation) && typeof conversation.source === 'string' ? conversation.source : undefined
+  isRecord(conversation) && typeof conversation.source === 'string'
+    ? conversation.source
+    : undefined
 
 const expireUnsupported = async (
   tx: Queryable,
@@ -108,7 +116,9 @@ const expireUnsupported = async (
     reason: string
   }>
 ): Promise<void> => {
-  if (input.ids.length === 0) return
+  if (input.ids.length === 0) {
+    return
+  }
   const updated = await tx.query(
     `UPDATE deliveries
         SET state = 'expired', settled_at = now(), lease_until = NULL, result = $4::jsonb,
@@ -167,20 +177,26 @@ export async function enqueueDeliveryIn(
     [accountId, machineId]
   )
   const hello = host.rows[0]?.hello
-  if (hello === undefined) return { kind: 'refused' as const, reason: 'no_hello' as const }
+  if (hello === undefined) {
+    return { kind: 'refused' as const, reason: 'no_hello' as const }
+  }
   const refusal = capabilityRefusal(
     capabilitiesOf(hello),
     delivery.payload,
     delivery.conversation.source
   )
-  if (refusal !== null) return { kind: 'refused' as const, reason: refusal }
+  if (refusal !== null) {
+    return { kind: 'refused' as const, reason: refusal }
+  }
 
   // The fast duplicate path also keeps a duplicate from being reported as full.
   const duplicate = await tx.query(
     `SELECT 1 FROM deliveries WHERE account_id = $1 AND machine_id = $2 AND dedupe_key = $3`,
     [accountId, machineId, delivery.dedupeKey]
   )
-  if (duplicate.rows.length > 0) return { kind: 'duplicate' as const }
+  if (duplicate.rows.length > 0) {
+    return { kind: 'duplicate' as const }
+  }
 
   const capacity = await tx.query(
     `SELECT count(*)::int AS queued,
@@ -229,11 +245,10 @@ export async function enqueueDeliveryIn(
     ]
   )
   const row = inserted.rows[0]
-  if (!row) return { kind: 'duplicate' as const }
-  await tx.query('SELECT pg_notify($1, $2)', [
-    'kairo_delivery',
-    `${accountId}:${machineId}`
-  ])
+  if (!row) {
+    return { kind: 'duplicate' as const }
+  }
+  await tx.query('SELECT pg_notify($1, $2)', ['kairo_delivery', `${accountId}:${machineId}`])
   return { kind: 'enqueued' as const, id: String(row.id), seq: asNumber(row.seq) }
 }
 
@@ -249,7 +264,10 @@ export async function leaseDeliveries(
   }
 ): Promise<LeaseResult> {
   const { accountId, machineId, helloRev } = input
-  const limit = Math.min(input.limit ?? CONNECTOR_LIMITS.maxDeliveriesPerPoll, CONNECTOR_LIMITS.maxDeliveriesPerPoll)
+  const limit = Math.min(
+    input.limit ?? CONNECTOR_LIMITS.maxDeliveriesPerPoll,
+    CONNECTOR_LIMITS.maxDeliveriesPerPoll
+  )
   const markPoll = input.markPoll ?? true
   return await db.withTransaction(async (tx) => {
     const host = await tx.query(
@@ -261,14 +279,18 @@ export async function leaseDeliveries(
       [accountId, machineId]
     )
     const row = host.rows[0]
-    if (!row) return { kind: 'no_hello' }
-    if (asNumber(row.hello_rev) !== helloRev) return { kind: 'stale' }
+    if (!row) {
+      return { kind: 'no_hello' }
+    }
+    if (asNumber(row.hello_rev) !== helloRev) {
+      return { kind: 'stale' }
+    }
     const first = row.first === true
     if (markPoll) {
-      await tx.query('UPDATE connector_hosts SET last_poll_at = now() WHERE account_id = $1 AND machine_id = $2', [
-        accountId,
-        machineId
-      ])
+      await tx.query(
+        'UPDATE connector_hosts SET last_poll_at = now() WHERE account_id = $1 AND machine_id = $2',
+        [accountId, machineId]
+      )
     }
 
     // The head is the lowest queued seq in the conversation. A received row releases the next one;
@@ -306,11 +328,7 @@ export async function leaseDeliveries(
     const refused = new Map<string, string[]>()
     for (const delivery of leased.rows) {
       const payload = (delivery.payload ?? {}) as Record<string, unknown>
-      const reason = capabilityRefusal(
-        capabilities,
-        payload,
-        sourceOf(payload.conversation)
-      )
+      const reason = capabilityRefusal(capabilities, payload, sourceOf(payload.conversation))
       if (reason !== null) {
         const ids = refused.get(reason) ?? []
         ids.push(String(delivery.id))
@@ -335,7 +353,9 @@ export async function releaseDeliveryLeases(
   db: Queryable,
   input: { accountId: string; machineId: string; ids: readonly string[] }
 ): Promise<number> {
-  if (input.ids.length === 0) return 0
+  if (input.ids.length === 0) {
+    return 0
+  }
   const released = await db.query(
     `UPDATE deliveries
         SET lease_until = NULL
@@ -350,7 +370,9 @@ export async function settleUnsupportedDeliveries(
   db: Database,
   input: { accountId: string; machineId: string; ids: readonly string[]; reason: string }
 ): Promise<void> {
-  if (input.ids.length === 0) return
+  if (input.ids.length === 0) {
+    return
+  }
   await db.withTransaction(async (tx) => {
     await expireUnsupported(tx, input)
   })
@@ -359,7 +381,7 @@ export async function settleUnsupportedDeliveries(
 export async function listUnsettled(
   db: Queryable,
   input: { accountId: string; machineId: string }
-): Promise<Array<{ deliveryId: string; conversation: ConnectorInboxConversation }>> {
+): Promise<{ deliveryId: string; conversation: ConnectorInboxConversation }[]> {
   const result = await db.query(
     `SELECT id, payload->'conversation' AS conversation
        FROM deliveries
@@ -369,20 +391,31 @@ export async function listUnsettled(
   )
   return result.rows.flatMap((row) => {
     const conversation = row.conversation
-    if (typeof conversation !== 'object' || conversation === null) return []
+    if (typeof conversation !== 'object' || conversation === null) {
+      return []
+    }
     const { source, externalId } = conversation as { source?: unknown; externalId?: unknown }
-    if (typeof source !== 'string' || typeof externalId !== 'string') return []
-    return [{ deliveryId: String(row.id), conversation: { source, externalId } as ConnectorInboxConversation }]
+    if (typeof source !== 'string' || typeof externalId !== 'string') {
+      return []
+    }
+    return [
+      {
+        deliveryId: String(row.id),
+        conversation: { source, externalId } as ConnectorInboxConversation
+      }
+    ]
   })
 }
 
 export async function settleAcks(
   tx: Queryable,
   input: { accountId: string; machineId: string; acks: readonly Ack[] }
-): Promise<Array<{ deliveryId: string; outcome: string }>> {
-  const settled: Array<{ deliveryId: string; outcome: string }> = []
+): Promise<{ deliveryId: string; outcome: string }[]> {
+  const settled: { deliveryId: string; outcome: string }[] = []
   for (const ack of input.acks) {
-    if (!UUID.test(ack.deliveryId)) continue
+    if (!UUID.test(ack.deliveryId)) {
+      continue
+    }
     if (ack.step === 'received') {
       // received is the release signal: it stops the lease and lets the conversation's next row out.
       const updated = await tx.query(

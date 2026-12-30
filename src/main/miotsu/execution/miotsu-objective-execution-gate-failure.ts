@@ -81,8 +81,8 @@ export async function failObjectiveIssueGate(
       'failed',
       reason
     )
-    db.setTaskCompletionGate(binding.taskId, 'failed', reason)
-    db.updateTaskStatus(binding.taskId, 'failed', JSON.stringify({ code, message }))
+    db.tasks.setTaskCompletionGate(binding.taskId, 'failed', reason)
+    db.taskStatus.updateTaskStatus(binding.taskId, 'failed', JSON.stringify({ code, message }))
     db.updateMiotsuObjectiveExecutionControl(objectiveBindingKey(association), {
       outcome: 'blocked',
       outcomeReason: reason

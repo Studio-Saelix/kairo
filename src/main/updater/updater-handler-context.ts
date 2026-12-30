@@ -2,6 +2,8 @@ import type { UpdateStatus } from '../../shared/updater/update-status-types'
 import type { UpdaterCodedMessage } from '../../shared/updater/updater-failure-copy'
 import type { ElectronAutoUpdater } from './electron-updater-loader'
 import type { UpdateSignatureVerdict } from './signed-update/update-signature'
+import type { UpdaterCollaborators } from './updater-collaborators'
+import { abandonDeferredMacInstall } from './mac-install/updater-mac-install'
 
 export type UpdaterHandlerContext = {
   autoUpdater: ElectronAutoUpdater
@@ -37,13 +39,13 @@ export type UpdaterHandlerContext = {
   rememberDownloadedUpdateArtifact: (downloadedFile: string | null | undefined) => void
   armQuitInstallHandler: () => void
   allowQuitInstallAfterVerification: () => boolean
-  watchMacStaging: (version: string) => void
-  shouldDeferMacQuitForInstall: () => boolean
-  recordCompletedUpdateCheck: () => void
   verifyDownloadedUpdateSignature: (
     version: string,
     downloadedFile?: string | null
   ) => Promise<UpdateSignatureVerdict>
+  watchMacStaging: (version: string) => void
+  shouldDeferMacQuitForInstall: () => boolean
+  recordCompletedUpdateCheck: () => void
   restoreReleaseUpdateSource: () => void
   sendCheckFailureStatus: (
     message: string,
@@ -60,7 +62,91 @@ export type UpdaterHandlerContext = {
   scheduleAutomaticUpdateCheck: (delayMs: number) => void
   shouldSuppressMissingManifestPrereleaseFallbackEvent: (message: string, error: unknown) => boolean
   suppressMissingManifestPrereleaseFallbackPromiseFailure: (message: string) => void
-  setAvailableReleaseUrl: (releaseUrl: string | null) => void
-  setAvailableVersion: (version: string | null) => void
-  setUserInitiatedCheck: (value: boolean) => void
+  offerAvailableVersion: (version: string) => void
+  clearUserInitiatedCheck: () => void
+}
+
+/** What electron-updater's events read from and tell the rest of the updater. */
+export function createUpdaterHandlerContext(
+  autoUpdater: ElectronAutoUpdater,
+  updater: UpdaterCollaborators
+): UpdaterHandlerContext {
+  const {
+    settings,
+    feed,
+    available,
+    check,
+    status,
+    schedule,
+    handoff,
+    macStaging,
+    results,
+    failures,
+    quitTimeInstall,
+    signatureGate,
+    installer,
+    installs,
+    downloads
+  } = updater
+  const { attempts, prereleaseFallback } = check
+  return {
+    autoUpdater,
+    clearBackgroundCheckLaunchPending: () => check.endLaunch(),
+    clearAvailableUpdateContext: () => available.clear(),
+    consumeMissingManifestPrereleaseFallbackResult: () => prereleaseFallback.consumeResult(),
+    getPublishingWindowLastGoodCheck: () => check.publishingWindowLastGood,
+    getMissingManifestPrereleaseFallbackUserInitiated: () => prereleaseFallback.getUserInitiated(),
+    getCurrentStatus: () => status.current,
+    getActiveUpdateCheckEventAttemptId: () => attempts.activeEventId,
+    getKnownReleaseUrl: () => available.releaseUrl ?? undefined,
+    getPendingInstallVersion: () => status.pendingInstallVersion(),
+    getUserInitiatedCheck: () => check.userInitiated,
+    handleQuitAndInstallFailure: (error) => installer.recoverFromFailure(error),
+    isQuitAndInstallHandoffActive: () => handoff.isInProgress,
+    hasInstallableDownloadedVersion: () => available.isInstallable(),
+    isLocalBuildCheck: () => feed.source === 'local',
+    // Explicit pinned jumps may target versions older than the running build.
+    isPinnedBuildCheck: () => feed.isPinnedBuild,
+    shouldHandleUpdaterErrorEvent: () => results.ownsUpdaterError(),
+    clearUpdateAvailableEventPending: (attemptId) => attempts.clearAvailableEventPending(attemptId),
+    isActiveUpdateCheckAttempt: (attemptId) => attempts.isActive(attemptId),
+    markUpdateCheckEventAttempt: () => attempts.markEvent(),
+    markUpdateAvailableEventPending: (attemptId) => attempts.markAvailableEventPending(attemptId),
+    markMissingManifestPrereleaseFallbackChecking: () => prereleaseFallback.markChecking(),
+    performQuitAndInstall: () => installs.install('manual'),
+    commitStagedMacInstall: () => installer.commitStagedMacInstall(),
+    finishMacStaging: () => macStaging.finish(),
+    failMacStaging: (error) => {
+      macStaging.finish()
+      abandonDeferredMacInstall()
+      installer.failMacStaging(error)
+    },
+    isAwaitingMacStaging: () => installer.isAwaitingMacStaging(),
+    isMacStagingDeferredToInstall: () => quitTimeInstall.isMacStagingDeferred(),
+    shouldAcceptDownloadedUpdate: (version, obsolete) =>
+      quitTimeInstall.acceptsDownload(version, obsolete),
+    clearDownloadedUpdateArtifact: () => signatureGate.clearDownloadedUpdateArtifact(),
+    rememberDownloadedUpdateArtifact: (downloadedFile) =>
+      signatureGate.rememberDownloadedUpdateArtifact(downloadedFile),
+    armQuitInstallHandler: () => signatureGate.armQuitInstallHandler(),
+    allowQuitInstallAfterVerification: () => signatureGate.allowQuitInstallAfterVerification(),
+    verifyDownloadedUpdateSignature: (version, downloadedFile) =>
+      signatureGate.verifyDownloadedUpdateSignature(version, downloadedFile),
+    watchMacStaging: (version) => macStaging.start(version),
+    shouldDeferMacQuitForInstall: () => settings.installMode === 'interactive',
+    recordCompletedUpdateCheck: () => schedule.recordCompletedCheck(),
+    restoreReleaseUpdateSource: () => feed.restoreRelease(),
+    sendCheckFailureStatus: (message, userInitiated, source, sourceError) =>
+      failures.report(message, userInitiated, source, sourceError),
+    sendErrorStatus: (failure, userInitiated) => status.sendError(failure, userInitiated),
+    sendStatus: (next) => downloads.publishProgress(next),
+    publishUpdateOffer: (offer, options) => downloads.publishOffer(offer, options),
+    scheduleAutomaticUpdateCheck: (delayMs) => schedule.scheduleIn(delayMs),
+    shouldSuppressMissingManifestPrereleaseFallbackEvent: (message, error) =>
+      prereleaseFallback.consumeSuppressedEvent(message, error),
+    suppressMissingManifestPrereleaseFallbackPromiseFailure: (message) =>
+      prereleaseFallback.suppressPromiseFailure(message),
+    offerAvailableVersion: (version) => available.offer(version),
+    clearUserInitiatedCheck: () => check.releaseFromUser()
+  }
 }

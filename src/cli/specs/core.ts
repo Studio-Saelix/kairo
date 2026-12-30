@@ -13,6 +13,10 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['open'],
     summary: 'Launch Kairo, or open a project, workspace, or bot in a new window',
+    rootHelp: {
+      section: 'Startup',
+      summary: 'Launch Kairo and wait for the runtime to be reachable'
+    },
     usage: 'kairo open [--new-window [<project|workspace> | --bot <bot>]] [--host <host>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'new-window', 'target', 'project', 'worktree', 'bot', 'host'],
     positionalArgs: ['target'],
@@ -32,6 +36,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['status'],
     summary: 'Show app/runtime/graph readiness',
+    rootHelp: { section: 'Startup' },
     usage: 'kairo status [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -43,6 +48,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     path: ['claude-teams'],
     argumentMode: 'passthrough',
     summary: 'Start Claude Code Agent Teams in the current Kairo terminal',
+    rootHelp: { section: 'Agents', order: 1 },
     usage: 'kairo claude-teams [claude args...]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -55,6 +61,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'list'],
     summary: 'List Kairo-managed worktrees',
+    rootHelp: { section: 'Worktrees' },
     usage: 'kairo worktree list [--repo <selector>] [--limit <n>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'repo', 'limit'],
     notes: [...WORKTREE_LISTING_SCOPE_NOTES]
@@ -62,12 +69,17 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'show'],
     summary: 'Show one worktree',
+    rootHelp: { section: 'Worktrees' },
     usage: 'kairo worktree show --worktree <selector> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree']
   },
   {
     path: ['worktree', 'activate'],
     summary: 'Ask its host to open a worktree, waking a sleeping recipe VM behind it',
+    rootHelp: {
+      section: 'Worktrees',
+      summary: 'Ask its host to open a worktree, waking a sleeping recipe VM'
+    },
     usage: 'kairo worktree activate --worktree <selector> [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree'],
     notes: [
@@ -79,6 +91,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['worktree', 'current'],
     summary: 'Show the Kairo-managed worktree for the current directory',
+    rootHelp: { section: 'Worktrees' },
     usage: 'kairo worktree current [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -96,6 +109,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     ],
     destructive: true,
     summary: 'Remove a Git worktree or a folder workspace entry from Kairo',
+    rootHelp: { section: 'Worktrees', summary: 'Remove a worktree from Kairo and git' },
     usage:
       'kairo worktree rm --worktree <selector> [--force] [--delete-branch] [--run-hooks] [--allow-failed-archive-hook] [--json]',
     allowedFlags: [
@@ -107,19 +121,20 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
       'allow-failed-archive-hook'
     ],
     notes: [
-      'Needs an explicit workspace: --worktree current and active are refused, and the error names the selector they resolve to right now, as `git worktree remove` needs a path. For a non-root folder workspace, removes its Kairo entry and stops its sessions without deleting the folder or touching Git. The folder project root cannot be removed with this command. For a group folder workspace (folder:<id>, or a path:/name: selector that matches one), Kairo forgets it and the folder stays on disk; --delete-branch is refused; --run-hooks runs its group Archive script on supported hosts.',
+      'Needs an explicit workspace: --worktree current and active are refused, and the error names the selector they resolve to right now, as `git worktree remove` needs a path. For a non-root folder workspace, removes its Kairo entry and stops its sessions without deleting the folder or touching Git. But if the entry has its own Git checkouts (taskFolderMembers in kairo worktree list --json), it deletes them; without --force it refuses over uncommitted changes there, but not over ignored files. The folder project root cannot be removed with this command. For a group folder workspace (folder:<id>, or a path:/name: selector that matches one), Kairo forgets it and the folder stays on disk; --delete-branch is refused; --run-hooks runs its group Archive script on supported hosts.',
       'Use --worktree "id:<full-instance-id>" with the full id from kairo worktree list --json to select one folder workspace; several entries can share the same path.',
       "For a Git worktree, once any archive hook and the Git checks pass, removal stops its terminals and agent sessions even without --force; without --force it then refuses if Kairo cannot prove they exited, possibly after some have already stopped. A folder workspace's sessions are stopped best-effort with no exit check.",
       'Works from a terminal or agent session inside the workspace it removes: after every check passes, Kairo answers with removing: true and stopsCaller: true, then stops that workspace, the caller included, and removes it. A failure after that answer keeps the workspace and reaches only the Kairo log. A Kairo too old to answer first refuses instead.',
       'Repo-defined orca.yaml archive hooks are skipped unless --run-hooks is passed.',
       'With --run-hooks, a failed archive hook blocks the removal: nothing is stopped, deleted or deregistered, and the command exits non-zero with error code worktree_archive_hook_failed. --force does not waive this.',
       'Pass --allow-failed-archive-hook to delete anyway after the hook has run and failed; the waived failure is reported back on result.archiveHookOverride. It requires --run-hooks and is rejected without it, because with no hook running there is no failure to waive.',
-      'On newer hosts with branch-choice support, Git worktree removal keeps the local branch, including with --force. Pass --delete-branch to attempt safe branch deletion, including branches that predated the worktree. Kairo proves a branch is merged into its base ref (recorded base, origin/HEAD, or HEAD) before deleting it; branches that are only pushed to their own upstream or whose changes cannot be proved merged are retained. In --json output, newer hosts report result.branchDeleted and result.branchDeleteOutcome (deleted, skipped, preserved, checked-out, not-found, or detached). Older hosts keep their existing branch policy, print a warning, and omit branchDeleted; a removal result without branchDeleted does not confirm branch deletion.'
+      'On newer hosts with branch-choice support, Git worktree removal keeps the local branch, including with --force. Pass --delete-branch to attempt safe branch deletion, including branches that predated the worktree. Kairo proves a branch is merged into its base ref (recorded base, origin/HEAD, or HEAD) before deleting it; branches that are only pushed to their own upstream or whose changes cannot be proved merged are retained. Up-to-date hosts keep main, master, the branches named by the main checkout’s HEAD and init.defaultBranch, and branches named by resolved refs/remotes/<remote>/HEAD. Kairo also checks dangling HEADs for origin and configured remotes. In result.preservedBranch, reason is "protected" for a protected branch and "unverified" if Git could not verify the default. Both keep the branch. Older hosts may delete these branches after a merge. In --json output, newer hosts report result.branchDeleted and result.branchDeleteOutcome (deleted, skipped, preserved, checked-out, not-found, or detached). Older hosts keep their existing branch policy, print a warning, and omit branchDeleted; a removal result without branchDeleted does not confirm branch deletion.'
     ]
   },
   {
     path: ['worktree', 'ps'],
     summary: 'Show a compact orchestration summary across worktrees',
+    rootHelp: { section: 'Worktrees' },
     usage: 'kairo worktree ps [--since <age>] [--limit <n>] [--agent-wait] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'since', 'limit', 'agent-wait'],
     notes: [
@@ -131,6 +146,7 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'list'],
     summary: 'List live Kairo-managed terminals',
+    rootHelp: { section: 'Terminals' },
     usage:
       'kairo terminal list [--worktree <selector>] [--limit <n>] [--include-visual-layouts] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'limit', 'include-visual-layouts'],
@@ -141,12 +157,14 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'show'],
     summary: 'Show terminal metadata and preview',
+    rootHelp: { section: 'Terminals' },
     usage: 'kairo terminal show [--terminal <handle>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal']
   },
   {
     path: ['terminal', 'read'],
     summary: 'Read bounded terminal output',
+    rootHelp: { section: 'Terminals' },
     usage:
       'kairo terminal read [--terminal <handle>] [--cursor <n>] [--limit <n>] [--screen] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'cursor', 'limit', 'screen'],
@@ -174,13 +192,23 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'wait'],
     summary: 'Wait for a terminal condition',
+    rootHelp: { section: 'Terminals', summary: 'Wait for a terminal condition (exit, tui-idle)' },
     usage:
       'kairo terminal wait [--terminal <handle>] --for exit|tui-idle [--timeout-ms <ms>] [--json]',
-    allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'for', 'timeout-ms']
+    allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'for', 'timeout-ms'],
+    notes: [
+      'exit waits until the process of the terminal itself ends. A command typed into a shell can finish while the shell stays open, so read the terminal to see that. tui-idle waits until an agent CLI such as Claude Code or Codex stops working and shows its prompt.',
+      'Always pass --timeout-ms. A timeout means the condition has not been met yet, not that the terminal failed.'
+    ],
+    examples: [
+      'kairo terminal wait --terminal term_abc123 --for exit --timeout-ms 60000 --json',
+      'kairo terminal wait --terminal term_abc123 --for tui-idle --timeout-ms 300000 --json'
+    ]
   },
   {
     path: ['terminal', 'create'],
     summary: 'Create a terminal session in the current worktree',
+    rootHelp: { section: 'Terminals', summary: 'Create a terminal session in a worktree' },
     usage:
       'kairo terminal create [--worktree <selector>] [--title <name>] [--command <text>] [--shell <shell>] [--focus] [--keep-open] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'worktree', 'command', 'shell', 'title', 'focus', 'keep-open'],
@@ -205,11 +233,13 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
     // Preserve the legacy focus verb.
     aliases: [['terminal', 'focus']],
     summary: 'Ask Kairo to show a terminal tab',
+    rootHelp: { section: 'Terminals', order: 1 },
     usage: 'kairo terminal switch [--terminal <handle>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal'],
     notes: [
       'It asks a Kairo window to show the terminal; agents should run it only when the user asked to switch.',
-      "With --environment, Kairo asks that server's window, then this machine's desktop app only when the server reports navigated: false; a host that omits the field never triggers the local fallback."
+      "With --environment, Kairo asks this machine's desktop app first, then that server's window if the terminal was not shown here.",
+      'This is a request. With --json, result.focus.navigated: false means no window confirmed it, so do not tell the user their screen changed.'
     ],
     examples: ['kairo terminal switch --terminal term_abc123']
   },
@@ -217,9 +247,13 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'rename'],
     summary: 'Set or clear the title of a terminal tab',
+    rootHelp: { section: 'Terminals' },
     usage: 'kairo terminal rename [--terminal <handle>] [--title <text>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'title'],
-    notes: ['Omit --title or pass an empty string to reset to the auto-generated title.'],
+    notes: [
+      'Omit --title or pass an empty string to reset to the auto-generated title.',
+      'A chat tab has no terminal handle; rename it with `kairo chat rename`.'
+    ],
     examples: [
       'kairo terminal rename --terminal term_abc123 --title "RUNNER"',
       'kairo terminal rename --terminal term_abc123 --json'
@@ -229,10 +263,12 @@ export const CORE_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['terminal', 'split'],
     summary: 'Split an existing terminal pane',
+    rootHelp: { section: 'Terminals' },
     usage:
       'kairo terminal split [--terminal <handle>] [--direction horizontal|vertical] [--command <text>] [--retry-split <leafId>] [--keep-open] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'terminal', 'direction', 'command', 'retry-split', 'keep-open'],
     notes: [
+      '--direction vertical puts the panes side by side; --direction horizontal stacks them.',
       'Run from an orchestration worker, the new pane closes when that worker closes; pass --keep-open to keep it.',
       'A timeout does not mean the split failed: the pane may still open and run --command. Re-run the same command with --retry-split <leafId> from the error to wait for that pane instead of splitting again.'
     ],

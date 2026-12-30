@@ -3,7 +3,15 @@ import { useConsole } from './console-data.js'
 import { Icon } from './console-icons.js'
 import { formatClock } from './console-text.js'
 
-export function PageHead({ title, lede, end }: { title: string; lede?: ReactNode; end?: ReactNode }): ReactNode {
+export function PageHead({
+  title,
+  lede,
+  end
+}: {
+  title: string
+  lede?: ReactNode
+  end?: ReactNode
+}): ReactNode {
   return (
     <header className="page-head">
       <div>
@@ -21,7 +29,12 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
   return (
     <>
       {isOpen && children}
-      <button type="button" className="fold" aria-expanded={isOpen} onClick={() => setOpen(!isOpen)}>
+      <button
+        type="button"
+        className="fold"
+        aria-expanded={isOpen}
+        onClick={() => setOpen(!isOpen)}
+      >
         {isOpen ? 'Show less' : label}
         <Icon name="chevron" size={14} />
       </button>
@@ -30,7 +43,11 @@ export function Fold({ label, children }: { label: string; children: ReactNode }
 }
 
 /** Holds the place of a fact that no computer sends yet. */
-export function NotReported({ children = 'Not reported yet' }: { children?: ReactNode }): ReactNode {
+export function NotReported({
+  children = 'Not reported yet'
+}: {
+  children?: ReactNode
+}): ReactNode {
   return <span className="tag">{children}</span>
 }
 

@@ -1,11 +1,11 @@
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import { parseBotItemEventId } from '../../shared/bots/bot-items'
-import { BotItemError } from '../bots/bot-item-error'
-import { formatBotItemAnswerText } from '../bots/bot-item-answer-format'
-import { refusedBecause, refusedSaying, type ConsoleOutcome } from './console-action-outcome'
-import { botItemQuestionShape } from '../../shared/bots/bot-item-ask'
-import type { BotItemsRemote } from '../bots/bot-items-ops'
-import type { BotItemRecord } from '../bots/bot-items-schema'
+import { parseBotItemEventId } from '../../shared/bots/items/bot-items'
+import { BotItemError } from '../bots/items/bot-item-error'
+import { formatBotItemAnswerText } from '../bots/items/bot-item-answer-format'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
+import { botItemQuestionShape } from '../../shared/bots/items/bot-item-ask'
+import type { BotItemsRemote } from '../bots/items/bot-items-ops'
+import type { BotItemRecord } from '../bots/items/bot-items-schema'
 
 export type QuestionAnswer = Extract<ConsoleAction, { do: 'question.answer' }>
 

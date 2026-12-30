@@ -135,9 +135,7 @@ export const ConsoleIssueSchema = z.object({
   // Where it can go from there.
   states: z.array(z.object({ id: Id, name: z.string() })).max(L.states)
 })
-export const ConsolePlacesSchema = z
-  .array(z.object({ id: Id, name: z.string() }))
-  .max(L.places)
+export const ConsolePlacesSchema = z.array(z.object({ id: Id, name: z.string() })).max(L.places)
 // What was just made, where someone can look at it.
 export const ConsoleMadeSchema = z.object({ name: z.string(), url: Url })
 

@@ -9,8 +9,7 @@ function appWith(db: Queryable, lines: string[] = []) {
 }
 
 const migratedTo = (version: number): Queryable => ({
-  query: async (sql: string) =>
-    sql.includes('unnest') ? { rows: [] } : { rows: [{ version }] }
+  query: async (sql: string) => (sql.includes('unnest') ? { rows: [] } : { rows: [{ version }] })
 })
 
 const missingTable = (name: string): Queryable => ({

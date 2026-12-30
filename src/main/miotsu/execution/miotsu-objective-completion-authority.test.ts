@@ -69,7 +69,7 @@ function seedTaskEvidence(
     evidence: observedFromResult(result(), binding.baseBranch)
   })
   context.db.setMiotsuObjectiveIssueGate(association, 42, 'passed')
-  context.db.setTaskCompletionGate(binding.taskId, 'passed')
+  context.db.tasks.setTaskCompletionGate(binding.taskId, 'passed')
 }
 
 function completePosts(context: Awaited<ReturnType<typeof createObjectiveTestContext>>) {

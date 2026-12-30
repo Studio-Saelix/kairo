@@ -1,6 +1,6 @@
 import { app } from 'electron'
 import { preExtractDownloadedAppImageUpdate } from '../cli/appimage/appimage-copy-pre-extraction'
-import { prestageBunAotRuntimeForUpdate } from '../runtime/bun-aot-runtime-lifecycle'
+import { prestageBunAotRuntimeForUpdate } from '../bun-runtime/bun-aot-runtime-lifecycle'
 import {
   resolveLinuxPackageDownloadedStatus,
   shouldIgnoreDownloadedUpdateEvent

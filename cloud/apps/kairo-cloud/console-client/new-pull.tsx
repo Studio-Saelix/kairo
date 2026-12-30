@@ -13,7 +13,11 @@ export function Made({ sent, what }: { sent: Sent; what: string }): ReactNode {
   const { made } = sent.answer
   return (
     <div className="ask" role="status">
-      <p>{sent.action.state === 'done' ? what : 'Its computer hasn’t said yet how it went. Audit shows it once it has.'}</p>
+      <p>
+        {sent.action.state === 'done'
+          ? what
+          : 'Its computer hasn’t said yet how it went. Audit shows it once it has.'}
+      </p>
       {made !== undefined && <Outside href={made.url}>Open {made.name}</Outside>}
     </div>
   )
@@ -34,7 +38,12 @@ function Form({
   const { announce } = useConsole()
   const [sent, setSent] = useState<Sent | null>(null)
   if (sent !== null) {
-    return <Made sent={sent} what="The pull request is on GitHub. This page shows it once its computer has read it." />
+    return (
+      <Made
+        sent={sent}
+        what="The pull request is on GitHub. This page shows it once its computer has read it."
+      />
+    )
   }
   return (
     <div className="ask">
@@ -46,14 +55,28 @@ function Form({
       </Facts>
       <label className="field">
         Title
-        <input type="text" value={title} maxLength={250} onChange={(event) => setTitle(event.target.value)} />
+        <input
+          type="text"
+          value={title}
+          maxLength={250}
+          onChange={(event) => setTitle(event.target.value)}
+        />
       </label>
       <label className="field">
         Description
-        <textarea value={body} rows={8} maxLength={20_000} onChange={(event) => setBody(event.target.value)} />
+        <textarea
+          value={body}
+          rows={8}
+          maxLength={20_000}
+          onChange={(event) => setBody(event.target.value)}
+        />
       </label>
       <label className="check">
-        <input type="checkbox" checked={isDraft} onChange={(event) => setDraft(event.target.checked)} />
+        <input
+          type="checkbox"
+          checked={isDraft}
+          onChange={(event) => setDraft(event.target.checked)}
+        />
         Create it as a draft
       </label>
       <AwayNote machineId={entry.machineId} isHeld={false} />
@@ -89,13 +112,22 @@ function Form({
 
 /** Out of the branch that this work left on its computer, which is read each time this opens. */
 export function NewPull({ entry }: { entry: WorkEntry }): ReactNode {
-  const reading = useReading(entry.machineId, { do: 'branch.open', workId: entry.id }, ({ branch }) => branch)
+  const reading = useReading(
+    entry.machineId,
+    { do: 'branch.open', workId: entry.id },
+    ({ branch }) => branch
+  )
   const { body: branch, read } = reading
   return (
     <>
       <Asking reading={reading} what="its branch" />
       {branch !== null && (
-        <Form key={branch.commit + branch.base} entry={entry} branch={branch} onStale={() => void read()} />
+        <Form
+          key={branch.commit + branch.base}
+          entry={entry}
+          branch={branch}
+          onStale={() => void read()}
+        />
       )}
     </>
   )

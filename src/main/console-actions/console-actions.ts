@@ -13,7 +13,7 @@ import {
   consoleDeliveryResult,
   refusedBecause,
   type ConsoleOutcome
-} from './console-action-outcome'
+} from '../lib/console-action-outcome'
 import { runOnce } from './console-action-receipts'
 
 const ConsoleDelivery = lazyZodSchema(() =>

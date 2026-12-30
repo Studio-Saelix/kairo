@@ -1,13 +1,14 @@
-import type { CliInstallStatus } from '../../../shared/cli/cli-install-types'
-import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
+import type { CliInstallStatus } from '#shared/cli/cli-install-types'
+import { CLI_COMMAND_NAME } from '#shared/app-lifecycle/identity/product-identity'
 import { getBridgePathFromCommandPath, getPosixDirname } from './wsl-cli-scripts'
-import { quotePosixShellDoubleQuotedApostrophe } from '../../../shared/shell/launch/shell-argument-quoting'
+import { quotePosixShellDoubleQuotedApostrophe } from '#shared/shell/launch/shell-argument-quoting'
 
 const WSL_COMMAND_NAME = CLI_COMMAND_NAME
 
 export type WslCliRunOptions = {
   /** Only the `$PATH` check needs it; everything else reads $HOME or absolute paths. */
   loginPath?: 'none' | 'preferred'
+  canStart?: () => Promise<boolean>
 }
 
 export type WslCliRun = (
@@ -146,7 +147,7 @@ export function unreachableWslCliStatus(distro: string): CliInstallStatus {
   )
 }
 
-/** A background status read found the distro stopped (E9); Settings' refresh is a user act that starts it. */
+/** A background status read found the distro stopped; Settings' refresh is a user act that starts it. */
 export function notRunningWslCliStatus(
   distro: string,
   state: 'stopped' | 'unverifiable'

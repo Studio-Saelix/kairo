@@ -55,27 +55,31 @@ async function startedObjective(): Promise<{
 }
 
 function completeImplementation(context: TestContext, taskId: string, runId: string): void {
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId,
     taskRunId: runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'codex' }
   })
-  context.db.completeActiveDispatchesForTask(taskId)
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
+  context.db.taskStatus.updateTaskStatus(
+    taskId,
+    'completed',
+    JSON.stringify({ outcome: 'completed' })
+  )
 }
 
 function dispatchReview(context: TestContext, runId: string) {
   return vi.fn(async (task: { taskId: string }) => {
-    const started = context.db.createStartingWorkerDispatch({
+    const started = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: task.taskId,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.markWorkerDispatchReady(started.dispatch.id)
+    context.db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
     return { ok: true as const, dispatchId: started.dispatch.id }
   })
 }
@@ -85,7 +89,7 @@ function latestReviewTask(
   association: MiotsuObjectiveRunAssociation,
   implementationTaskId: string
 ) {
-  return context.db
+  return context.db.tasks
     .listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
     .sort((left, right) => reviewTaskReviewAttempt(left) - reviewTaskReviewAttempt(right))
@@ -99,8 +103,8 @@ function recordStopReport(
   output: string,
   subject = 'Worker stopped without reporting'
 ): void {
-  const dispatch = context.db.getDispatchContextById(dispatchId)!
-  context.db.insertMessage({
+  const dispatch = context.db.dispatches.getDispatchContextById(dispatchId)!
+  context.db.messages.insertMessage({
     id: `msg_rest_strict_${dispatchId}`,
     from: dispatch.assignee_handle ?? `dispatch:${dispatchId}`,
     to: `run:${association.runId}`,
@@ -137,10 +141,10 @@ function completeReview(
   body: string,
   subject = 'Review done'
 ): void {
-  context.db.completeActiveDispatchesForTask(reviewId)
-  const nonce = objectiveReviewTaskNonce(context.db.getTask(reviewId)!)!
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(reviewId)
+  const nonce = objectiveReviewTaskNonce(context.db.tasks.getTask(reviewId)!)!
   const withNonce = /^[ \t]*nonce[ \t]*:/im.test(body) ? body : `${body}\nNonce: ${nonce}`
-  context.db.updateTaskStatus(
+  context.db.taskStatus.updateTaskStatus(
     reviewId,
     'completed',
     JSON.stringify({
@@ -194,7 +198,7 @@ async function reviewOnRecoveryPath(body: (nonce: string) => string, subject?: s
   recordStopReport(
     context,
     association,
-    context.db.getDispatchContext(review.id)!.id,
+    context.db.dispatches.getDispatchContext(review.id)!.id,
     body(objectiveReviewTaskNonce(review)!),
     subject
   )

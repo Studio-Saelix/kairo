@@ -28,7 +28,12 @@ export function CommentForm({
     <form className="ask" onSubmit={(event) => void send(event)} aria-busy={isBusy}>
       <label className="field">
         Comment
-        <textarea value={text} rows={3} maxLength={8_000} onChange={(event) => setText(event.target.value)} />
+        <textarea
+          value={text}
+          rows={3}
+          maxLength={8_000}
+          onChange={(event) => setText(event.target.value)}
+        />
       </label>
       <Problem>{problem}</Problem>
       {text.trim() !== '' && (

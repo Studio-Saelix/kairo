@@ -29,12 +29,16 @@ export function artifactStorageKey(accountId: string, slug: string): string {
 }
 
 function accountDirectory(root: string, accountId: string): string {
-  if (!isUuid(accountId)) throw new Error('artifact account id is not a uuid')
+  if (!isUuid(accountId)) {
+    throw new Error('artifact account id is not a uuid')
+  }
   return join(root, accountId)
 }
 
 function artifactDirectory(root: string, accountId: string, slug: string): string {
-  if (!isArtifactSlug(slug)) throw new Error('artifact slug is not a 26-character base32 slug')
+  if (!isArtifactSlug(slug)) {
+    throw new Error('artifact slug is not a 26-character base32 slug')
+  }
   return join(accountDirectory(root, accountId), slug)
 }
 
@@ -42,10 +46,7 @@ function versionDirectory(root: string, location: ArtifactLocation): string {
   if (!Number.isSafeInteger(location.version) || location.version < 1) {
     throw new Error('artifact version must be a positive integer')
   }
-  return join(
-    artifactDirectory(root, location.accountId, location.slug),
-    `v${location.version}`
-  )
+  return join(artifactDirectory(root, location.accountId, location.slug), `v${location.version}`)
 }
 
 async function writeDurable(path: string, content: string): Promise<void> {
@@ -100,7 +101,9 @@ export function createArtifactBlobStore(root: string): ArtifactBlobStore {
       try {
         return await readFile(join(versionDirectory(root, location), 'page.html'), 'utf8')
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return null
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return null
+        }
         throw error
       }
     },
@@ -121,7 +124,9 @@ export function createArtifactBlobStore(root: string): ArtifactBlobStore {
           .filter((entry) => entry.isDirectory() && isUuid(entry.name))
           .map((entry) => entry.name)
       } catch (error) {
-        if ((error as { code?: unknown }).code === 'ENOENT') return counts
+        if ((error as { code?: unknown }).code === 'ENOENT') {
+          return counts
+        }
         throw error
       }
       for (const accountId of accounts) {
@@ -138,7 +143,9 @@ export function createArtifactBlobStore(root: string): ArtifactBlobStore {
           const slugDir = join(accountDir, slug)
           const keepVersions = keep.get(artifactStorageKey(accountId, slug))
           if (keepVersions === undefined) {
-            if (!(await isOlderThan(slugDir, cutoffMs))) continue
+            if (!(await isOlderThan(slugDir, cutoffMs))) {
+              continue
+            }
             await rm(slugDir, { recursive: true, force: true })
             counts.artifacts += 1
             continue
@@ -153,13 +160,19 @@ export function createArtifactBlobStore(root: string): ArtifactBlobStore {
             const path = join(slugDir, entry.name)
             const version = entry.isDirectory() ? /^v([0-9]{1,9})$/.exec(entry.name) : null
             if (version === null) {
-              if (!(await isOlderThan(path, cutoffMs))) continue
+              if (!(await isOlderThan(path, cutoffMs))) {
+                continue
+              }
               await rm(path, { recursive: true, force: true })
               counts.files += 1
               continue
             }
-            if (keepVersions.has(Number(version[1]))) continue
-            if (!(await isOlderThan(path, cutoffMs))) continue
+            if (keepVersions.has(Number(version[1]))) {
+              continue
+            }
+            if (!(await isOlderThan(path, cutoffMs))) {
+              continue
+            }
             await rm(path, { recursive: true, force: true })
             counts.versions += 1
           }
@@ -192,8 +205,13 @@ export async function sweepArtifactBlobs(
   const keep = new Map<string, ReadonlySet<number>>()
   for (const row of result.rows) {
     const expiresAt = new Date(String(row.expires_at)).getTime()
-    if (!Number.isFinite(expiresAt) || expiresAt <= cutoffMs) continue
-    keep.set(artifactStorageKey(String(row.account_id), String(row.slug)), new Set([Number(row.current_version)]))
+    if (!Number.isFinite(expiresAt) || expiresAt <= cutoffMs) {
+      continue
+    }
+    keep.set(
+      artifactStorageKey(String(row.account_id), String(row.slug)),
+      new Set([Number(row.current_version)])
+    )
   }
   return store.sweep(keep, cutoffMs)
 }

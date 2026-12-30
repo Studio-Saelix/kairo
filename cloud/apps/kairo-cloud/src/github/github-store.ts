@@ -53,8 +53,12 @@ const asRecord = (value: unknown): Record<string, unknown> | null =>
 
 const accountLinkOf = (value: unknown): GitHubUser | null => {
   const record = asRecord(value)
-  if (!record) return null
-  if (typeof record.userId !== 'string' || typeof record.login !== 'string') return null
+  if (!record) {
+    return null
+  }
+  if (typeof record.userId !== 'string' || typeof record.login !== 'string') {
+    return null
+  }
   return {
     id: record.userId,
     login: record.login,
@@ -64,10 +68,14 @@ const accountLinkOf = (value: unknown): GitHubUser | null => {
 }
 
 const installationsOf = (value: unknown): GitHubInstallation[] | null => {
-  if (!Array.isArray(value)) return null
+  if (!Array.isArray(value)) {
+    return null
+  }
   return value.flatMap((entry) => {
     const record = asRecord(entry)
-    if (!record) return []
+    if (!record) {
+      return []
+    }
     if (typeof record.installationId !== 'string' || typeof record.accountLogin !== 'string') {
       return []
     }
@@ -83,7 +91,9 @@ const installationsOf = (value: unknown): GitHubInstallation[] | null => {
 
 const addAccessOf = (value: unknown): { workspace?: string } | null => {
   const record = asRecord(value)
-  if (!record) return null
+  if (!record) {
+    return null
+  }
   return typeof record.workspace === 'string' ? { workspace: record.workspace } : {}
 }
 
@@ -135,10 +145,7 @@ export async function insertPendingTrip(db: Queryable, trip: NewPendingTrip): Pr
   )
 }
 
-export async function findTripForStart(
-  db: Queryable,
-  tripId: string
-): Promise<PendingTrip | null> {
+export async function findTripForStart(db: Queryable, tripId: string): Promise<PendingTrip | null> {
   const result = await db.query(
     `SELECT p.*
        FROM github_pending_links p
@@ -244,7 +251,9 @@ export async function redeemTrip(
       [input.codeHash]
     )
     const row = meta.rows[0]
-    if (!row) return { kind: 'expired' }
+    if (!row) {
+      return { kind: 'expired' }
+    }
     if (String(row.account_id) !== input.accountId || String(row.machine_id) !== input.machineId) {
       return { kind: 'wrong_account' }
     }
@@ -260,10 +269,14 @@ export async function redeemTrip(
       [input.codeHash, input.accountId, input.machineId]
     )
     const tripRow = claimed.rows[0]
-    if (!tripRow) return { kind: 'expired' }
+    if (!tripRow) {
+      return { kind: 'expired' }
+    }
     const trip = tripOf(tripRow)
     const user = trip.accountLink
-    if (!user) return { kind: 'expired' }
+    if (!user) {
+      return { kind: 'expired' }
+    }
 
     await tx.query(
       `INSERT INTO github_links (account_id, github_user_id, login, name, email)
@@ -361,7 +374,9 @@ export async function unlinkGitHub(
       userId === null ? [accountId] : [accountId, userId]
     )
     const row = link.rows[0]
-    if (!row) return null
+    if (!row) {
+      return null
+    }
     const target = String(row.github_user_id)
     await tx.query(
       'DELETE FROM github_installations WHERE account_id = $1 AND github_user_id = $2',
@@ -391,7 +406,9 @@ export async function setDefaultBot(
       userId === null ? [accountId] : [accountId, userId]
     )
     const row = link.rows[0]
-    if (!row) return false
+    if (!row) {
+      return false
+    }
     await tx.query(
       'UPDATE github_links SET default_bot_id = $3 WHERE account_id = $1 AND github_user_id = $2',
       [accountId, String(row.github_user_id), botId]

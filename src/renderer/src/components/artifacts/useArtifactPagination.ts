@@ -1,9 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import type {
-  ArtifactCloudOperation,
-  ArtifactListItem,
-  ArtifactListPage
-} from '../../../../shared/artifacts/artifacts'
+import type { ArtifactListItem, ArtifactListPage } from '../../../../shared/artifacts/artifacts'
 import type { OrcaProfileAuthStatus } from '../../../../shared/orca-profiles/orca-profiles'
 import { translate } from '@/i18n/i18n'
 import { callRuntimeRpc } from '@/runtime/rpc/calls/runtime-rpc-call'
@@ -83,11 +79,7 @@ export function useArtifactPagination(
     setLoading(true)
     setError(null)
     try {
-      const result = await callRuntimeRpc<ArtifactCloudOperation<ArtifactListPage>>(
-        LOCAL_RUNTIME,
-        'artifacts.list',
-        {}
-      )
+      const result = await callRuntimeRpc(LOCAL_RUNTIME, 'artifacts.list', {})
       if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
         return
       }
@@ -133,7 +125,7 @@ export function useArtifactPagination(
 
   const loadMoreArtifacts = useCallback(async (): Promise<void> => {
     const cursor = currentPage?.nextCursor
-    if (!accountIdentity || !cursor || loadingCursor.current) {
+    if (!accountIdentity || !cursor || loading || loadingCursor.current) {
       return
     }
     const sequence = loadSequence.current
@@ -141,11 +133,7 @@ export function useArtifactPagination(
     setLoadingMore(true)
     setError(null)
     try {
-      const result = await callRuntimeRpc<ArtifactCloudOperation<ArtifactListPage>>(
-        LOCAL_RUNTIME,
-        'artifacts.list',
-        { cursor }
-      )
+      const result = await callRuntimeRpc(LOCAL_RUNTIME, 'artifacts.list', { cursor })
       if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
         return
       }
@@ -197,7 +185,7 @@ export function useArtifactPagination(
         setLoadingMore(false)
       }
     }
-  }, [accountIdentity, currentPage?.nextCursor, refreshAuth])
+  }, [accountIdentity, currentPage?.nextCursor, loading, refreshAuth])
 
   const removeArtifact = useCallback((identity: string, slug: string): void => {
     loadSequence.current += 1

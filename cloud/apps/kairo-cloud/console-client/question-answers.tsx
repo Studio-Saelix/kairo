@@ -2,7 +2,13 @@ import type { ConsoleAction } from '@orca-cloud/connector-contract'
 import { useRef, useState, type FormEvent, type ReactNode, type RefObject } from 'react'
 import { Problem, useAction } from './action-parts.js'
 import { sentState, whyNoActions, type SentAction } from './console-actions.js'
-import { hostState, machineLabel, useConsole, type ConsoleData, type WorkEntry } from './console-data.js'
+import {
+  hostState,
+  machineLabel,
+  useConsole,
+  type ConsoleData,
+  type WorkEntry
+} from './console-data.js'
 import { Glyph, State } from './console-icons.js'
 import { formatClock } from './console-text.js'
 import { useView } from './console-view.js'
@@ -16,7 +22,8 @@ type Choice = Readonly<{ label: string; index: number; isFirst: boolean }>
 const MOST_BUTTONS = 3
 const STEPS = ['Sending', 'On the host', 'Read by the bot', 'Carried out']
 
-export const questionKey = (entry: WorkEntry): string => `${entry.machineId}/${entry.id}/${entry.question?.id ?? ''}`
+export const questionKey = (entry: WorkEntry): string =>
+  `${entry.machineId}/${entry.id}/${entry.question?.id ?? ''}`
 
 /** The one thing it asks, or the work's own title where it asks several things or none. */
 export function questionTitle({ question, title }: WorkEntry): string {
@@ -34,7 +41,12 @@ export const leadQuestion = (entry: WorkEntry): string =>
 /** The answers that fit on buttons, the suggested one first. None where it takes more than one press. */
 export function choicesOf({ question }: WorkEntry): Choice[] {
   const [part, second] = question?.parts ?? []
-  if (part === undefined || second !== undefined || part.multi || part.options.length > MOST_BUTTONS) {
+  if (
+    part === undefined ||
+    second !== undefined ||
+    part.multi ||
+    part.options.length > MOST_BUTTONS
+  ) {
     return []
   }
   const first = part.recommended ?? 0
@@ -204,13 +216,21 @@ export function Answers({
     </button>
   )
   if (answering.why !== null) {
-    return details ? <div className="buttons">{details}</div> : <p className="muted note">{answering.why}</p>
+    return details ? (
+      <div className="buttons">{details}</div>
+    ) : (
+      <p className="muted note">{answering.why}</p>
+    )
   }
   if (!question) {
     return null
   }
   if (choices.length === 0 && question.parts.length > 0) {
-    return details ? <div className="buttons">{details}</div> : <QuestionForm entry={entry} question={question} />
+    return details ? (
+      <div className="buttons">{details}</div>
+    ) : (
+      <QuestionForm entry={entry} question={question} />
+    )
   }
   if (answering.picked !== null) {
     return <ConfirmAnswer answering={answering} />
@@ -241,25 +261,38 @@ export function Answers({
 }
 
 // How far an answer got. It never claims more than the computer has said.
-export function AnswerTrack({ entry, words }: { entry: WorkEntry; words: string | undefined }): ReactNode {
+export function AnswerTrack({
+  entry,
+  words
+}: {
+  entry: WorkEntry
+  words: string | undefined
+}): ReactNode {
   const { data } = useConsole()
   const action = data.actions.body?.actions.find(
-    (one) => one.do === 'question.answer' && one.machineId === entry.machineId && one.target === itemIdOf(entry)
+    (one) =>
+      one.do === 'question.answer' &&
+      one.machineId === entry.machineId &&
+      one.target === itemIdOf(entry)
   )
   if (action === undefined) {
     return null
   }
   const { tone, word, why } = sentState(action)
-  const isOnItsWay = action.state === 'waiting' || action.state === 'sent' || action.state === 'done'
+  const isOnItsWay =
+    action.state === 'waiting' || action.state === 'sent' || action.state === 'done'
   const isHeld = action.state === 'waiting' && !hostWord(data, entry.machineId).isFresh
-  const reached = { waiting: 0, sent: 1, done: entry.state === 'done' ? 3 : 2 }[action.state as 'done'] ?? 0
+  const reached =
+    { waiting: 0, sent: 1, done: entry.state === 'done' ? 3 : 2 }[action.state as 'done'] ?? 0
   return (
     <div className="track">
       <p>
         <strong>{words === undefined ? 'You answered this' : `You answered “${words}”`}</strong>
       </p>
       {isHeld ? (
-        <State tone="away">Held until {machineLabel(data, entry.machineId)} is back. Kept for 24 hours</State>
+        <State tone="away">
+          Held until {machineLabel(data, entry.machineId)} is back. Kept for 24 hours
+        </State>
       ) : isOnItsWay ? (
         <ol>
           {STEPS.map((step, index) => (

@@ -1,6 +1,6 @@
 import { dirname, join } from 'node:path'
-import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
-import { resolveAppImageGenerationOfExecutable } from '../../../shared/desktop-distribution/appimage/appimage-cache-identity'
+import { resolveAppImageGenerationOfExecutable } from '#shared/desktop-distribution/appimage/appimage-cache-identity'
+import { CLI_COMMAND_NAME } from '#shared/app-lifecycle/identity/product-identity'
 import {
   isAppImageStableLauncherReady,
   resolveAppImageStableLauncherPath

@@ -1,4 +1,12 @@
-import { createContext, useCallback, useContext, useEffect, useRef, useState, useSyncExternalStore } from 'react'
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore
+} from 'react'
 import type { Readiness } from '../src/db/readiness.js'
 import type {
   ArtifactSummary,
@@ -116,7 +124,10 @@ export function useConsoleData(operator: boolean): {
 
   useEffect(() => {
     const refreshWhenDue = (): void => {
-      if (document.visibilityState === 'visible' && Date.now() - lastRefresh.current >= REFRESH_MS) {
+      if (
+        document.visibilityState === 'visible' &&
+        Date.now() - lastRefresh.current >= REFRESH_MS
+      ) {
         void refresh()
       }
     }
@@ -129,7 +140,9 @@ export function useConsoleData(operator: boolean): {
     }
   }, [refresh])
 
-  useLiveWork(useCallback(() => void Promise.all((['work', 'actions', 'hosts'] as const).map(read)), [read]))
+  useLiveWork(
+    useCallback(() => void Promise.all((['work', 'actions', 'hosts'] as const).map(read)), [read])
+  )
 
   return { data, refresh }
 }
@@ -137,7 +150,10 @@ export function useConsoleData(operator: boolean): {
 // The stream says only that work changed. It opens with one such word, so a page that was away or
 // lost its connection reads what it missed. The minute's refresh still runs where it can't open.
 function useLiveWork(onChange: () => void): void {
-  const isVisible = useSyncExternalStore(followVisibility, () => document.visibilityState === 'visible')
+  const isVisible = useSyncExternalStore(
+    followVisibility,
+    () => document.visibilityState === 'visible'
+  )
   const [attempt, setAttempt] = useState(0)
   useEffect(() => {
     if (!isVisible) {
@@ -235,5 +251,7 @@ export function artifactLabel(artifact: Artifact): string {
 }
 
 export function deliveryKey(delivery: Delivery): string {
-  return [delivery.machineId, delivery.conversationKey, delivery.kind, delivery.createdAt].join('\n')
+  return [delivery.machineId, delivery.conversationKey, delivery.kind, delivery.createdAt].join(
+    '\n'
+  )
 }

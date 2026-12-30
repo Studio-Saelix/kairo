@@ -1,5 +1,6 @@
 import type { MessageBoxOptions, MessageBoxReturnValue } from 'electron'
 import { translateMain } from '../../i18n/main-i18n'
+import { installedBundleDialog } from './installed-bundle-dialog'
 import type { InstalledBundleChange } from './installed-bundle-replacement'
 
 export type InstalledBundleReplacedPromptDeps = {
@@ -70,21 +71,7 @@ async function presentInstalledBundleReplacedPrompt(
         'installedBundleReplaced.detail',
         'The installed files no longer match the build this window is running. Until Kairo restarts, some panels and files may fail to open.'
       )
-  const { response } = await deps.showMessageBox({
-    type: 'info',
-    buttons: [
-      translateMain('installedBundleReplaced.restart', 'Restart Kairo'),
-      translateMain('installedBundleReplaced.later', 'Later')
-    ],
-    defaultId: 0,
-    cancelId: 1,
-    title: translateMain('installedBundleReplaced.title', 'Kairo was updated on disk'),
-    message: translateMain(
-      'installedBundleReplaced.message',
-      'Kairo was updated on this computer while it was running.'
-    ),
-    detail
-  })
+  const { response } = await deps.showMessageBox(installedBundleDialog(detail))
   if (response === 0 && !deps.isQuitting()) {
     deps.restart()
   }

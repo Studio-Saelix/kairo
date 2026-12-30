@@ -8,15 +8,30 @@ import { STAGES } from './work-stages.js'
 
 function StageLine({ at, last, tone }: { at: number; last: number; tone: Tone }): ReactNode {
   return (
-    <div className="preview-stages" role="img" aria-label={`${STAGES[at]}, step ${at + 1} of ${STAGES.length}`}>
+    <div
+      className="preview-stages"
+      role="img"
+      aria-label={`${STAGES[at]}, step ${at + 1} of ${STAGES.length}`}
+    >
       {STAGES.map((name, index) => (
-        <i key={name} className={index < at ? 'past' : index === at ? `here ${tone}` : index > last ? 'beyond' : ''} />
+        <i
+          key={name}
+          className={
+            index < at ? 'past' : index === at ? `here ${tone}` : index > last ? 'beyond' : ''
+          }
+        />
       ))}
     </div>
   )
 }
 
-function Line({ onPress, children }: { onPress: (() => void) | undefined; children: ReactNode }): ReactNode {
+function Line({
+  onPress,
+  children
+}: {
+  onPress: (() => void) | undefined
+  children: ReactNode
+}): ReactNode {
   return onPress === undefined ? (
     <p>{children}</p>
   ) : (
@@ -97,7 +112,12 @@ export function EntityCard({
     <div className={`preview-body ${motion}`}>
       <header>
         {onBack !== undefined ? (
-          <button type="button" className="icon-button" aria-label="Back to the preview before" onClick={onBack}>
+          <button
+            type="button"
+            className="icon-button"
+            aria-label="Back to the preview before"
+            onClick={onBack}
+          >
             <Icon name="back" size={16} />
           </button>
         ) : entity.kind === 'bot' && summary !== null ? (
@@ -120,7 +140,9 @@ export function EntityCard({
             <State tone={summary.state.tone}>{summary.state.word}</State>
             {summary.line !== undefined && <p>{summary.line}</p>}
           </div>
-          {summary.stages !== undefined && <StageLine {...summary.stages} tone={summary.state.tone} />}
+          {summary.stages !== undefined && (
+            <StageLine {...summary.stages} tone={summary.state.tone} />
+          )}
           <dl>
             {summary.facts.map(([label, value]) => (
               <div key={label}>

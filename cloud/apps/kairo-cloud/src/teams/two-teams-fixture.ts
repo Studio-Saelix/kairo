@@ -46,7 +46,9 @@ export function newHostKey(): HostKey {
   return { privateKey, x: String(publicKey.export({ format: 'jwk' }).x) }
 }
 
-export const bearer = (token: string): Record<string, string> => ({ authorization: `Bearer ${token}` })
+export const bearer = (token: string): Record<string, string> => ({
+  authorization: `Bearer ${token}`
+})
 
 /** The whole service on one database, and the people and machines that use it. */
 export async function startTwoTeamsWorld(databaseUrl: string) {
@@ -134,7 +136,11 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
   }
   let app = buildApp()
 
-  const request = async (path: string, init: RequestInit = {}, origin = ORIGIN): Promise<Response> =>
+  const request = async (
+    path: string,
+    init: RequestInit = {},
+    origin = ORIGIN
+  ): Promise<Response> =>
     app.request(`${origin}${path}`, {
       ...init,
       headers: { host: new URL(origin).host, ...(init.headers as Record<string, string>) }
@@ -167,7 +173,11 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
     return String(totpAt(person.secret, clock))
   }
 
-  const authorize = async (person: Person, query: URLSearchParams, cookie = ''): Promise<string> => {
+  const authorize = async (
+    person: Person,
+    query: URLSearchParams,
+    cookie = ''
+  ): Promise<string> => {
     const path = '/v1/desktop/auth/authorize'
     const page = await request(`${path}?${query}`, { headers: { cookie } })
     const answer = await sendForm(path, {
@@ -243,7 +253,9 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
           publicKey: key.x,
           signedAt: clock,
           nonce,
-          signature: sign(null, Buffer.from(hostProofMessage(message)), key.privateKey).toString('base64url'),
+          signature: sign(null, Buffer.from(hostProofMessage(message)), key.privateKey).toString(
+            'base64url'
+          ),
           ...(mode === 'reset' ? { reset: true } : {})
         }
       },
@@ -263,7 +275,11 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
     path: string,
     totp = freshCode(person)
   ): Promise<Response> =>
-    sendJson(path, { totp }, { cookie: session.cookie, 'x-kairo-csrf': session.csrf, origin: ORIGIN })
+    sendJson(
+      path,
+      { totp },
+      { cookie: session.cookie, 'x-kairo-csrf': session.csrf, origin: ORIGIN }
+    )
 
   const addPerson = async (email: string, team: string | null): Promise<Person> => {
     const secret = generateTotpSecret()
@@ -290,7 +306,9 @@ export async function startTwoTeamsWorld(databaseUrl: string) {
     addPerson,
     /** Empties the service and forgets its limits. */
     reset: async (): Promise<void> => {
-      await db.query('TRUNCATE accounts, teams, audit_events, server_sign_in_requests, github_app_settings RESTART IDENTITY CASCADE')
+      await db.query(
+        'TRUNCATE accounts, teams, audit_events, server_sign_in_requests, github_app_settings RESTART IDENTITY CASCADE'
+      )
       clock = Date.now()
       app = buildApp()
     },

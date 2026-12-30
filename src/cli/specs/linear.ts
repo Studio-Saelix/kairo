@@ -211,9 +211,9 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'kairo linear comment add ENG-123 --body "Implementation is ready for review."',
-      'kairo linear comment add --current --body-file - --json'
+      'kairo linear comment add --current --body-file <path> --json'
     ],
-    notes: ['Use --body-file - to read multiline comment bodies from stdin.']
+    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
   },
   {
     path: ['linear', 'comment', 'edit'],
@@ -224,7 +224,7 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     positionalArgs: ['id'],
     examples: [
       'kairo linear comment edit <commentId> --body "Updated: ready for review."',
-      'kairo linear comment edit <commentId> --body-file - --json'
+      'kairo linear comment edit <commentId> --body-file <path> --json'
     ],
     notes: [
       'Comment ids come from `comment add` output or `kairo linear issue <id> --comments --json`.',
@@ -282,8 +282,8 @@ export const LINEAR_COMMAND_SPECS: CommandSpec[] = [
     repeatableFlags: ['label'],
     examples: [
       'kairo linear create --title "Investigate flaky login" --team ENG --project "Launch"',
-      'kairo linear create --title "Follow-up bug" --parent-current --body-file - --json'
+      'kairo linear create --title "Follow-up bug" --parent-current --body-file <path> --json'
     ],
-    notes: ['Use --body-file - to read multiline issue bodies from stdin.']
+    notes: ['Put multiline or non-ASCII text in a UTF-8 file; --body-file - reads stdin.']
   }
 ]

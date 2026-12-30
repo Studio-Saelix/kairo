@@ -68,7 +68,11 @@ function Fields({ tool, places }: { tool: IssueTool; places: ConsolePlaces }): R
 }
 
 function InTool({ tool }: { tool: IssueTool }): ReactNode {
-  const reading = useReading(tool.machineId, { do: 'places.open', tool: tool.id }, ({ places }) => places)
+  const reading = useReading(
+    tool.machineId,
+    { do: 'places.open', tool: tool.id },
+    ({ places }) => places
+  )
   return (
     <>
       <AwayNote machineId={tool.machineId} isHeld={false} />

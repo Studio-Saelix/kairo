@@ -8,7 +8,7 @@ import {
   consoleDeliveryResult,
   refusedBecause,
   type ConsoleOutcome
-} from './console-action-outcome'
+} from '../lib/console-action-outcome'
 
 const CALLER = 'console:actions'
 const DONE = 'done'
@@ -29,7 +29,7 @@ export async function runOnce(
   work: () => Promise<ConsoleOutcome>
 ): Promise<ConnectorDeliveryResult> {
   const receipt = receiptOf(deliveryId, action)
-  const { disposition } = db.beginMutationReceipt(receipt)
+  const { disposition } = db.mutationReceipts.beginMutationReceipt(receipt)
   if (disposition === 'completed') {
     return consoleDeliveryResult({ ok: true })
   }
@@ -45,10 +45,10 @@ export async function runOnce(
     outcome = refusedBecause('failed')
   }
   if (outcome.ok) {
-    db.completeMutationReceipt({ ...receipt, receipt: DONE })
+    db.mutationReceipts.completeMutationReceipt({ ...receipt, receipt: DONE })
   } else {
     // A refusal changed nothing, so asking again is safe.
-    db.discardPendingMutationReceipt(CALLER, deliveryId)
+    db.mutationReceipts.discardPendingMutationReceipt(CALLER, deliveryId)
   }
   return consoleDeliveryResult(outcome)
 }

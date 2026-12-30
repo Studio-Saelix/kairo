@@ -492,7 +492,7 @@ describe('objective acceptance defects', () => {
         message: expect.stringContaining('attempt_retirement_failed')
       })
     )
-    expect(context.db.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.status).toBe('pending')
 
     // The marker is recoverable: resume retries the retirement before any next issue can start.
     retireAttempt.mockResolvedValueOnce({

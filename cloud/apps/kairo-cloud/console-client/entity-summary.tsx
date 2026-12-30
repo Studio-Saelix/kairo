@@ -1,11 +1,29 @@
 import type { ReactNode } from 'react'
-import { hostLabel, hostState, machineLabel, type ConsoleData, type WorkEntry } from './console-data.js'
+import {
+  hostLabel,
+  hostState,
+  machineLabel,
+  type ConsoleData,
+  type WorkEntry
+} from './console-data.js'
 import type { IconName, Tone } from './console-icons.js'
 import type { Target } from './console-routes.js'
 import { agentName, ago, formatClock, formatDay, spelled } from './console-text.js'
 import type { PreviewEntity } from './entity-mention.js'
 import { pullRequestFacts, standing } from './pull-requests.js'
-import { blockerOf, botsOf, findWork, hostWord, isClosed, openIn, openWorkOf, shortKey, stamp, tasksOf, toolOf } from './work-data.js'
+import {
+  blockerOf,
+  botsOf,
+  findWork,
+  hostWord,
+  isClosed,
+  openIn,
+  openWorkOf,
+  shortKey,
+  stamp,
+  tasksOf,
+  toolOf
+} from './work-data.js'
 import { StageAndSpan, Story } from './work-parts.js'
 import { currentStage, lastStage } from './work-stages.js'
 import { leadOf, leadState, projectOf, topOf, waitersOf } from './work-story.js'
@@ -34,7 +52,9 @@ export type EntitySummary = Readonly<{
   freshness: Readonly<{ tone: Tone; text: string }>
 }>
 
-export const ENTITY_KINDS: Readonly<Record<PreviewEntity['kind'], { label: string; icon: IconName }>> = {
+export const ENTITY_KINDS: Readonly<
+  Record<PreviewEntity['kind'], { label: string; icon: IconName }>
+> = {
   host: { label: 'Host', icon: 'hosts' },
   bot: { label: 'Bot', icon: 'bots' },
   work: { label: 'Work', icon: 'board' },
@@ -92,7 +112,10 @@ function relatedWork(data: ConsoleData, entry: WorkEntry, word: string): Related
 }
 
 /** The bot that has it now, or had it last. */
-function botOn(data: ConsoleData, entry: WorkEntry): (Related & { bot: EntitySummary['bot'] }) | undefined {
+function botOn(
+  data: ConsoleData,
+  entry: WorkEntry
+): (Related & { bot: EntitySummary['bot'] }) | undefined {
   const { machineId, botId, state } = leadOf(data, entry)
   const view = botsOf(data).find((bot) => bot.machineId === machineId && bot.id === botId)
   return (
@@ -139,14 +162,18 @@ function workSummary(data: ConsoleData, entry: WorkEntry): EntitySummary {
     title: entry.title,
     state: leadState(data, entry),
     line: <Story entry={entry} />,
-    ...(stage === undefined ? {} : { stages: { at: stage, last: lastStage(data, entry) ?? stage } }),
+    ...(stage === undefined
+      ? {}
+      : { stages: { at: stage, last: lastStage(data, entry) ?? stage } }),
     facts: [
       ['Stage', stage === undefined ? UNREPORTED : <StageAndSpan key="stage" entry={entry} />],
       ['Project', projectOf(data, entry) ?? UNREPORTED]
     ],
     related: [
       lead ?? NOBODY,
-      ...(first === undefined || first.id === entry.id ? [] : [relatedWork(data, first, 'Goes first')]),
+      ...(first === undefined || first.id === entry.id
+        ? []
+        : [relatedWork(data, first, 'Goes first')]),
       ...(waiter === undefined
         ? []
         : [
@@ -205,7 +232,11 @@ function issueSummary(data: ConsoleData, entry: WorkEntry): EntitySummary | null
   }
 }
 
-function pullRequestSummary(data: ConsoleData, entry: WorkEntry, url: string): EntitySummary | null {
+function pullRequestSummary(
+  data: ConsoleData,
+  entry: WorkEntry,
+  url: string
+): EntitySummary | null {
   const pr = entry.pullRequests?.find((one) => one.url === url)
   if (pr === undefined) {
     return null
@@ -224,7 +255,10 @@ function pullRequestSummary(data: ConsoleData, entry: WorkEntry, url: string): E
     freshness:
       pr.readAt === undefined
         ? { tone: 'away', text: 'Not read from GitHub yet' }
-        : { tone: 'good', text: `GitHub, read by ${machineLabel(data, entry.machineId)} ${ago(stamp(pr.readAt))}` }
+        : {
+            tone: 'good',
+            text: `GitHub, read by ${machineLabel(data, entry.machineId)} ${ago(stamp(pr.readAt))}`
+          }
   }
 }
 
@@ -234,9 +268,12 @@ function hostSummary(data: ConsoleData, machineId: string): EntitySummary | null
     return null
   }
   const bots = botsOf(data).filter((bot) => bot.machineId === machineId)
-  const working = bots.filter(({ tone, word }) => tone === 'working' || word === 'Was working').length
+  const working = bots.filter(
+    ({ tone, word }) => tone === 'working' || word === 'Was working'
+  ).length
   const isAway = hostState(host) === 'offline'
-  const held = data.deliveries.body?.machines.find((entry) => entry.machineId === machineId)?.openCount ?? 0
+  const held =
+    data.deliveries.body?.machines.find((entry) => entry.machineId === machineId)?.openCount ?? 0
   return {
     title: hostLabel(host),
     state: HOST_STATES[hostState(host)],
@@ -251,7 +288,10 @@ function hostSummary(data: ConsoleData, machineId: string): EntitySummary | null
       : {}),
     facts: [
       ['Kairo', host.orcaVersion ?? UNREPORTED],
-      ['Bots', `${bots.length}, ${working} ${isAway ? (working === 1 ? 'was ' : 'were ') : ''}working`],
+      [
+        'Bots',
+        `${bots.length}, ${working} ${isAway ? (working === 1 ? 'was ' : 'were ') : ''}working`
+      ],
       ...(host.ownerName === null ? [] : [['Connected by', host.ownerName] as const])
     ],
     related: bots.slice(0, MOST_BOTS).map(({ id, name, tone, word }) => ({
@@ -299,7 +339,9 @@ function botSummary(data: ConsoleData, machineId: string, botId: string): Entity
               word: host.state.tone === 'away' ? 'Away' : host.state.word
             }
           ]),
-      ...(now === undefined ? [] : [{ label: UNREPORTED, tone: 'todo', word: 'Gets it next' } as const])
+      ...(now === undefined
+        ? []
+        : [{ label: UNREPORTED, tone: 'todo', word: 'Gets it next' } as const])
     ],
     open: { label: 'Open' },
     bot: { machineId, id: botId, name },

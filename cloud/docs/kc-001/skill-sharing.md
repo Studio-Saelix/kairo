@@ -18,16 +18,16 @@ The installer also accepts a legacy `manifest.json` plus `skill/<path>`, so both
 
 ## Limits
 
-| Limit | Value | Enforced |
-|---|---|---|
-| Compressed bytes | 40 MiB | upload, finalize, download |
-| Decompressed tar stream | 40 MiB | finalize, streaming |
-| Bundle payload after extraction | 32 MiB | finalize |
-| Per file | 4 MiB | finalize |
-| Files across skills | 512 | finalize |
-| Manifest JSON | 1 MiB | finalize |
-| Upload policy | 15 min, single use | mint and finalize |
-| Download grant | 5 min, one object | mint |
+| Limit                           | Value              | Enforced                   |
+| ------------------------------- | ------------------ | -------------------------- |
+| Compressed bytes                | 40 MiB             | upload, finalize, download |
+| Decompressed tar stream         | 40 MiB             | finalize, streaming        |
+| Bundle payload after extraction | 32 MiB             | finalize                   |
+| Per file                        | 4 MiB              | finalize                   |
+| Files across skills             | 512                | finalize                   |
+| Manifest JSON                   | 1 MiB              | finalize                   |
+| Upload policy                   | 15 min, single use | mint and finalize          |
+| Download grant                  | 5 min, one object  | mint                       |
 
 2,048 is an observation limit on source trees, not an install limit. The server enforces every number independently while streaming; it never trusts the client's counts or digest.
 
@@ -35,21 +35,21 @@ The installer also accepts a legacy `manifest.json` plus `skill/<path>`, so both
 
 Owner routes carry the Cloud access token. Ids match `^[A-Za-z0-9_-]{1,128}$`. JSON bodies answer 2xx other than 204; `204` means no body.
 
-| # | Method and path | Auth | Body | Response |
-|---|---|---|---|---|
-| 1 | `POST /v1/skill-packages/uploads` | owner | `{expectedArchiveSha256, expectedCompressedBytes}` | `{upload:{id, policy:{url, fields, expiresAt}}}` |
-| 2 | `POST <policy.url>` | signed fields | multipart, `file` last, filename `package.tar.gz`, type `application/vnd.orca.skill+tar+gzip` | 2xx |
-| 3 | `POST /v1/skill-packages/uploads/{uploadId}/finalize` | owner | `{releaseNotes}` (10,000 chars) | `{version}` |
-| 4 | `POST /v1/skill-packages/{packageId}/shares` | owner | `{pinnedVersionId?}` | `{share:{id,url}}` |
-| 5 | `GET /v1/skill-packages/{packageId}` | owner | none | `{package}` |
-| 6 | `GET /v1/skill-packages/by-name/{name}` | owner | none | `{package:{id}}`; 404 means free |
-| 7 | `POST /v1/skill-packages/{packageId}/versions/{versionId}/download-grants` | owner | `{installTarget?}` | `{grant:{url,expiresAt}, version}` |
-| 8 | `GET /v1/skill-shares/{shareId}` | anonymous | none | `{share:{id,version}}` |
-| 9 | `POST /v1/skill-shares/{shareId}/download-grants` | anonymous | `{versionId?, installTarget?}` | same as 7 |
-| 10 | `GET /v1/skill-shares` | owner | none | `{shares[]}` |
-| 11 | `DELETE /v1/skill-shares/{shareId}` | owner | none | 204 |
-| 12 | `DELETE /v1/skill-packages/{packageId}` | owner | none | 204 |
-| 13 | `GET <grant.url>` | signed | none | archive bytes |
+| #   | Method and path                                                            | Auth          | Body                                                                                          | Response                                         |
+| --- | -------------------------------------------------------------------------- | ------------- | --------------------------------------------------------------------------------------------- | ------------------------------------------------ |
+| 1   | `POST /v1/skill-packages/uploads`                                          | owner         | `{expectedArchiveSha256, expectedCompressedBytes}`                                            | `{upload:{id, policy:{url, fields, expiresAt}}}` |
+| 2   | `POST <policy.url>`                                                        | signed fields | multipart, `file` last, filename `package.tar.gz`, type `application/vnd.orca.skill+tar+gzip` | 2xx                                              |
+| 3   | `POST /v1/skill-packages/uploads/{uploadId}/finalize`                      | owner         | `{releaseNotes}` (10,000 chars)                                                               | `{version}`                                      |
+| 4   | `POST /v1/skill-packages/{packageId}/shares`                               | owner         | `{pinnedVersionId?}`                                                                          | `{share:{id,url}}`                               |
+| 5   | `GET /v1/skill-packages/{packageId}`                                       | owner         | none                                                                                          | `{package}`                                      |
+| 6   | `GET /v1/skill-packages/by-name/{name}`                                    | owner         | none                                                                                          | `{package:{id}}`; 404 means free                 |
+| 7   | `POST /v1/skill-packages/{packageId}/versions/{versionId}/download-grants` | owner         | `{installTarget?}`                                                                            | `{grant:{url,expiresAt}, version}`               |
+| 8   | `GET /v1/skill-shares/{shareId}`                                           | anonymous     | none                                                                                          | `{share:{id,version}}`                           |
+| 9   | `POST /v1/skill-shares/{shareId}/download-grants`                          | anonymous     | `{versionId?, installTarget?}`                                                                | same as 7                                        |
+| 10  | `GET /v1/skill-shares`                                                     | owner         | none                                                                                          | `{shares[]}`                                     |
+| 11  | `DELETE /v1/skill-shares/{shareId}`                                        | owner         | none                                                                                          | 204                                              |
+| 12  | `DELETE /v1/skill-packages/{packageId}`                                    | owner         | none                                                                                          | 204                                              |
+| 13  | `GET <grant.url>`                                                          | signed        | none                                                                                          | archive bytes                                    |
 
 Version fields the client reads: `packageId`, `versionId`, `name`, `description`, `packageDigest`, `archiveSha256`, `compressedBytes`, `createdAt`, `releaseNotes`, and the **full manifest**. Package fields: `id`, `name`, `description`, `createdAt`, `canManage`, `versions[]`, and optional `management.shares[]`. Share fields: `id`, `url`, `packageId`, `name`, `description`, `createdAt`, optional `expiresAt`.
 
@@ -57,15 +57,15 @@ Versions are ordered newest first with a stable tie-break; the newest active sha
 
 ### Errors
 
-| Condition | Code the client understands |
-|---|---|
-| Name taken | `skill_package_name_taken` (mapped to "rename your skill") |
-| Compressed size | `skill_package_compressed_size_limit` |
-| Expanded size | `skill_package_expanded_size_limit` |
-| Total size | `skill_package_total_size_limit` |
-| Storage quota | `skill_package_storage_quota_exceeded` |
-| Grant target moved | `409` with a code, client re-previews |
-| Any inactive share or missing package | identical `404` with a code |
+| Condition                             | Code the client understands                                |
+| ------------------------------------- | ---------------------------------------------------------- |
+| Name taken                            | `skill_package_name_taken` (mapped to "rename your skill") |
+| Compressed size                       | `skill_package_compressed_size_limit`                      |
+| Expanded size                         | `skill_package_expanded_size_limit`                        |
+| Total size                            | `skill_package_total_size_limit`                           |
+| Storage quota                         | `skill_package_storage_quota_exceeded`                     |
+| Grant target moved                    | `409` with a code, client re-previews                      |
+| Any inactive share or missing package | identical `404` with a code                                |
 
 Every 404 carries a code. Route 6 is the one place a 404 is a normal answer and means the name is free. Owner routes answer 401 or 403; the client maps those to "reconnect your account". Anything else becomes "could not publish", so a refusal without a code is a support ticket.
 
@@ -81,13 +81,13 @@ Publication is bound to the token subject. No `relayHostId`-style client claim i
 
 New `skill_*` tables; the artifacts table is the wrong shape (one blob, fixed slug, mandatory expiry).
 
-| Table | Core columns |
-|---|---|
-| `skill_packages` | `id`, `account_id`, `name`, `description`, `created_at`, `deleted_at`; at most one live row per `(account_id, name)` |
+| Table                    | Core columns                                                                                                                                                                      |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `skill_packages`         | `id`, `account_id`, `name`, `description`, `created_at`, `deleted_at`; at most one live row per `(account_id, name)`                                                              |
 | `skill_package_versions` | `id`, `package_id`, `archive_sha256`, `compressed_bytes`, `package_digest`, `manifest jsonb`, `release_notes`, `storage_key`, `created_at`; unique `(package_id, archive_sha256)` |
-| `skill_package_uploads` | `id`, `account_id`, `expected_sha256`, `expected_bytes`, `quarantine_key`, `expires_at`, `state`, `failure_code` |
-| `skill_shares` | `id`, `package_id`, `pinned_version_id`, `created_at`, `revoked_at`, `url` |
-| `skill_idempotency` | `(account_id, key)` to request hash and resource ref |
+| `skill_package_uploads`  | `id`, `account_id`, `expected_sha256`, `expected_bytes`, `quarantine_key`, `expires_at`, `state`, `failure_code`                                                                  |
+| `skill_shares`           | `id`, `package_id`, `pinned_version_id`, `created_at`, `revoked_at`, `url`                                                                                                        |
+| `skill_idempotency`      | `(account_id, key)` to request hash and resource ref                                                                                                                              |
 
 Blobs live under a dedicated prefix of the existing artifacts volume, content-addressed by `archive_sha256`, with a quarantine prefix for pending uploads. A blob is deleted only when no live version references it. Package delete revokes its shares first, then sweeps the blob. Removed ids are tombstoned and never reused.
 

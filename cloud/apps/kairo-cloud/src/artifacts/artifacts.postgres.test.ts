@@ -50,6 +50,7 @@ function p256Material(): string {
   return privateKey.export({ format: 'der', type: 'pkcs8' }).toString('base64')
 }
 
+// oxlint-disable-next-line typescript/no-explicit-any -- SAFETY: test JSON payloads are asserted through these dynamic records.
 type Json = Record<string, any>
 
 describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
@@ -94,17 +95,20 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     })
 
   // app.request() does not add a Host header, so tests set the one a proxy would forward.
-  const withHost = (host: string, init: RequestInit = {}): RequestInit => ({
-    ...init,
-    headers: { host, ...((init.headers as Record<string, string> | undefined) ?? {}) }
-  })
+  const withHost = (host: string, init: RequestInit = {}): RequestInit => {
+    const headers: Record<string, string> = {}
+    if (init.headers) {
+      Object.assign(headers, init.headers)
+    }
+    headers.host = host
+    return { ...init, headers }
+  }
 
   const api = async (
     target: ReturnType<typeof createApp>,
     path: string,
     init: RequestInit = {}
-  ): Promise<Response> =>
-    target.request(new URL(path, ISSUER), withHost('127.0.0.1:8080', init))
+  ): Promise<Response> => target.request(new URL(path, ISSUER), withHost('127.0.0.1:8080', init))
 
   const page = async (slug: string, query = ''): Promise<Response> =>
     app.request(new URL(`/a/${slug}${query}`, PUBLIC), withHost('127.0.0.1:8081'))
@@ -216,14 +220,20 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       blobs
     }
     // The suite exercises behaviour, not the hour budget; the limit tests build their own app.
-    app = appWith({ writeLimitPerHour: 10_000, readLimitPerHour: 10_000, maxArtifactsPerAccount: 1_000 })
+    app = appWith({
+      writeLimitPerHour: 10_000,
+      readLimitPerHour: 10_000,
+      maxArtifactsPerAccount: 1_000
+    })
   }, 60_000)
 
   afterAll(async () => {
     await db?.close()
     await admin?.query(`DROP SCHEMA IF EXISTS ${schema} CASCADE`)
     await admin?.close()
-    if (root !== undefined) await rm(root, { recursive: true, force: true })
+    if (root !== undefined) {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   beforeEach(async () => {
@@ -306,8 +316,15 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     // Only the hash is stored, so the retry minted a new token; the original was never delivered.
     expect(replayBody.editToken).not.toBe(first.editToken)
     expect(
-      (await put(app, tokenA, replayBody.editToken as string, replayBody.artifact.slug as string, html('<p>replayed</p>')))
-        .status
+      (
+        await put(
+          app,
+          tokenA,
+          replayBody.editToken as string,
+          replayBody.artifact.slug as string,
+          html('<p>replayed</p>')
+        )
+      ).status
     ).toBe(200)
     const rows = await db.query('SELECT count(*)::int AS n FROM artifacts')
     expect(rows.rows[0]?.n).toBe(1)
@@ -323,9 +340,18 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       db,
       expectedMigration: latestVersion(loadMigrations()),
       logger: silent,
-      artifacts: createArtifactRoutes({ ...deps, editTokenSecret: randomBytes(32) } as ArtifactServiceDeps)
+      artifacts: createArtifactRoutes({
+        ...deps,
+        editTokenSecret: randomBytes(32)
+      } as ArtifactServiceDeps)
     })
-    const updated = await put(rotated, tokenA, created.editToken as string, slug, html('<p>after rotation</p>'))
+    const updated = await put(
+      rotated,
+      tokenA,
+      created.editToken as string,
+      slug,
+      html('<p>after rotation</p>')
+    )
     expect(updated.status).toBe(200)
     expect(await (await page(slug)).text()).toContain('after rotation')
   })
@@ -366,7 +392,9 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       const response = await list(app, tokenA, cursor)
       expect(response.status).toBe(200)
       const body = (await response.json()) as Json
-      if (body.nextCursor !== undefined) expect(body.artifacts).toHaveLength(50)
+      if (body.nextCursor !== undefined) {
+        expect(body.artifacts).toHaveLength(50)
+      }
       seen.push(...body.artifacts.map((item: Json) => item.artifact.slug as string))
       cursor = body.nextCursor as string | undefined
       pages += 1
@@ -447,9 +475,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     const oversized = await post(app, tokenA, html('a'.repeat(10 * 1024 * 1024 + 1)))
     expect(oversized.status).toBe(413)
     expect(await oversized.json()).toEqual({ code: 'content_too_large' })
-    expect(
-      ((await (await list(app, tokenA)).json()) as Json).artifacts
-    ).toEqual([])
+    expect(((await (await list(app, tokenA)).json()) as Json).artifacts).toEqual([])
 
     const hugeRequest = await api(app, '/v1/artifacts', {
       method: 'POST',
@@ -497,10 +523,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(plain.headers.get('content-security-policy')).toBe(ARTIFACT_PAGE_CSP)
 
     // Artifact HTML is never served from the identity origin (the auth cookie is Path=/).
-    const sameOrigin = await app.request(
-      new URL(`/a/${slug}`, ISSUER),
-      withHost('127.0.0.1:8080')
-    )
+    const sameOrigin = await app.request(new URL(`/a/${slug}`, ISSUER), withHost('127.0.0.1:8080'))
     expect(sameOrigin.status).toBe(404)
     const apiOnPublicHost = await app.request(
       new URL('/v1/artifacts', PUBLIC),
@@ -533,9 +556,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     )
     expect(pageOnArtifactsHost.status).toBe(200)
     expect(
-      (
-        await gated.request(new URL(`/a/${slug}`, ISSUER), withHost('127.0.0.1:8080'))
-      ).status
+      (await gated.request(new URL(`/a/${slug}`, ISSUER), withHost('127.0.0.1:8080'))).status
     ).toBe(404)
 
     // No Host and no trusted forwarded host is a miss in both directions, never an implicit identity.
@@ -543,11 +564,10 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(headerlessPage.status).toBe(404)
     expect(await headerlessPage.json()).toEqual({ code: 'artifact_not_found' })
     expect(
-      (await gated.request(new URL('/v1/artifacts', ISSUER), { headers: authHeaders(tokenA) })).status
+      (await gated.request(new URL('/v1/artifacts', ISSUER), { headers: authHeaders(tokenA) }))
+        .status
     ).toBe(404)
-    expect(
-      (await gated.request(new URL('/v1/desktop/auth/authorize', ISSUER))).status
-    ).toBe(404)
+    expect((await gated.request(new URL('/v1/desktop/auth/authorize', ISSUER))).status).toBe(404)
 
     // A third hostname pointed at the same process reaches neither surface.
     expect(
@@ -575,10 +595,9 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
       headers: { 'x-forwarded-host': '127.0.0.1:8080' }
     })
     expect(forwardedWrongHost.status).toBe(404)
-    const forwardedIdentity = await tunnel.request(
-      new URL('/v1/desktop/auth/authorize', ISSUER),
-      { headers: { 'x-forwarded-host': '127.0.0.1:8080' } }
-    )
+    const forwardedIdentity = await tunnel.request(new URL('/v1/desktop/auth/authorize', ISSUER), {
+      headers: { 'x-forwarded-host': '127.0.0.1:8080' }
+    })
     expect(forwardedIdentity.status).toBe(200)
 
     // With no trusted proxy configured, the same header is caller-controlled and ignored.
@@ -605,8 +624,9 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(rendered).not.toContain('onerror')
     expect(rendered).not.toContain('javascript:')
 
-    const raw = (await (await post(app, tokenA, html('<p onclick="x()">x</p><script>x()</script>')))
-      .json()) as Json
+    const raw = (await (
+      await post(app, tokenA, html('<p onclick="x()">x</p><script>x()</script>'))
+    ).json()) as Json
     const rawPage = await (await page(raw.artifact.slug as string)).text()
     expect(rawPage).not.toContain('onclick')
     expect(rawPage).not.toContain('<script')
@@ -614,9 +634,10 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
 
   it('answers 410 for an expired link and 404 for a deleted one, while the owner can still delete', async () => {
     const expired = (await (await post(app, tokenA, html('<p>old</p>'))).json()) as Json
-    await db.query(`UPDATE artifacts SET expires_at = now() - interval '1 minute' WHERE slug = $1`, [
-      expired.artifact.slug
-    ])
+    await db.query(
+      `UPDATE artifacts SET expires_at = now() - interval '1 minute' WHERE slug = $1`,
+      [expired.artifact.slug]
+    )
     const expiredPage = await page(expired.artifact.slug as string)
     expect(expiredPage.status).toBe(410)
     expect(await expiredPage.json()).toEqual({ code: 'artifact_expired' })
@@ -674,15 +695,7 @@ describe.skipIf(!databaseUrl)('artifacts against PostgreSQL', () => {
     expect(Number(third.headers.get('retry-after'))).toBeGreaterThan(0)
     const body = (await third.json()) as Json
     expect(Object.keys(body).sort()).toEqual(
-      [
-        'code',
-        'limit',
-        'message',
-        'resetAt',
-        'retryAfterSeconds',
-        'scope',
-        'windowSeconds'
-      ].sort()
+      ['code', 'limit', 'message', 'resetAt', 'retryAfterSeconds', 'scope', 'windowSeconds'].sort()
     )
     expect(body).toMatchObject({
       code: 'artifact_rate_limited',

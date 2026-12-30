@@ -1,7 +1,8 @@
 import type { SFTPWrapper } from 'ssh2'
 
-import type { AgentHookInstallStatus } from '../../shared/agent-hook-listener/configuration/agent-hook-types'
-import { applicationAgentHookRemotePath } from '../../shared/app-lifecycle/identity/application-home'
+import type { AgentHookInstallStatus } from '#shared/agent-hook-listener/configuration/agent-hook-types'
+import { errorMessage } from '#shared/errors/error-message'
+import { applicationAgentHookRemotePath } from '#shared/app-lifecycle/identity/application-home'
 import { wrapPosixHookCommand } from '../agent-hooks/installation/commands/posix-hook-command'
 import {
   readHooksJsonRemote,
@@ -65,6 +66,6 @@ export async function installRemoteGrokHook(
       detail: null
     }
   } catch (error) {
-    return status(configPath, error instanceof Error ? error.message : String(error))
+    return status(configPath, errorMessage(error))
   }
 }

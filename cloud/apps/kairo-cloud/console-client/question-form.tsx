@@ -80,7 +80,9 @@ export function QuestionForm({
       const words = String(form.get(`words-${index}`) ?? '').trim()
       const picked = form.getAll(`pick-${index}`).map(Number)
       // Where only one answer counts, their own words are it.
-      return words === '' ? { options: picked } : { options: part?.multi ? picked : [], text: words }
+      return words === ''
+        ? { options: picked }
+        : { options: part?.multi ? picked : [], text: words }
     })
     if (answers.some((answer) => answer.options.length === 0 && !('text' in answer))) {
       complain(parts.length > 1 ? 'Answer each question first.' : 'Pick an answer, or write one.')
@@ -104,8 +106,12 @@ export function QuestionForm({
         <form onSubmit={(event) => void submit(event)} aria-busy={isBusy}>
           {(parts.length > 0 ? parts : [null]).map((part, index) => (
             <fieldset key={part?.prompt ?? 'answer'}>
-              <legend className={parts.length < 2 ? 'visually-hidden' : undefined}>{part?.prompt ?? 'Your answer'}</legend>
-              {part !== null && part.options.length > 0 && <Options part={part} name={`pick-${index}`} />}
+              <legend className={parts.length < 2 ? 'visually-hidden' : undefined}>
+                {part?.prompt ?? 'Your answer'}
+              </legend>
+              {part !== null && part.options.length > 0 && (
+                <Options part={part} name={`pick-${index}`} />
+              )}
               <label className="field">
                 {part !== null && part.options.length > 0 ? 'Or in your own words' : 'Your answer'}
                 <textarea name={`words-${index}`} rows={2} maxLength={8000} />

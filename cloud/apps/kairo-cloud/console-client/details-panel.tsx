@@ -4,7 +4,13 @@ import { AutomationDetails } from './automations-page.js'
 import { NewAutomation } from './automation-form.js'
 import { BotLine } from './bot-line.js'
 import { BotSettings } from './bot-settings.js'
-import { DeliveryState, InstallationState, Moment, hostAbout, installationAbout } from './cloud-parts.js'
+import {
+  DeliveryState,
+  InstallationState,
+  Moment,
+  hostAbout,
+  installationAbout
+} from './cloud-parts.js'
 import {
   artifactLabel,
   deliveryKey,
@@ -21,7 +27,14 @@ import {
   type Trigger
 } from './console-data.js'
 import { Icon } from './console-icons.js'
-import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
+import {
+  agentName,
+  count,
+  formatBytes,
+  formatUntil,
+  platformName,
+  readableKind
+} from './console-text.js'
 import { Fact, Facts } from './page-parts.js'
 import { IssuePanel } from './issue-panel.js'
 import { NewIssue } from './new-issue.js'
@@ -35,20 +48,32 @@ function rulePlaces(trigger: Trigger): string {
     ? trigger.rule.in.filter((place): place is string => typeof place === 'string')
     : []
   const people = typeof trigger.rule.fromCount === 'number' ? trigger.rule.fromCount : 0
-  const where = places.length === 0 ? 'Anywhere' : places.map((place) => place.split('/').at(-1)).join(', ')
+  const where =
+    places.length === 0 ? 'Anywhere' : places.map((place) => place.split('/').at(-1)).join(', ')
   return people === 0 ? where : `${where}, from ${count(people, 'person', 'people')}`
 }
 
-function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; triggers: Trigger[] }): ReactNode {
+function HostDetails({
+  host,
+  bots,
+  triggers
+}: {
+  host: Host
+  bots: Bot[]
+  triggers: Trigger[]
+}): ReactNode {
   const { data } = useConsole()
   const queue = data.deliveries.body?.machines.find((entry) => entry.machineId === host.machineId)
-  const tools = data.work.body?.hosts.find((entry) => entry.machineId === host.machineId)?.tools ?? null
+  const tools =
+    data.work.body?.hosts.find((entry) => entry.machineId === host.machineId)?.tools ?? null
   return (
     <>
       <Facts>
         <Fact label="System">{platformName(host.platform)}</Fact>
         {host.orcaVersion !== null && <Fact label="Kairo version">{host.orcaVersion}</Fact>}
-        {tools !== null && <Fact label="Project tools">{tools.map(({ name }) => name).join(', ') || 'None'}</Fact>}
+        {tools !== null && (
+          <Fact label="Project tools">{tools.map(({ name }) => name).join(', ') || 'None'}</Fact>
+        )}
         {host.ownerName !== null && <Fact label="Owner">{host.ownerName}</Fact>}
         <Fact label="Last asked">
           <Moment at={host.lastHeardAt} />
@@ -59,7 +84,9 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
         {queue !== undefined && (
           <>
             <Fact label="Open deliveries">{queue.openCount}</Fact>
-            {queue.expiredLast24h > 0 && <Fact label="Expired in 24 h">{queue.expiredLast24h}</Fact>}
+            {queue.expiredLast24h > 0 && (
+              <Fact label="Expired in 24 h">{queue.expiredLast24h}</Fact>
+            )}
           </>
         )}
         {host.revokedAt !== null && (
@@ -89,7 +116,9 @@ function HostDetails({ host, bots, triggers }: { host: Host; bots: Bot[]; trigge
         </section>
       )}
       {(bots.length > 0 || triggers.length > 0) && (
-        <p className="muted note">Bots and rules are copied from the host when it last connected.</p>
+        <p className="muted note">
+          Bots and rules are copied from the host when it last connected.
+        </p>
       )}
       {hostState(host) !== 'revoked' && (
         <StepUpForm
@@ -123,8 +152,8 @@ function AddComputer(): ReactNode {
         </li>
       </ul>
       <p className="muted note">
-        Each one joins only after you approve it with your authenticator code. Connecting two computers in Kairo doesn’t
-        add either of them here.
+        Each one joins only after you approve it with your authenticator code. Connecting two
+        computers in Kairo doesn’t add either of them here.
       </p>
     </>
   )
@@ -154,7 +183,9 @@ function InstallationDetails({ installation }: { installation: Installation }): 
           </ul>
         </section>
       )}
-      <p className="muted note">GitHub decides which repositories Kairo sees, and whether it is suspended.</p>
+      <p className="muted note">
+        GitHub decides which repositories Kairo sees, and whether it is suspended.
+      </p>
     </>
   )
 }
@@ -187,7 +218,9 @@ function DeliveryDetails({ delivery }: { delivery: Delivery }): ReactNode {
           <code>{delivery.conversationKey}</code>
         </Fact>
       </Facts>
-      <p className="muted note">What the event contains and what the host answered are never shown here.</p>
+      <p className="muted note">
+        What the event contains and what the host answered are never shown here.
+      </p>
     </>
   )
 }
@@ -211,7 +244,9 @@ function ArtifactDetails({ artifact }: { artifact: Artifact }): ReactNode {
         <Fact label="Version">{artifact.currentVersion}</Fact>
         <Fact label="Size">{formatBytes(artifact.byteSize)}</Fact>
         <Fact label="Type">{artifact.sourceContentType}</Fact>
-        {artifact.originalFileName !== null && <Fact label="File">{artifact.originalFileName}</Fact>}
+        {artifact.originalFileName !== null && (
+          <Fact label="File">{artifact.originalFileName}</Fact>
+        )}
       </Facts>
       <p className="muted note">Anyone with the link can open this page.</p>
       <StepUpForm
@@ -236,7 +271,9 @@ function useOpened(selection: Selection): Opened | null {
       return null
     case 'automation': {
       const entry = findAutomation(data, selection.machineId, selection.id)
-      return entry === undefined ? null : { title: entry.title, about: '', body: <AutomationDetails entry={entry} /> }
+      return entry === undefined
+        ? null
+        : { title: entry.title, about: '', body: <AutomationDetails entry={entry} /> }
     }
     case 'new-automation':
       return {
@@ -249,13 +286,21 @@ function useOpened(selection: Selection): Opened | null {
       const pr = entry?.pullRequests?.find(({ url }) => url === selection.url)
       return entry === undefined || pr === undefined
         ? null
-        : { title: pr.title ?? pr.ref, about: pr.ref, body: <PullPanel entry={entry} url={pr.url} /> }
+        : {
+            title: pr.title ?? pr.ref,
+            about: pr.ref,
+            body: <PullPanel entry={entry} url={pr.url} />
+          }
     }
     case 'new-pull': {
       const entry = findWork(data, selection.machineId, selection.workId)
       return entry === undefined
         ? null
-        : { title: 'New pull request', about: `For ${entry.title}`, body: <NewPull entry={entry} /> }
+        : {
+            title: 'New pull request',
+            about: `For ${entry.title}`,
+            body: <NewPull entry={entry} />
+          }
     }
     case 'issue': {
       const entry = findWork(data, selection.machineId, selection.workId)
@@ -269,7 +314,11 @@ function useOpened(selection: Selection): Opened | null {
           }
     }
     case 'new-issue':
-      return { title: 'New issue', about: 'In any project tool that one of your computers is signed in to.', body: <NewIssue /> }
+      return {
+        title: 'New issue',
+        about: 'In any project tool that one of your computers is signed in to.',
+        body: <NewIssue />
+      }
     case 'bot-settings': {
       const bot = data.bots.body?.bots.find(
         (entry) => entry.machineId === selection.machineId && entry.botId === selection.botId
@@ -290,7 +339,8 @@ function useOpened(selection: Selection): Opened | null {
         return null
       }
       const bots = data.bots.body?.bots.filter((bot) => bot.machineId === host.machineId) ?? []
-      const triggers = data.bots.body?.triggers.filter((entry) => entry.machineId === host.machineId) ?? []
+      const triggers =
+        data.bots.body?.triggers.filter((entry) => entry.machineId === host.machineId) ?? []
       return {
         title: hostLabel(host),
         about: hostAbout(host),
@@ -310,7 +360,9 @@ function useOpened(selection: Selection): Opened | null {
           }
     }
     case 'delivery': {
-      const delivery = data.deliveries.body?.recent.find((entry) => deliveryKey(entry) === selection.key)
+      const delivery = data.deliveries.body?.recent.find(
+        (entry) => deliveryKey(entry) === selection.key
+      )
       return delivery === undefined
         ? null
         : {
@@ -345,7 +397,9 @@ export function DetailsPanel({ selection }: { selection: Selection }): ReactNode
         {opened?.title ?? 'No longer listed'}
       </h2>
       {opened?.about !== '' && (
-        <p className="muted">{opened?.about ?? 'It was removed, or it is older than what this page shows.'}</p>
+        <p className="muted">
+          {opened?.about ?? 'It was removed, or it is older than what this page shows.'}
+        </p>
       )}
       {opened?.body}
     </div>

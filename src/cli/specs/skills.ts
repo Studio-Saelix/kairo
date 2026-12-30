@@ -14,6 +14,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'installed'],
     summary: 'List installed skill selectors',
+    rootHelp: { section: 'Skills' },
     usage: 'kairo skills installed [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -25,12 +26,14 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'share'],
     summary: 'Publish explicitly selected installed skills behind one unlisted link',
+    rootHelp: { section: 'Skills', summary: 'Publish selected skills behind one unlisted link' },
     usage:
       'kairo skills share --skill <selector> [--skill <selector> ...] --bundle-name <name> ' +
       '[--release-notes <text>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'skill', 'bundle-name', 'release-notes'],
     repeatableFlags: ['skill'],
     notes: [
+      'Share only when the user explicitly asks to share skills through Kairo, and only the skills they named: a skill folder can hold scripts, configuration or credentials.',
       'Requires the default-off permission in Settings → Share Skills.',
       'The bundle name may be human-readable; Kairo converts it to a portable lowercase package name.',
       'Selectors are exact discovery IDs or unambiguous names from `kairo skills installed`.',
@@ -45,6 +48,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'list'],
     summary: 'List version-matched skill guides bundled with this Kairo CLI',
+    rootHelp: { section: 'Skills' },
     usage: 'kairo skills list [--json]',
     allowedFlags: [...GLOBAL_FLAGS],
     notes: [
@@ -57,6 +61,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
     path: ['skills', 'get'],
     aliases: [['skills', 'show']],
     summary: 'Print a version-matched skill guide as Markdown',
+    rootHelp: { section: 'Skills' },
     usage: 'kairo skills get <topic> [--full | --reference <name>] [--json]',
     allowedFlags: [...GLOBAL_FLAGS, 'topic', 'full', 'reference', 'references'],
     positionalArgs: ['topic'],
@@ -77,6 +82,10 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'install'],
     summary: 'Install bundled Kairo skills on this machine',
+    rootHelp: {
+      section: 'Skills',
+      summary: 'Install bundled Kairo skills globally via the community skills CLI'
+    },
     usage:
       'kairo skills install [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',
@@ -109,6 +118,7 @@ export const SKILL_COMMAND_SPECS: CommandSpec[] = [
   {
     path: ['skills', 'update'],
     summary: 'Update Kairo skills to the version this Kairo build ships',
+    rootHelp: { section: 'Skills' },
     usage:
       'kairo skills update [--skill <name>]... [--all] [--agent <name>[,<name>]] ' +
       '[--local] [--force] [--dry-run] [--json]',

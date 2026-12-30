@@ -6,8 +6,8 @@ import {
   type ConsoleAction,
   type ConsoleBot
 } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import type { BotHomeFilesystem } from '../bots/bot-home'
-import { refusedBecause, type ConsoleOutcome } from './console-action-outcome'
+import type { BotHomeFilesystem } from '../bots/workspaces/bot-home'
+import { refusedBecause, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsoleRpc } from './console-action-rpc'
 
 export type BotAction = Extract<ConsoleAction, { do: `bot.${string}` }>

@@ -13,12 +13,12 @@ ADR-0011 keeps anything the console doesn't need off the page. The redesign adds
    A chat shows of each step only its kind, a bare file or app name, how long it took and how many lines changed. Commands, paths and everything a step read or returned stay on the host. One exception: someone who asks what going back restores sees the paths of those files. All of this passes through like chat text and is never stored.
 3. **Kept for how long:**
 
-   | What | Kept |
-   | --- | --- |
+   | What                            | Kept                                                      |
+   | ------------------------------- | --------------------------------------------------------- |
    | Objectives, tasks and bot state | While the host reports them, then 7 days after they close |
-   | Questions and their answers | 7 days after they close |
-   | A held message | Until it is delivered, refused or expired |
-   | Chat text | Never. It passes through while a page has the chat open |
+   | Questions and their answers     | 7 days after they close                                   |
+   | A held message                  | Until it is delivered, refused or expired                 |
+   | Chat text                       | Never. It passes through while a page has the chat open   |
 
 4. **Protected how:** question, answer and message text is encrypted with a key held outside the database. Backups keep a copy until they expire. Titles are stored as they are, because search and sorting use them.
 5. **Issues come from each host's own project tools, several side by side, and pull requests from what its Kairo last read on GitHub.** Today those tools are Linear, GitHub, GitLab, Jira and Miotsu. A host sends every issue in one shape with the name of its tool, so another tool needs no change in the cloud. The cloud holds no key of theirs, and its GitHub App stays read only. An issue without a tool comes from an older Kairo, which knew only Miotsu.

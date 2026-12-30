@@ -4,9 +4,7 @@
   "hook": {
     "id": 90001,
     "type": "App",
-    "events": [
-      "pull_request"
-    ]
+    "events": ["pull_request"]
   },
   "installation": {
     "id": 42

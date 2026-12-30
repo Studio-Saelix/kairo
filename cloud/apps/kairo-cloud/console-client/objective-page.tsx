@@ -9,7 +9,20 @@ import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, Outside, PageHead, Section } from './page-parts.js'
 import { PullRequests } from './pull-requests.js'
 import { AnswerTrack, Answers, leadQuestion, questionKey, sentAnswer } from './question-answers.js'
-import { blockerOf, botName, findWork, hostWord, isClosed, isInLine, issuesIn, ownerLabel, shortKey, stamp, tasksOf, toolOf } from './work-data.js'
+import {
+  blockerOf,
+  botName,
+  findWork,
+  hostWord,
+  isClosed,
+  isInLine,
+  issuesIn,
+  ownerLabel,
+  shortKey,
+  stamp,
+  tasksOf,
+  toolOf
+} from './work-data.js'
 import { WorkFlow } from './work-flow.js'
 import { Story, WorkRows } from './work-parts.js'
 import { STAGES, currentStage } from './work-stages.js'
@@ -40,10 +53,17 @@ function Help({ entry }: { entry: WorkEntry }): ReactNode {
   const why = whyNoActions(data, machineId)
   const name = botId === undefined ? undefined : (botName(data, machineId, botId) ?? 'the bot')
   if (botId === undefined) {
-    return <p className="muted">Its host doesn’t say which bot works on it, so there is nobody to message.</p>
+    return (
+      <p className="muted">
+        Its host doesn’t say which bot works on it, so there is nobody to message.
+      </p>
+    )
   }
   const tell = async (text: string): Promise<void> => {
-    const result = await act({ do: 'bot.message', botId, text }, { done: `${name} has your message.` })
+    const result = await act(
+      { do: 'bot.message', botId, text },
+      { done: `${name} has your message.` }
+    )
     if (result.ok) {
       setSaid(text)
     }
@@ -117,7 +137,9 @@ function HandedOver({ parts }: { parts: readonly WorkEntry[] }): ReactNode {
 
 function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[] }): ReactNode {
   const { select } = useConsole()
-  const issues = parts.flatMap((part) => (part.issue === undefined ? [] : [{ part, issue: part.issue }]))
+  const issues = parts.flatMap((part) =>
+    part.issue === undefined ? [] : [{ part, issue: part.issue }]
+  )
   if (issues.length === 0) {
     return (
       <Section title={entry.kind === 'objective' ? `In ${toolOf(entry)}` : 'Issues'}>
@@ -138,7 +160,9 @@ function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[
               <button
                 type="button"
                 className="title-button"
-                onClick={() => select({ kind: 'issue', machineId: part.machineId, workId: part.id })}
+                onClick={() =>
+                  select({ kind: 'issue', machineId: part.machineId, workId: part.id })
+                }
               >
                 <strong>{title ?? 'Not read yet'}</strong>
                 <Icon name="chevron" size={13} />
@@ -152,9 +176,16 @@ function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[
 
 /** Someone worked on it, nothing open is on GitHub for it yet, and its computer can make one. */
 function canMakePull(data: ConsoleData, part: WorkEntry): boolean {
-  const hasOpen = part.pullRequests?.some(({ state }) => state === undefined || state === 'open' || state === 'draft')
-  const isStarted = part.kind === 'item' ? part.steps !== undefined : part.kind === 'task' && part.state !== 'planned'
-  return isStarted && !hasOpen && !isClosed(part) && whyNoActions(data, part.machineId, 'pulls') === null
+  const hasOpen = part.pullRequests?.some(
+    ({ state }) => state === undefined || state === 'open' || state === 'draft'
+  )
+  const isStarted =
+    part.kind === 'item'
+      ? part.steps !== undefined
+      : part.kind === 'task' && part.state !== 'planned'
+  return (
+    isStarted && !hasOpen && !isClosed(part) && whyNoActions(data, part.machineId, 'pulls') === null
+  )
 }
 
 function Objective({ entry }: { entry: WorkEntry }): ReactNode {
@@ -176,7 +207,10 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
     <>
       <PageHead
         title={entry.title}
-        lede={[projectOf(data, entry), entry.kind === 'objective' ? `${toolOf(entry)} objective` : ownerLabel(data, entry)]
+        lede={[
+          projectOf(data, entry),
+          entry.kind === 'objective' ? `${toolOf(entry)} objective` : ownerLabel(data, entry)
+        ]
           .filter(Boolean)
           .join(', ')}
         end={

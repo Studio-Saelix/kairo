@@ -23,7 +23,11 @@ const PHONE_WIDTH = 860
 
 function About({ entry }: { entry: WorkEntry }): ReactNode {
   const { data } = useConsole()
-  return [projectOf(data, topOf(data, entry)), ownerLabel(data, entry), `${formatSpan(sinceChange(entry))} ago`]
+  return [
+    projectOf(data, topOf(data, entry)),
+    ownerLabel(data, entry),
+    `${formatSpan(sinceChange(entry))} ago`
+  ]
     .filter(Boolean)
     .join(', ')
 }
@@ -68,7 +72,9 @@ function Decision({ entry }: { entry: WorkEntry }): ReactNode {
       {text !== '' && <p className="lead">{text}</p>}
       {isAnswered ? <AnswerTrack entry={entry} words={words} /> : <Answers entry={entry} />}
       {!isAnswered && question && question.undoable !== true && (
-        <p className="muted note">It may not be undone, so it takes your authenticator code first.</p>
+        <p className="muted note">
+          It may not be undone, so it takes your authenticator code first.
+        </p>
       )}
       <h3>What {bot} checked</h3>
       <NotReported />
@@ -91,12 +97,20 @@ function Decision({ entry }: { entry: WorkEntry }): ReactNode {
       <WaitingOnIt entry={entry} />
       <SentLately machineId={machineId} target={itemIdOf(entry)} />
       <div className="buttons">
-        <button type="button" className="button" onClick={() => select({ kind: 'work', machineId, id: top.id })}>
+        <button
+          type="button"
+          className="button"
+          onClick={() => select({ kind: 'work', machineId, id: top.id })}
+        >
           <Icon name="board" size={15} />
           {top.title}
         </button>
         {botId !== undefined && (
-          <button type="button" className="button" onClick={() => openChat({ machineId, id: botId })}>
+          <button
+            type="button"
+            className="button"
+            onClick={() => openChat({ machineId, id: botId })}
+          >
             <Icon name="chat" size={15} />
             Ask {bot}
           </button>
@@ -112,7 +126,13 @@ function Decision({ entry }: { entry: WorkEntry }): ReactNode {
   )
 }
 
-function Decisions({ entries, open }: { entries: readonly WorkEntry[]; open: WorkEntry | undefined }): ReactNode {
+function Decisions({
+  entries,
+  open
+}: {
+  entries: readonly WorkEntry[]
+  open: WorkEntry | undefined
+}): ReactNode {
   const { data, go } = useConsole()
   const { answers } = useView()
   return (
@@ -123,8 +143,14 @@ function Decisions({ entries, open }: { entries: readonly WorkEntry[]; open: Wor
         const { isFresh, reportedAt } = hostWord(data, entry.machineId)
         const about = [
           [projectOf(data, topOf(data, entry)), ownerLabel(data, entry)].filter(Boolean).join(', '),
-          isAnswered ? (words === undefined ? 'You answered.' : `You answered “${words}”.`) : undefined,
-          isFresh || reportedAt === null ? undefined : `Last heard ${formatClock(Date.parse(reportedAt))}.`
+          isAnswered
+            ? words === undefined
+              ? 'You answered.'
+              : `You answered “${words}”.`
+            : undefined,
+          isFresh || reportedAt === null
+            ? undefined
+            : `Last heard ${formatClock(Date.parse(reportedAt))}.`
         ]
         return (
           <li key={questionKey(entry)}>
@@ -132,7 +158,9 @@ function Decisions({ entries, open }: { entries: readonly WorkEntry[]; open: Wor
               type="button"
               className="entry"
               aria-pressed={entry === open}
-              onClick={() => go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))}
+              onClick={() =>
+                go(targetPath('/admin/inbox', { machineId: entry.machineId, id: entry.id }))
+              }
             >
               <Glyph tone={isAnswered ? 'done' : workState(data, entry).tone} />
               <span>
@@ -194,13 +222,18 @@ function Updates({ updates }: { updates: readonly Update[] }): ReactNode {
 export function InboxPage({ target }: { target: Target | null }): ReactNode {
   const { data } = useConsole()
   const { project, box, boxHost, isRead, isSnoozed, answers } = useView()
-  const isHere = ({ machineId }: { machineId: string }): boolean => boxHost === '' || boxHost === machineId
+  const isHere = ({ machineId }: { machineId: string }): boolean =>
+    boxHost === '' || boxHost === machineId
   const asking = questionsOf(data, project).filter(isHere)
   const isAside = (entry: WorkEntry): boolean => isSnoozed(`${entry.machineId}/${entry.id}`)
   const isToDecide = (entry: WorkEntry): boolean =>
-    !isAside(entry) && answers[questionKey(entry)] === undefined && sentAnswer(data, entry) === undefined
+    !isAside(entry) &&
+    answers[questionKey(entry)] === undefined &&
+    sentAnswer(data, entry) === undefined
   const shown =
-    box === 'updates' ? [] : asking.filter((entry) => (box === 'snoozed' ? isAside(entry) : !isAside(entry)))
+    box === 'updates'
+      ? []
+      : asking.filter((entry) => (box === 'snoozed' ? isAside(entry) : !isAside(entry)))
   const updates = box === 'all' || box === 'updates' ? updatesOf(data, project).filter(isHere) : []
   const unread = updates.filter((update) => !isRead(update.key, update.at)).length
   const toDecide = asking.filter(isToDecide).length
@@ -226,7 +259,9 @@ export function InboxPage({ target }: { target: Target | null }): ReactNode {
             <>
               {shown.length > 0 && <Decisions entries={shown} open={open} />}
               {updates.length > 0 && <Updates updates={updates} />}
-              {shown.length === 0 && updates.length === 0 && <p className="nothing-here">Nothing here right now.</p>}
+              {shown.length === 0 && updates.length === 0 && (
+                <p className="nothing-here">Nothing here right now.</p>
+              )}
             </>
           )}
         </Loaded>
@@ -241,4 +276,3 @@ export function InboxPage({ target }: { target: Target | null }): ReactNode {
     </div>
   )
 }
-

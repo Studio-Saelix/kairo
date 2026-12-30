@@ -1,13 +1,10 @@
 // Where a new issue can go in each project tool this computer is signed in to. The console sends back
 // one of these ids, which is looked up here again, so it never names a place of its own making.
-import {
-  getRepoExecutionHostId,
-  parseExecutionHostId
-} from '../../shared/execution-host/execution-host'
-import { mapWithConcurrency } from '../../shared/concurrency/map-with-concurrency'
-import type { MiotsuConnectionStatus } from '../../shared/miotsu/miotsu-credential-types'
-import { isFolderRepo } from '../../shared/repository/repo-kind'
-import type { Repo } from '../../shared/repository/repo-types'
+import { getRepoExecutionHostId, parseExecutionHostId } from '#shared/execution-host/execution-host'
+import { mapWithConcurrency } from '#shared/concurrency/map-with-concurrency'
+import type { MiotsuConnectionStatus } from '#shared/miotsu/miotsu-credential-types'
+import { isFolderRepo } from '#shared/repository/repo-kind'
+import type { Repo } from '#shared/repository/repo-types'
 import type { MiotsuIssueService } from '../miotsu/issues/miotsu-issue-service'
 import type { MiotsuIssueWriteService } from '../miotsu/issues/writes/miotsu-issue-write-service'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
@@ -16,11 +13,7 @@ import {
   type ConsoleMade
 } from '../../../cloud/packages/connector-contract/src/console-pull-messages'
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import {
-  refusedBecause,
-  refusedSaying,
-  type ConsoleOutcome
-} from '../console-actions/console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import { CONSOLE_TOOLS } from '../console-work/console-work-issues'
 import { keyOf } from './console-issue-tools'
 

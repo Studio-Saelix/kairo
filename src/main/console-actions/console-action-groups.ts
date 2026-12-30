@@ -1,5 +1,5 @@
 import type { ConsoleGroup } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import type { GlobalSettings } from '../../shared/settings/global-settings-types'
+import type { GlobalSettings } from '#shared/settings/global-settings-types'
 
 // Each group's own switch, off until this computer's owner turns it on (ADR-0014).
 const SWITCHES = {

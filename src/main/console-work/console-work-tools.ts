@@ -4,15 +4,7 @@ import {
   resolveMiotsuActionAvailability,
   type MiotsuTaskAction
 } from '../../shared/miotsu/miotsu-action-availability'
-import { getSiteFile } from '../jira/site-credential-store'
-import { LEGACY_WORKSPACE_ID } from '../linear/accounts/linear-credential-paths'
-import {
-  getWorkspaceFile,
-  workspaceLoginFileCache,
-  workspaceTokenFileCache
-} from '../linear/accounts/linear-workspace-registry'
 import { getMiotsuConnectionService } from '../miotsu/credentials/miotsu-service'
-import { runPreflightCheck } from '../preflight/agent-detection'
 import type {
   WORK_TOOL_ACTIONS,
   WorkHostTools
@@ -41,6 +33,13 @@ export type ConsoleToolSource = {
 
 const SIGNED_IN: ConsoleToolSource = {
   linear: async () => {
+    const [
+      { LEGACY_WORKSPACE_ID },
+      { getWorkspaceFile, workspaceLoginFileCache, workspaceTokenFileCache }
+    ] = await Promise.all([
+      import('../linear/accounts/linear-credential-paths'),
+      import('../linear/accounts/linear-workspace-registry')
+    ])
     const { workspaces } = await getWorkspaceFile()
     const ids = [LEGACY_WORKSPACE_ID, ...workspaces.map((workspace) => workspace.id)]
     const stored = ids.flatMap((id) => [
@@ -49,12 +48,14 @@ const SIGNED_IN: ConsoleToolSource = {
     ])
     return (await Promise.all(stored)).includes(true)
   },
-  jira: async () => (await getSiteFile()).sites.length > 0,
+  jira: async () =>
+    (await (await import('../jira/site-credential-store')).getSiteFile()).sites.length > 0,
   miotsu: async () => {
     const status = await getMiotsuConnectionService().status()
     return status.ok ? status.connections : []
   },
   programs: async () => {
+    const { runPreflightCheck } = await import('../preflight/agent-detection')
     const { gh, glab } = await runPreflightCheck()
     return { github: gh.authenticated, gitlab: glab?.authenticated === true }
   }

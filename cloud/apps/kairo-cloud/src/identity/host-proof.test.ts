@@ -2,7 +2,10 @@ import { generateKeyPairSync, sign } from 'node:crypto'
 import { describe, expect, it } from 'vitest'
 import { hostProofMessage, isHostProof, verifyHostProof, type HostProof } from './host-proof.js'
 
-function hostKey(): { privateKey: ReturnType<typeof generateKeyPairSync>['privateKey']; x: string } {
+function hostKey(): {
+  privateKey: ReturnType<typeof generateKeyPairSync>['privateKey']
+  x: string
+} {
   const { privateKey, publicKey } = generateKeyPairSync('ed25519')
   const jwk = publicKey.export({ format: 'jwk' }) as { x: string }
   return { privateKey, x: jwk.x }
@@ -11,7 +14,13 @@ function hostKey(): { privateKey: ReturnType<typeof generateKeyPairSync>['privat
 function proof(
   privateKey: ReturnType<typeof generateKeyPairSync>['privateKey'],
   x: string,
-  claims: { userId: string; machineId: string; signedAt: number; nonce: string; mode?: 'mint' | 'reset' }
+  claims: {
+    userId: string
+    machineId: string
+    signedAt: number
+    nonce: string
+    mode?: 'mint' | 'reset'
+  }
 ): HostProof {
   const mode = claims.mode ?? 'mint'
   const signature = sign(
@@ -51,11 +60,15 @@ describe('connector host proof', () => {
   it('rejects a proof for another account or machine', () => {
     const key = hostKey()
     const value = proof(key.privateKey, key.x, { ...expected, signedAt: now, nonce: 'nonce-1234' })
-    expect(verifyHostProof(value, { userId: 'user-2', machineId: expected.machineId }, now)).toEqual({
+    expect(
+      verifyHostProof(value, { userId: 'user-2', machineId: expected.machineId }, now)
+    ).toEqual({
       ok: false,
       reason: 'host_proof_invalid'
     })
-    expect(verifyHostProof(value, { userId: expected.userId, machineId: 'machine-2' }, now)).toEqual({
+    expect(
+      verifyHostProof(value, { userId: expected.userId, machineId: 'machine-2' }, now)
+    ).toEqual({
       ok: false,
       reason: 'host_proof_invalid'
     })

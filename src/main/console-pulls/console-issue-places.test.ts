@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from 'vitest'
-import type { Repo } from '../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import { runPlaceAction, type ConsolePlaceDeps } from './console-issue-places'
 
 const repo = (id: string, more: Partial<Repo> = {}): Repo => ({

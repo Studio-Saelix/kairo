@@ -92,9 +92,9 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    expect(JSON.parse(context.db.getTask(byIssue.get(101)!.taskId)!.deps)).toEqual([])
-    expect(JSON.parse(context.db.getTask(byIssue.get(103)!.taskId)!.deps)).toEqual([])
-    expect(JSON.parse(context.db.getTask(byIssue.get(102)!.taskId)!.deps).sort()).toEqual(
+    expect(JSON.parse(context.db.tasks.getTask(byIssue.get(101)!.taskId)!.deps)).toEqual([])
+    expect(JSON.parse(context.db.tasks.getTask(byIssue.get(103)!.taskId)!.deps)).toEqual([])
+    expect(JSON.parse(context.db.tasks.getTask(byIssue.get(102)!.taskId)!.deps).sort()).toEqual(
       [byIssue.get(101)!.taskId, byIssue.get(103)!.taskId].sort()
     )
   })
@@ -105,7 +105,7 @@ describe('Miotsu objective dispatch admission', () => {
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.dispatched).toEqual([])
     expect(advanced.paused).toBe(true)
-    const task = context.db.getTask(bindings(context, association.runId)[0]!.taskId)!
+    const task = context.db.tasks.getTask(bindings(context, association.runId)[0]!.taskId)!
     expect(task.status).toBe('ready')
     expect(advanced.dispatchFailure).toContain('dispatch unavailable')
     // A local gap blocks the attempt locally and stays retryable; it does not fail the revision.
@@ -221,7 +221,7 @@ describe('Miotsu objective dispatch admission', () => {
     expect(dispatched).toEqual([])
     await executor.advance(association, objectiveRecord)
     expect(dispatched.sort()).toEqual([byIssue.get(102)!.taskId, byIssue.get(103)!.taskId].sort())
-    expect(context.db.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
+    expect(context.db.tasks.getTask(byIssue.get(104)!.taskId)!.status).toBe('pending')
   })
 
   it('completes non-code work without a pull request or merge artifact', async () => {
@@ -293,7 +293,7 @@ describe('Miotsu objective dispatch admission', () => {
     const advanced = await executor.advance(association, objectiveRecord)
     expect(advanced.failedIssues).toEqual([101])
     expect(reportEvidence).not.toHaveBeenCalled()
-    expect(context.db.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('failed')
+    expect(context.db.tasks.getTaskCompletionGate(byIssue.get(101)!.taskId)?.state).toBe('failed')
   })
 
   it('checks dependency, issue and head preconditions before merging', async () => {
@@ -314,26 +314,34 @@ describe('Miotsu objective dispatch admission', () => {
 
   it('retries only once per action id and reopens with a fresh action id', async () => {
     const { context, association } = await startedObjective()
-    const task = context.db.getTask(bindings(context, association.runId)[0]!.taskId)!
+    const task = context.db.tasks.getTask(bindings(context, association.runId)[0]!.taskId)!
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
-    context.db.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash' }))
+    context.db.taskStatus.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash' }))
     executor.retry(association, 101, 'retry-a')
-    context.db.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash again' }))
+    context.db.taskStatus.updateTaskStatus(
+      task.id,
+      'failed',
+      JSON.stringify({ code: 'crash again' })
+    )
     const sameAction = executor.retry(association, 101, 'retry-a')
     expect(sameAction?.bindings.find((binding) => binding.issueId === 101)?.attempts).toBe(1)
-    expect(context.db.getTask(task.id)!.status).toBe('failed')
+    expect(context.db.tasks.getTask(task.id)!.status).toBe('failed')
     executor.retry(association, 101, 'retry-b')
     expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.attempts).toBe(
       2
     )
-    expect(context.db.getTask(task.id)!.status).toBe('ready')
+    expect(context.db.tasks.getTask(task.id)!.status).toBe('ready')
     // A, B, then A again is still a replay of A, not a third retry.
-    context.db.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'third crash' }))
+    context.db.taskStatus.updateTaskStatus(
+      task.id,
+      'failed',
+      JSON.stringify({ code: 'third crash' })
+    )
     executor.retry(association, 101, 'retry-a')
     expect(context.db.getMiotsuObjectiveIssueBinding(bindingKey(association), 101)?.attempts).toBe(
       2
     )
-    expect(context.db.getTask(task.id)!.status).toBe('failed')
+    expect(context.db.tasks.getTask(task.id)!.status).toBe('failed')
   })
 
   it('rechecks a prerequisite gate on retry instead of returning early', async () => {
@@ -341,7 +349,7 @@ describe('Miotsu objective dispatch admission', () => {
     const byIssue = new Map(
       bindings(context, association.runId).map((binding) => [binding.issueId, binding])
     )
-    context.db.updateTaskStatus(
+    context.db.taskStatus.updateTaskStatus(
       byIssue.get(102)!.taskId,
       'failed',
       JSON.stringify({ code: 'crash' })
@@ -358,20 +366,20 @@ describe('Miotsu objective dispatch admission', () => {
   it('refuses local, direct, retry and remote admission once the objective is paused', async () => {
     const { context, association } = await startedObjective()
     const binding = bindings(context, association.runId)[0]!
-    const task = context.db.getTask(binding.taskId)!
+    const task = context.db.tasks.getTask(binding.taskId)!
     const executor = new MiotsuObjectiveExecutor(context.db, ports())
     executor.pause(association, 'operator paused', 'pause-admission')
     expect(() =>
-      context.db.createDispatchContext({
+      context.db.dispatches.createDispatchContext({
         taskId: task.id,
         assigneeHandle: 'agent-paused',
         creator: { kind: 'system' },
         maxDepth: 5
       })
     ).toThrow(/paused/i)
-    expect(() => context.db.updateTaskStatus(task.id, 'dispatched')).toThrow(/paused/i)
+    expect(() => context.db.taskStatus.updateTaskStatus(task.id, 'dispatched')).toThrow(/paused/i)
     expect(() => claimTaskForStart(context.db, task, { onServer: 'server-a' })).toThrow(/paused/i)
-    context.db.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash' }))
+    context.db.taskStatus.updateTaskStatus(task.id, 'failed', JSON.stringify({ code: 'crash' }))
     expect(() => executor.retry(association, binding.issueId, 'retry-after-pause')).toThrow(
       /paused/i
     )
@@ -380,7 +388,7 @@ describe('Miotsu objective dispatch admission', () => {
   it('refuses to place an objective Task on a remote store that cannot recheck its gate', async () => {
     const { context, association } = await startedObjective()
     const binding = bindings(context, association.runId)[0]!
-    const task = context.db.getTask(binding.taskId)!
+    const task = context.db.tasks.getTask(binding.taskId)!
     expect(() => claimTaskForStart(context.db, task, { onServer: 'server-a' })).toThrow(
       /remote server/i
     )
@@ -406,7 +414,7 @@ describe('Miotsu objective dispatch admission', () => {
       })
       const bound = bindMiotsuObjectiveExecution(context.db, association, objectiveRecord)
       expect(bound.ok).toBe(true)
-      expect(context.db.listTasks({ runId: association.runId })).toHaveLength(4)
+      expect(context.db.tasks.listTasks({ runId: association.runId })).toHaveLength(4)
       expect(context.db.listMiotsuObjectiveIssueBindings(bindingKey(association))).toHaveLength(4)
     } finally {
       second.close()

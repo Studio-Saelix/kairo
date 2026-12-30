@@ -1,12 +1,12 @@
 // Pull requests from Kairo Cloud's console (ADR-0014), through this computer's own GitHub sign-in.
-import type { PRCheckDetail } from '../../shared/github/checks/check-types'
+import type { PRCheckDetail } from '#shared/github/checks/check-types'
 import {
   resolveGitHubPRMergeState,
   type GitHubPRMergeStateKind
-} from '../../shared/github/pull-requests/merge/pull-request-merge-state'
-import { parseGitHubIssueOrPRLink, type RepoSlug } from '../../shared/github/repositories/links'
-import { splitWorktreeId } from '../../shared/worktree/id'
-import type { Repo } from '../../shared/repository/repo-types'
+} from '#shared/github/pull-requests/merge/pull-request-merge-state'
+import { parseGitHubIssueOrPRLink, type RepoSlug } from '#shared/github/repositories/links'
+import { splitWorktreeId } from '#shared/worktree/id'
+import type { Repo } from '#shared/repository/repo-types'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import {
   CONSOLE_MERGE_WAYS,
@@ -17,11 +17,7 @@ import {
 } from '../../../cloud/packages/connector-contract/src/console-pull-messages'
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
 import { WORK_PR_REVIEWS } from '../../../cloud/packages/connector-contract/src/work-messages'
-import {
-  refusedBecause,
-  refusedSaying,
-  type ConsoleOutcome
-} from '../console-actions/console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsolePullWork } from './console-pull-work'
 
 export type PullAction = Exclude<
@@ -47,8 +43,9 @@ export type ConsolePullDeps = {
 }
 
 type Place = { repo: string; slug: RepoSlug; number: number }
-type Item = NonNullable<
-  Awaited<ReturnType<ConsolePullDeps['runtime']['getRepoWorkItemByOwnerRepo']>>
+type Item = Exclude<
+  NonNullable<Awaited<ReturnType<ConsolePullDeps['runtime']['getRepoWorkItemByOwnerRepo']>>>,
+  'refused'
 >
 
 const GITHUB_SILENT = 'GitHub didn’t answer Kairo, or this sign-in can’t see it.'
@@ -71,7 +68,7 @@ export async function runPullAction(
     return said(await runtime.addRepoIssueComment(repo, number, action.text, slug, 'pr'))
   }
   const item = await runtime.getRepoWorkItemByOwnerRepo(repo, slug, number, 'pr')
-  if (!item) {
+  if (!item || item === 'refused') {
     return refusedSaying('failed', GITHUB_SILENT)
   }
   if (action.do === 'pull.open') {

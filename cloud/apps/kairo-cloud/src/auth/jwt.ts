@@ -30,7 +30,9 @@ export class BearerError extends Error {
 }
 
 export function bearerToken(authorization: string | undefined): string | null {
-  if (!authorization) return null
+  if (!authorization) {
+    return null
+  }
   const match = /^Bearer\s+(\S+)$/i.exec(authorization.trim())
   return match?.[1] ?? null
 }
@@ -46,7 +48,9 @@ export async function verifyBearer(
   now: number = Date.now()
 ): Promise<BearerIdentity> {
   const token = bearerToken(authorization)
-  if (!token) throw new BearerError(401, 'invalid_token')
+  if (!token) {
+    throw new BearerError(401, 'invalid_token')
+  }
 
   let verified: Awaited<ReturnType<typeof verifyJwt>>
   try {
@@ -57,16 +61,22 @@ export async function verifyBearer(
       now
     })
   } catch (error) {
-    if (error instanceof JwtVerificationError) throw new BearerError(401, 'invalid_token')
+    if (error instanceof JwtVerificationError) {
+      throw new BearerError(401, 'invalid_token')
+    }
     throw error
   }
 
   const account = await db.query('SELECT disabled_at FROM accounts WHERE id = $1', [verified.sub])
   const accountRow = account.rows[0]
-  if (!accountRow || accountRow.disabled_at !== null) throw new BearerError(401, 'invalid_token')
+  if (!accountRow || accountRow.disabled_at !== null) {
+    throw new BearerError(401, 'invalid_token')
+  }
 
   if (kind === 'connector') {
-    if (!verified.mid) throw new BearerError(401, 'invalid_token')
+    if (!verified.mid) {
+      throw new BearerError(401, 'invalid_token')
+    }
     const machine = await db.query(
       'SELECT revoked_at FROM machines WHERE account_id = $1 AND machine_id = $2',
       [verified.sub, verified.mid]
@@ -75,7 +85,12 @@ export async function verifyBearer(
     if (!machineRow || machineRow.revoked_at !== null) {
       throw new BearerError(403, 'machine_mismatch')
     }
-    return { sub: verified.sub, mid: verified.mid, sessionFamilyId: undefined, sessionCreatedAt: undefined }
+    return {
+      sub: verified.sub,
+      mid: verified.mid,
+      sessionFamilyId: undefined,
+      sessionCreatedAt: undefined
+    }
   }
 
   // Access tokens are only valid while their session row is live and still names this jti.

@@ -1,9 +1,9 @@
 // What the console shows of orchestration's own records, read without their prompts and results.
 import { buildOrchestrationTaskDisplayMetadata } from '../../shared/orchestration/orchestration-task-display'
 import type { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
-import { botItemPrRefOfUrl } from '../../shared/bots/bot-items'
+import { botItemPrRefOfUrl } from '../../shared/bots/items/bot-items'
 import { exposeUtcTimestamp } from '../runtime/orchestration/db/utc-timestamp'
-import { integer, text } from '../bots/bot-work-rows'
+import { integer, text } from '../bots/work/bot-work-rows'
 import type { SqliteRow } from '../sqlite/sqlite-statement'
 import type { MiotsuIssueRef } from './console-work-miotsu-issues'
 
@@ -38,6 +38,8 @@ export type ConsoleObjectiveTaskRow = {
   createdAt: number
   startedAt: number | null
   completedAt: number | null
+  /** The workspace its newest worker got. */
+  worktreeId: string | null
 }
 
 function time(value: unknown): number | null {
@@ -74,7 +76,12 @@ export function readConsoleObjectives(
             g.gate_state, b.issue_id,
             CASE WHEN json_valid(e.payload)
                  THEN json_extract(e.payload, '$.implementation.prRefs') END AS pull_requests,
-            (SELECT MAX(d.dispatched_at) FROM dispatch_contexts d WHERE d.task_id = t.id) AS started_at
+            (SELECT MAX(d.dispatched_at) FROM dispatch_contexts d WHERE d.task_id = t.id) AS started_at,
+            (SELECT w.worktree_id
+               FROM dispatch_contexts d
+               JOIN worker_dispatches w ON w.dispatch_id = d.id
+              WHERE d.task_id = t.id AND w.worktree_id IS NOT NULL
+              ORDER BY d.dispatched_at DESC LIMIT 1) AS worktree_id
        FROM tasks t
        LEFT JOIN task_completion_gates g ON g.task_id = t.id
        LEFT JOIN miotsu_objective_issue_bindings b ON b.task_id = t.id
@@ -105,7 +112,8 @@ export function readConsoleObjectives(
         deps: dependencies(task.deps),
         createdAt: time(task.created_at) ?? createdAt,
         startedAt: time(task.started_at),
-        completedAt: time(task.completed_at)
+        completedAt: time(task.completed_at),
+        worktreeId: typeof task.worktree_id === 'string' ? task.worktree_id : null
       }))
     }
   })
@@ -151,20 +159,6 @@ function ownTitle(row: SqliteRow): string | null {
   const title = text(row, 'task_title')
   const fromPrompt = buildOrchestrationTaskDisplayMetadata({ spec: text(row, 'spec') }).taskTitle
   return title && title !== fromPrompt ? title : null
-}
-
-/** The workspace a step's newest worker got. */
-export function readConsoleTaskWorktree(db: OrchestrationDb, taskId: string): string | null {
-  const row = db.db
-    .prepare(
-      `SELECT w.worktree_id
-         FROM dispatch_contexts d
-         JOIN worker_dispatches w ON w.dispatch_id = d.id
-        WHERE d.task_id = ? AND w.worktree_id IS NOT NULL
-        ORDER BY d.dispatched_at DESC LIMIT 1`
-    )
-    .get(taskId)
-  return typeof row?.worktree_id === 'string' ? row.worktree_id : null
 }
 
 export function readConsoleDispatch(

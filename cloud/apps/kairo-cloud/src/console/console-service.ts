@@ -12,7 +12,12 @@ import type { ConsoleChatRelay } from '../chats/console-chat-relay.js'
 import { consoleChatStream } from '../chats/console-chat-stream.js'
 import { consoleLiveStream } from './console-live.js'
 import { openSecretText, SecretBoxError } from '../auth/secret-box.js'
-import { advanceTotpStep, findAccountById, insertAuditEvent, revokeFamily } from '../identity/identity-store.js'
+import {
+  advanceTotpStep,
+  findAccountById,
+  insertAuditEvent,
+  revokeFamily
+} from '../identity/identity-store.js'
 import { CONSOLE_CLIENT_ID } from '../identity/authorize-request.js'
 import {
   redeemAuthorizationCode,
@@ -90,6 +95,7 @@ const CONSOLE_PAGES = [
   '/admin/account',
   '/admin/appearance'
 ] as const
+// oxlint-disable-next-line no-control-regex -- control characters are exactly what this content check rejects.
 const CONTROL = /[\u0000-\u001f\u007f]/
 
 type ConsoleSession = ConsoleSessionRow
@@ -129,7 +135,9 @@ function asRecord(value: unknown): Record<string, unknown> {
     : {}
 }
 
-export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { consoleSession: ConsoleSession } }> {
+export function createConsoleRoutes(
+  deps: ConsoleDeps
+): Hono<{ Variables: { consoleSession: ConsoleSession } }> {
   const { db, logger, config } = deps
   const now = deps.now ?? (() => Date.now())
   const assets = loadConsoleAssets()
@@ -153,15 +161,21 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   }
 
   const consoleHeaders: MiddlewareHandler = async (c, next) => {
-    for (const [name, value] of Object.entries(CONSOLE_HEADERS)) c.header(name, value)
+    for (const [name, value] of Object.entries(CONSOLE_HEADERS)) {
+      c.header(name, value)
+    }
     await next()
-    for (const [name, value] of Object.entries(CONSOLE_HEADERS)) c.header(name, value)
+    for (const [name, value] of Object.entries(CONSOLE_HEADERS)) {
+      c.header(name, value)
+    }
   }
 
   // Bound to the session row rather than the rotating cookie, so a used token's replacement does
   // not invalidate the CSRF value already rendered in the page.
   const consoleCsrf = (sessionId: string): string =>
-    createHmac('sha256', pageSecret).update(`kairo-console-csrf/v1\n${sessionId}`).digest('base64url')
+    createHmac('sha256', pageSecret)
+      .update(`kairo-console-csrf/v1\n${sessionId}`)
+      .digest('base64url')
 
   const consoleCookie = (token: string): string =>
     `${CONSOLE_COOKIE}=${encodeURIComponent(token)}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${CONSOLE_SESSION_TTL_SECONDS}; Secure`
@@ -176,15 +190,21 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   const readLogin = (c: Context): { state: string; nonce: string; verifier: string } | null => {
     const raw = cookieValue(c.req.header('cookie'), LOGIN_COOKIE)
-    if (!raw) return null
+    if (!raw) {
+      return null
+    }
     const separator = raw.lastIndexOf('.')
-    if (separator <= 0) return null
+    if (separator <= 0) {
+      return null
+    }
     const payload = raw.slice(0, separator)
     const presented = raw.slice(separator + 1)
     const expected = createHmac('sha256', pageSecret)
       .update(`kairo-console-login/v1\n${payload}`)
       .digest('base64url')
-    if (!safeEqual(presented, expected)) return null
+    if (!safeEqual(presented, expected)) {
+      return null
+    }
     try {
       const parsed = asRecord(JSON.parse(Buffer.from(payload, 'base64url').toString('utf8')))
       if (
@@ -217,7 +237,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   }
 
   const unauthorized = (c: Context): Response => {
-    if (c.req.path.startsWith('/admin/api/')) return json(c, 401, { error: 'unauthorized' })
+    if (c.req.path.startsWith('/admin/api/')) {
+      return json(c, 401, { error: 'unauthorized' })
+    }
     return c.redirect('/admin/login', 302)
   }
 
@@ -225,7 +247,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     Variables: { consoleSession: ConsoleSession }
   }> = async (c, next) => {
     const presented = cookieValue(c.req.header('cookie'), CONSOLE_COOKIE)
-    if (!presented) return unauthorized(c)
+    if (!presented) {
+      return unauthorized(c)
+    }
     const nextToken = randomToken()
     const used = await consumeConsoleSession(db, {
       presentedTokenHash: sha256(presented),
@@ -234,9 +258,13 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       rotateAfterMs: config.console.tokenRotateAfterMs,
       graceMs: CONSOLE_TOKEN_GRACE_MS
     })
-    if (!used) return unauthorized(c)
+    if (!used) {
+      return unauthorized(c)
+    }
     // Only a scheduled rotation replaces the cookie; parallel requests keep the one they have.
-    if (used.rotated) c.header('Set-Cookie', consoleCookie(nextToken), { append: true })
+    if (used.rotated) {
+      c.header('Set-Cookie', consoleCookie(nextToken), { append: true })
+    }
     c.set('consoleSession', used.session)
     await next()
   }
@@ -260,7 +288,12 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     const origin = c.req.header('origin')
     const presented = c.req.header('x-kairo-csrf') ?? ''
     const expected = consoleCsrf(session.id)
-    if (!origin || origin !== config.publicBaseUrl || !presented || !safeEqual(presented, expected)) {
+    if (
+      !origin ||
+      origin !== config.publicBaseUrl ||
+      !presented ||
+      !safeEqual(presented, expected)
+    ) {
       // The rejection is the only write; the requested action does not run.
       await audit({ accountId: session.accountId, kind: 'console_csrf_rejected' })
       return json(c, 403, { error: 'csrf' })
@@ -270,17 +303,17 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
 
   const readActionFields = async (c: Context): Promise<Record<string, string>> => {
     const contentType = c.req.header('content-type') ?? ''
-    let body: unknown
-    if (contentType.includes('application/json')) {
-      body = await c.req.json().catch(() => null)
-    } else {
-      body = await c.req.parseBody().catch(() => null)
-    }
+    const body: unknown = contentType.includes('application/json')
+      ? await c.req.json().catch(() => null)
+      : await c.req.parseBody().catch(() => null)
     const record = asRecord(body)
     const fields: Record<string, string> = {}
     for (const [key, value] of Object.entries(record)) {
-      if (typeof value === 'string') fields[key] = value
-      else if (Array.isArray(value) && typeof value[0] === 'string') fields[key] = value[0]
+      if (typeof value === 'string') {
+        fields[key] = value
+      } else if (Array.isArray(value) && typeof value[0] === 'string') {
+        fields[key] = value[0]
+      }
     }
     return fields
   }
@@ -291,21 +324,31 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     accountId: string,
     code: string | undefined
   ): Promise<Response | null> => {
-    if (!code) return json(c, 403, { error: 'step_up_required' })
+    if (!code) {
+      return json(c, 403, { error: 'step_up_required' })
+    }
     const account = await findAccountById(db, accountId)
-    if (!account || account.disabledAt) return json(c, 401, { error: 'unauthorized' })
+    if (!account || account.disabledAt) {
+      return json(c, 401, { error: 'unauthorized' })
+    }
     let secret: string
     try {
       secret = openSecretText(deps.encryptionKey, account.totpSecret)
     } catch (caught) {
-      if (!(caught instanceof SecretBoxError)) throw caught
+      if (!(caught instanceof SecretBoxError)) {
+        throw caught
+      }
       logger.error('console TOTP secret could not be decrypted', { accountId })
       return json(c, 403, { error: 'step_up_invalid' })
     }
     const matched = verifyTotpStep(secret, code, now())
-    if (matched === null) return json(c, 403, { error: 'step_up_invalid' })
+    if (matched === null) {
+      return json(c, 403, { error: 'step_up_invalid' })
+    }
     const stepStartedAt = matched * TOTP_STEP_SECONDS * 1000
-    if (now() - stepStartedAt > STEP_UP_WINDOW_MS) return json(c, 403, { error: 'step_up_invalid' })
+    if (now() - stepStartedAt > STEP_UP_WINDOW_MS) {
+      return json(c, 403, { error: 'step_up_invalid' })
+    }
     // One accepted step per account: the same code cannot authorise a second action.
     if (!(await advanceTotpStep(db, accountId, matched))) {
       return json(c, 403, { error: 'step_up_invalid' })
@@ -444,27 +487,37 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   const deleteArtifact = async (c: Context): Promise<Response> => {
     const session = c.get('consoleSession')
     const slug = c.req.param('slug') ?? ''
-    if (!isArtifactSlug(slug)) return json(c, 404, { error: 'artifact_not_found' })
+    if (!isArtifactSlug(slug)) {
+      return json(c, 404, { error: 'artifact_not_found' })
+    }
     // Authorise the target first: a stale slug must not consume the operator's TOTP step.
     if (!(await liveArtifactExists(db, session.accountId, slug))) {
       return json(c, 404, { error: 'artifact_not_found' })
     }
     const fields = await readActionFields(c)
     const refusal = await requireStepUp(c, session.accountId, fields.totp)
-    if (refusal) return refusal
+    if (refusal) {
+      return refusal
+    }
 
     const deleted = await db.withTransaction(async (tx) => {
       const id = await markArtifactDeleted(tx, session.accountId, slug)
-      if (id === null) return false
+      if (id === null) {
+        return false
+      }
       await insertAuditEvent(tx, { accountId: session.accountId, kind: 'console_artifact_deleted' })
       return true
     })
-    if (!deleted) return json(c, 404, { error: 'artifact_not_found' })
+    if (!deleted) {
+      return json(c, 404, { error: 'artifact_not_found' })
+    }
     if (deps.blobs) {
       // Never log the slug: it is the public link.
       await deps.blobs
         .removeArtifact({ accountId: session.accountId, slug })
-        .catch((caught: unknown) => logger.warn('console artifact blobs not removed', errorFields(caught)))
+        .catch((caught: unknown) =>
+          logger.warn('console artifact blobs not removed', errorFields(caught))
+        )
     }
     return json(c, 200, { deleted: true, slug })
   }
@@ -481,10 +534,14 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
     }
     const fields = await readActionFields(c)
     const refusal = await requireStepUp(c, session.accountId, fields.totp)
-    if (refusal) return refusal
+    if (refusal) {
+      return refusal
+    }
 
     const revoked = await db.withTransaction(async (tx) => {
-      if (!(await revokeMachine(tx, session.accountId, machineId))) return false
+      if (!(await revokeMachine(tx, session.accountId, machineId))) {
+        return false
+      }
       await insertAuditEvent(tx, {
         accountId: session.accountId,
         machineId,
@@ -492,7 +549,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       })
       return true
     })
-    if (!revoked) return json(c, 404, { error: 'machine_not_found' })
+    if (!revoked) {
+      return json(c, 404, { error: 'machine_not_found' })
+    }
     return json(c, 200, { revoked: true, machineId })
   }
 
@@ -506,7 +565,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
   router.get('/admin/callback', callback)
   router.get('/admin/assets/:name', (c) => {
     const asset = assets.files.get(c.req.param('name'))
-    if (!asset) return c.notFound()
+    if (!asset) {
+      return c.notFound()
+    }
     noStore(c)
     return c.body(asset.body, 200, { 'Content-Type': asset.contentType })
   })
@@ -615,7 +676,9 @@ export function createConsoleRoutes(deps: ConsoleDeps): Hono<{ Variables: { cons
       path: c.req.path,
       ...errorFields(caught)
     })
-    if (c.req.path.startsWith('/admin/api/')) return json(c, 500, { error: 'internal' })
+    if (c.req.path.startsWith('/admin/api/')) {
+      return json(c, 500, { error: 'internal' })
+    }
     return html(c, 500, renderConsoleError(assets, 'Something went wrong.'))
   })
 

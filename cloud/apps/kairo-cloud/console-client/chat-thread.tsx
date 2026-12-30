@@ -47,7 +47,9 @@ export function Chips({ names }: { names: readonly string[] }): ReactNode {
           {name}
         </span>
       ))}
-      {names.length > shown.length && <span className="chip">{names.length - shown.length} more</span>}
+      {names.length > shown.length && (
+        <span className="chip">{names.length - shown.length} more</span>
+      )}
     </span>
   )
 }
@@ -69,7 +71,9 @@ function StepGroup({ steps, isHeard }: { steps: readonly Step[]; isHeard: boolea
             </i>
           ))}
         </span>
-        <strong className={isRunning ? 'shimmer' : ''}>{isRunning ? 'Using tools…' : `Used ${count(steps.length, 'tool')}`}</strong>
+        <strong className={isRunning ? 'shimmer' : ''}>
+          {isRunning ? 'Using tools…' : `Used ${count(steps.length, 'tool')}`}
+        </strong>
         {failed > 0 && !isRunning && <small>· {failed} failed</small>}
         {took !== null && <small>· {formatTook(took)}</small>}
         <Icon name="chevron" size={12} />
@@ -80,7 +84,12 @@ function StepGroup({ steps, isHeard }: { steps: readonly Step[]; isHeard: boolea
             const spent = tookOf(run.steps, now)
             return (
               <li key={run.id}>
-                <Glyph tone={run.isRunning ? (isHeard ? 'working' : 'away') : run.hasFailed ? 'bad' : 'done'} size={12} />
+                <Glyph
+                  tone={
+                    run.isRunning ? (isHeard ? 'working' : 'away') : run.hasFailed ? 'bad' : 'done'
+                  }
+                  size={12}
+                />
                 <span>
                   {didWords(run)} {run.names.length > 1 ? null : <Chips names={run.names} />}
                   {run.names.length > 1 && <Chips names={run.names} />}
@@ -96,7 +105,13 @@ function StepGroup({ steps, isHeard }: { steps: readonly Step[]; isHeard: boolea
 }
 
 /** What it does now: each step comes in below the last one and stays. */
-function Working({ items, startedAt }: { items: readonly ConsoleChatItem[]; startedAt: number }): ReactNode {
+function Working({
+  items,
+  startedAt
+}: {
+  items: readonly ConsoleChatItem[]
+  startedAt: number
+}): ReactNode {
   const [isOpen, setOpen] = useState(true)
   const now = useNow(true)
   const runs = turnRuns(items).slice(-MOST_PHASES)
@@ -107,7 +122,9 @@ function Working({ items, startedAt }: { items: readonly ConsoleChatItem[]; star
         <Orb tone="working" size={20} shape={shapeOf(items)} />
         <span className="shimmer">Working</span>
         <small aria-hidden="true">
-          {minutes > 0 ? `${minutes} min` : `${Math.max(0, Math.floor((now - startedAt) / 1000))} s`}
+          {minutes > 0
+            ? `${minutes} min`
+            : `${Math.max(0, Math.floor((now - startedAt) / 1000))} s`}
         </small>
         <Icon name="chevron" size={14} />
       </button>
@@ -175,7 +192,9 @@ function Block({
   if (item.kind === 'note') {
     return (
       <p className="chat-note">
-        {item.note === 'asks' && item.text !== undefined ? `It ${item.open ? 'asks' : 'asked'}: ${item.text}` : NOTE_WORDS[item.note]}
+        {item.note === 'asks' && item.text !== undefined
+          ? `It ${item.open ? 'asks' : 'asked'}: ${item.text}`
+          : NOTE_WORDS[item.note]}
       </p>
     )
   }

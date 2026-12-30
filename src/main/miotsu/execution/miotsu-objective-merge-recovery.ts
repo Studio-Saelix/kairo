@@ -159,7 +159,7 @@ function repinReviewAtRecoveredHead(
   const issueIdentifier =
     objective.document.nodes.find((node) => node.issueId === binding.issueId)?.identifier ??
     String(binding.issueId)
-  db.setTaskSpec(
+  db.tasks.setTaskSpec(
     reviewTask.id,
     objectiveReviewTaskSpec({
       objectiveId: objective.objectiveId,
@@ -174,7 +174,7 @@ function repinReviewAtRecoveredHead(
       baseBranch: binding.baseBranch
     })
   )
-  db.reopenTask(reviewTask.id, 'ready')
+  db.tasks.reopenTask(reviewTask.id, 'ready')
 }
 
 /** Reads the `Conflicting files:` list the provider's merge blocker reports. */

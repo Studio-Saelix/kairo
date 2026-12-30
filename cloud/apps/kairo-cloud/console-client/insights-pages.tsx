@@ -87,7 +87,11 @@ export function InsightsPage(): ReactNode {
     <>
       <PageHead
         title="Insights"
-        lede={project === '' ? 'Everything Stats & Usage shows in Kairo, across your hosts' : `Only ${project}`}
+        lede={
+          project === ''
+            ? 'Everything Stats & Usage shows in Kairo, across your hosts'
+            : `Only ${project}`
+        }
         end={<NotReported />}
       />
       {project === '' && <LifeFigures />}
@@ -167,7 +171,16 @@ export function ProvidersPage(): ReactNode {
         ))}
       </div>
       <Numbers
-        labels={['Input', 'Output', 'Cache read', 'Cache write', 'Cache reuse', 'Sessions', 'Turns', 'Est. cost']}
+        labels={[
+          'Input',
+          'Output',
+          'Cache read',
+          'Cache write',
+          'Cache reuse',
+          'Sessions',
+          'Turns',
+          'Est. cost'
+        ]}
       />
       <Section title="Tokens by day">
         <div className="bars stacked" aria-hidden="true" />
@@ -197,7 +210,10 @@ export function ProvidersPage(): ReactNode {
         </div>
       </div>
       <Section title="Recent sessions">
-        <Table heads={['Last active', 'Project', 'Branch', 'Model', 'Turns', 'Tokens', 'Length']} rows={[]} />
+        <Table
+          heads={['Last active', 'Project', 'Branch', 'Model', 'Turns', 'Tokens', 'Length']}
+          rows={[]}
+        />
       </Section>
     </>
   )
@@ -212,7 +228,12 @@ export function DeliveryPage(): ReactNode {
         end={<NotReported />}
       />
       <Numbers
-        labels={['Objectives finished', 'Usual time, start to release', 'Passed QA first time', 'Waited for you']}
+        labels={[
+          'Objectives finished',
+          'Usual time, start to release',
+          'Passed QA first time',
+          'Waited for you'
+        ]}
       />
       <div className="columns even">
         <div>
@@ -271,7 +292,11 @@ const LIMITS = [
 export function LimitsPage(): ReactNode {
   return (
     <>
-      <PageHead title="Plan limits" lede="How much of each plan is used, per account" end={<NotReported />} />
+      <PageHead
+        title="Plan limits"
+        lede="How much of each plan is used, per account"
+        end={<NotReported />}
+      />
       {LIMITS.map(({ provider, windows }) => (
         <Section key={provider} title={provider}>
           <div className="limits">

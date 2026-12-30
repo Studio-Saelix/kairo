@@ -73,27 +73,31 @@ async function startedObjective(): Promise<{
 }
 
 function completeImplementation(context: TestContext, taskId: string, runId: string): void {
-  context.db.createStartingWorkerDispatch({
+  context.db.workerStarts.createStartingWorkerDispatch({
     taskId,
     taskRunId: runId,
     creator: { kind: 'system' },
     maxDepth: 10,
     startOptions: { agent: 'codex' }
   })
-  context.db.completeActiveDispatchesForTask(taskId)
-  context.db.updateTaskStatus(taskId, 'completed', JSON.stringify({ outcome: 'completed' }))
+  context.db.dispatchCompletion.completeActiveDispatchesForTask(taskId)
+  context.db.taskStatus.updateTaskStatus(
+    taskId,
+    'completed',
+    JSON.stringify({ outcome: 'completed' })
+  )
 }
 
 function dispatchReview(context: TestContext, runId: string) {
   return vi.fn(async (task: { taskId: string; issueId: number }) => {
-    const started = context.db.createStartingWorkerDispatch({
+    const started = context.db.workerStarts.createStartingWorkerDispatch({
       taskId: task.taskId,
       taskRunId: runId,
       creator: { kind: 'system' },
       maxDepth: 10,
       startOptions: { agent: 'claude' }
     })
-    context.db.markWorkerDispatchReady(started.dispatch.id)
+    context.db.workerDispatches.markWorkerDispatchReady(started.dispatch.id)
     return { ok: true as const, dispatchId: started.dispatch.id }
   })
 }
@@ -103,7 +107,7 @@ function latestReviewTask(
   association: MiotsuObjectiveRunAssociation,
   implementationTaskId: string
 ) {
-  return context.db
+  return context.db.tasks
     .listTasks({ runId: association.runId })
     .filter((task) => task.parent_id === implementationTaskId)
     .sort((left, right) => reviewTaskReviewAttempt(left) - reviewTaskReviewAttempt(right))
@@ -116,8 +120,8 @@ function recordStopReport(
   dispatchId: string,
   output: string
 ): void {
-  const dispatch = context.db.getDispatchContextById(dispatchId)!
-  context.db.insertMessage({
+  const dispatch = context.db.dispatches.getDispatchContextById(dispatchId)!
+  context.db.messages.insertMessage({
     id: `msg_rest_sequence_${dispatchId}`,
     from: dispatch.assignee_handle ?? `dispatch:${dispatchId}`,
     to: `run:${association.runId}`,
@@ -152,15 +156,15 @@ describe('objective review recovery sequences', () => {
     recordStopReport(
       context,
       association,
-      context.db.getDispatchContext(review.id)!.id,
-      context.db.getTask(review.id)!.spec
+      context.db.dispatches.getDispatchContext(review.id)!.id,
+      context.db.tasks.getTask(review.id)!.spec
     )
     const advanced = await executor.advance(association, objectiveRecord)
 
     expect(advanced.passedIssues).toEqual([])
     expect(advanced.failedIssues).toEqual([])
     expect(merge).not.toHaveBeenCalled()
-    expect(context.db.getTask(review.id)?.result).toContain('review_unavailable')
+    expect(context.db.tasks.getTask(review.id)?.result).toContain('review_unavailable')
     expect(dispatch).toHaveBeenCalledTimes(2)
   })
 
@@ -174,7 +178,7 @@ describe('objective review recovery sequences', () => {
     await executor.advance(association, objectiveRecord)
 
     const review = latestReviewTask(context, association, binding.taskId)
-    const reviewDispatch = context.db.getDispatchContext(review.id)!
+    const reviewDispatch = context.db.dispatches.getDispatchContext(review.id)!
     const lines = review.spec.split('\n')
     const start = lines.findIndex((line) => line.startsWith('For an approval with no findings'))
     const end = lines.indexOf(
@@ -212,14 +216,14 @@ describe('objective review recovery sequences', () => {
     recordStopReport(
       context,
       association,
-      context.db.getDispatchContext(review.id)!.id,
+      context.db.dispatches.getDispatchContext(review.id)!.id,
       `Verdict: approve\nCommit: ${SHA}`
     )
     const advanced = await executor.advance(association, objectiveRecord)
 
     expect(advanced.passedIssues).toEqual([])
     expect(advanced.failedIssues).toEqual([])
-    expect(context.db.getTask(review.id)?.result).toContain('review_unavailable')
+    expect(context.db.tasks.getTask(review.id)?.result).toContain('review_unavailable')
     expect(dispatch).toHaveBeenCalledTimes(2)
   })
 
@@ -235,7 +239,7 @@ describe('objective review recovery sequences', () => {
       observeWorkerEnd(
         context.db,
         'test-runtime',
-        context.db.getDispatchContext(review.id)!,
+        context.db.dispatches.getDispatchContext(review.id)!,
         {
           error: 'process ended',
           options: { workerProcessExited: true },
@@ -266,7 +270,7 @@ describe('objective review recovery sequences', () => {
     await executor.advance(association, objectiveRecord)
 
     const review = latestReviewTask(context, association, binding.taskId)
-    const reviewDispatch = context.db.getDispatchContext(review.id)!
+    const reviewDispatch = context.db.dispatches.getDispatchContext(review.id)!
     expect(
       reportWorkerModelWait(
         context.db,
@@ -280,7 +284,7 @@ describe('objective review recovery sequences', () => {
 
     expect(advanced.passedIssues).toEqual([])
     expect(advanced.failedIssues).toEqual([])
-    expect(context.db.getTask(review.id)?.status).toBe('dispatched')
+    expect(context.db.tasks.getTask(review.id)?.status).toBe('dispatched')
     expect(dispatch).toHaveBeenCalledTimes(1)
   })
 
@@ -315,7 +319,7 @@ describe('objective review recovery sequences', () => {
     await executor.advance(association, objectiveRecord)
 
     const review = latestReviewTask(context, association, binding.taskId)
-    const reviewDispatch = context.db.getDispatchContext(review.id)!
+    const reviewDispatch = context.db.dispatches.getDispatchContext(review.id)!
     arrive = () =>
       recordStopReport(
         context,

@@ -4,11 +4,7 @@ import {
   type ConsoleIssue
 } from '../../../cloud/packages/connector-contract/src/console-pull-messages'
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import {
-  refusedBecause,
-  refusedSaying,
-  type ConsoleOutcome
-} from '../console-actions/console-action-outcome'
+import { refusedBecause, refusedSaying, type ConsoleOutcome } from '../lib/console-action-outcome'
 import type { ConsolePullWork } from './console-pull-work'
 import type { ConsoleIssueTool, ConsoleReadIssue } from './console-issue-tools'
 import { said } from './console-pull-actions'

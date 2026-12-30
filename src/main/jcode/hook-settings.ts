@@ -1,7 +1,6 @@
 // Honor JCODE_HOME so hooks land in the config jcode actually reads.
 import { homedir } from 'node:os'
 import { join } from 'node:path'
-import { kairoAgentHookFileName } from '../../shared/app-lifecycle/identity/application-home'
 import { getSharedManagedScriptPath } from '../agent-hooks/installation/scripts/managed-hook-script-path'
 
 const JCODE_SCRIPT_BASE = 'jcode-hook'
@@ -15,8 +14,6 @@ export const JCODE_HOOK_EVENTS = [
   'turn_end',
   'session_end'
 ] as const
-export type JcodeHookEvent = (typeof JCODE_HOOK_EVENTS)[number]
-
 export function getJcodeConfigPath(env: NodeJS.ProcessEnv = process.env): string {
   const explicit = env.JCODE_HOME?.trim()
   return explicit ? join(explicit, 'config.toml') : join(homedir(), '.jcode', 'config.toml')
@@ -51,12 +48,4 @@ export function getJcodeManagedCommand(scriptPath: string): string {
 
 export function getJcodeRemoteManagedCommand(scriptPath: string): string {
   return getJcodeManagedCommand(scriptPath)
-}
-
-// Normalize Windows separators before matching the managed script.
-export function isJcodeManagedCommand(command: string | null | undefined): boolean {
-  return (
-    typeof command === 'string' &&
-    command.replaceAll('\\', '/').includes(`agent-hooks/${kairoAgentHookFileName('jcode-hook')}`)
-  )
 }

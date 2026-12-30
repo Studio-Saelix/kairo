@@ -1,4 +1,4 @@
-import { cleanCloudServiceOrigin } from '../../../shared/network/cloud-service-url'
+import { cleanCloudServiceOrigin } from '#shared/network/cloud-service-url'
 import { ORCA_HOSTED_CLOUD_CONFIGURED } from '../../../shared/orca-cloud-policy'
 
 export function resolvePushGatewayOrigin(env: NodeJS.ProcessEnv, packaged: boolean): string | null {

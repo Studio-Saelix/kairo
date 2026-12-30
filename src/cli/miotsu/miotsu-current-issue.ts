@@ -1,4 +1,4 @@
-import type { RuntimeWorktreeRecord } from '../../shared/worktree/catalog/runtime-worktree-contracts'
+import type { RpcResultByMethod } from '../../shared/rpc-contract/rpc-result-by-method'
 import type { MiotsuIssueGetResult } from '../../shared/miotsu/miotsu-issue-types'
 import {
   readMiotsuWorkspaceLink,
@@ -26,7 +26,7 @@ export async function resolveCurrentMiotsuIssue(
   cwd: string
 ): Promise<CurrentMiotsuIssue> {
   const selector = await resolveCurrentWorktreeSelector(cwd, client)
-  const shown = await client.call<{ worktree: RuntimeWorktreeRecord }>('worktree.show', {
+  const shown = await client.call<RpcResultByMethod['worktree.show']>('worktree.show', {
     worktree: selector,
     matchFolderWorkspaces: true
   })

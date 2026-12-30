@@ -1,7 +1,13 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import type { Selection } from './console-data.js'
 import { EntityCard } from './entity-card.js'
-import { entityKey, mentionFrom, mentionUnder, type Mention, type PreviewEntity } from './entity-mention.js'
+import {
+  entityKey,
+  mentionFrom,
+  mentionUnder,
+  type Mention,
+  type PreviewEntity
+} from './entity-mention.js'
 import { ENTITY_KINDS } from './entity-summary.js'
 
 const REST_MS = 380
@@ -51,7 +57,9 @@ function useEntityPreviews(): EntityPreviews {
   }, [])
   const goBack = useCallback(() => {
     setPreview((open) =>
-      open && open.trail.length > 1 ? { ...open, trail: open.trail.slice(0, -1), motion: 'back' } : open
+      open && open.trail.length > 1
+        ? { ...open, trail: open.trail.slice(0, -1), motion: 'back' }
+        : open
     )
   }, [])
   return { preview, show, follow, goBack, close }
@@ -167,7 +175,8 @@ function useMentionGestures(previews: EntityPreviews): void {
     const onClick = (event: MouseEvent): void => {
       // A finger can't rest on a name, so a tap on one that is a button of its own shows its card.
       // A key press also clicks, with no detail, and opens what the name opens.
-      const named = wasTouched && event.detail > 0 && !swallowClick ? mentionFrom(event.target) : null
+      const named =
+        wasTouched && event.detail > 0 && !swallowClick ? mentionFrom(event.target) : null
       const tapped = named?.element.matches('a, button') ? named : null
       if (!swallowClick && tapped === null) {
         return
@@ -260,7 +269,10 @@ function placeBeside(card: HTMLElement, preview: Preview): void {
   const below = window.innerHeight - anchor.bottom - GAP_PX - EDGE_PX
   const above = anchor.top - GAP_PX - EDGE_PX
   const isAbove = card.scrollHeight > below && above > below
-  const left = Math.max(EDGE_PX, Math.min(window.innerWidth - card.offsetWidth - EDGE_PX, anchor.left - 4))
+  const left = Math.max(
+    EDGE_PX,
+    Math.min(window.innerWidth - card.offsetWidth - EDGE_PX, anchor.left - 4)
+  )
   card.style.left = `${left}px`
   card.style.top = isAbove ? 'auto' : `${anchor.bottom + GAP_PX}px`
   card.style.bottom = isAbove ? `${window.innerHeight - anchor.top + GAP_PX}px` : 'auto'

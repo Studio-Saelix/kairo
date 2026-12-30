@@ -92,7 +92,7 @@ export function findObjectiveReviewTask(
 ): TaskRow | null {
   let found: TaskRow | null = null
   let foundReviewAttempt = 0
-  for (const task of db.listTasks({ runId: input.runId })) {
+  for (const task of db.tasks.listTasks({ runId: input.runId })) {
     if (task.parent_id !== input.implementationTaskId || !isObjectiveReviewTask(task)) {
       continue
     }
@@ -135,7 +135,7 @@ export function createObjectiveReviewTask(
     branch: string
   }
 ): TaskRow {
-  return db.createTask({
+  return db.tasks.createTask({
     runId: input.runId,
     parentId: input.implementationTaskId,
     taskTitle: `Review issue ${input.binding.issueId}`,

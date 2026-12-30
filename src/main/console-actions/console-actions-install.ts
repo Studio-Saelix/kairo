@@ -1,6 +1,6 @@
 import { KAIRO_CLOUD_CONFIGURED } from '../../shared/kairo-cloud-policy'
-import { requireStructuredHost } from '../bots/bot-chat-session'
-import { botHomeFolder, localBotHomeFilesystem } from '../bots/bot-home'
+import { requireStructuredHost } from '../bots/chats/bot-chat-session'
+import { botHomeFolder, localBotHomeFilesystem } from '../bots/workspaces/bot-home'
 import { runChatAction, type ChatAction } from '../console-chats/console-chat-actions'
 import { sendAsOwner } from '../console-chats/console-chat-message'
 import { consoleChatRows } from '../console-chats/console-chat-session'

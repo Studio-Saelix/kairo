@@ -1,7 +1,16 @@
-import { hostLabel, machineLabel, type Bot, type ConsoleData, type WorkEntry, type WorkRow } from './console-data.js'
+import {
+  hostLabel,
+  machineLabel,
+  type Bot,
+  type ConsoleData,
+  type WorkEntry,
+  type WorkRow
+} from './console-data.js'
 import type { Tone } from './console-icons.js'
 
-const STATES: Readonly<Record<WorkEntry['state'], { tone: Tone; now: string; lastKnown?: string }>> = {
+const STATES: Readonly<
+  Record<WorkEntry['state'], { tone: Tone; now: string; lastKnown?: string }>
+> = {
   needs_you: { tone: 'warn', now: 'Needs you', lastKnown: 'Had a question' },
   working: { tone: 'working', now: 'Working', lastKnown: 'Was working' },
   waiting: { tone: 'wait', now: 'Waiting', lastKnown: 'Was waiting' },
@@ -32,7 +41,8 @@ export function isWork(row: WorkRow): row is WorkEntry {
 
 /** What has a card of its own, most urgent first: a bot's items and whole objectives. */
 export function topLevelWork(data: ConsoleData): WorkEntry[] {
-  const rank = (entry: WorkEntry): number => (isClosed(entry) ? URGENCY.length : URGENCY.indexOf(entry.state))
+  const rank = (entry: WorkEntry): number =>
+    isClosed(entry) ? URGENCY.length : URGENCY.indexOf(entry.state)
   return (data.work.body?.records ?? [])
     .filter(isWork)
     .filter((entry) => entry.kind !== 'task')
@@ -73,7 +83,10 @@ export function isInLine(data: ConsoleData, entry: WorkEntry): boolean {
   return (
     entry.kind === 'task' &&
     entry.state === 'waiting' &&
-    (entry.waitsOn?.every((id) => findWork(data, entry.machineId, id)?.parentId === entry.parentId) ?? false)
+    (entry.waitsOn?.every(
+      (id) => findWork(data, entry.machineId, id)?.parentId === entry.parentId
+    ) ??
+      false)
   )
 }
 
@@ -100,7 +113,10 @@ export function botWork(
 }
 
 /** What its computer last said, which is newer than the copy the bots' list keeps. */
-export function isBotPaused(data: ConsoleData, bot: Pick<Bot, 'machineId' | 'botId' | 'paused'>): boolean {
+export function isBotPaused(
+  data: ConsoleData,
+  bot: Pick<Bot, 'machineId' | 'botId' | 'paused'>
+): boolean {
   const row = data.work.body?.records.find(
     (entry) => entry.machineId === bot.machineId && entry.id === `bot:${bot.botId}`
   )
@@ -138,16 +154,20 @@ export type IssueTool = Readonly<{ machineId: string; id: string; name: string }
 /** Every project tool a new issue can go to, by the computer whose sign-in takes it there. */
 export const issueToolsOf = (data: ConsoleData): IssueTool[] =>
   (data.work.body?.hosts ?? []).flatMap(({ machineId, tools }) =>
-    (tools ?? []).flatMap(({ id, name, allows }) => (allows.includes('create') ? [{ machineId, id, name }] : []))
+    (tools ?? []).flatMap(({ id, name, allows }) =>
+      allows.includes('create') ? [{ machineId, id, name }] : []
+    )
   )
 
 // GitHub and GitLab hold more than issues, and things are on them, not in them.
 const isCodeHost = (tool: string): boolean => /^Git(Hub|Lab)$/.test(tool)
 export const openIn = (tool: string): string => `Open ${isCodeHost(tool) ? 'on' : 'in'} ${tool}`
-export const issuesIn = (tool: string): string => (isCodeHost(tool) ? `Issues on ${tool}` : `In ${tool}`)
+export const issuesIn = (tool: string): string =>
+  isCodeHost(tool) ? `Issues on ${tool}` : `In ${tool}`
 
 /** studio/app#42 without its repository, where there is little room, as beside a title. */
-export const shortKey = (key: string): string => (key.includes('#') ? `#${key.split('#').at(-1)}` : key)
+export const shortKey = (key: string): string =>
+  key.includes('#') ? `#${key.split('#').at(-1)}` : key
 
 export function ownerLabel(data: ConsoleData, entry: WorkEntry): string {
   if (entry.botId === undefined) {
@@ -200,12 +220,17 @@ export function botsOf(data: ConsoleData): BotView[] {
     .filter((row) => row.kind === 'bot')
     .map((row) => ({ machineId: row.machineId, id: row.id.replace(/^bot:/, ''), name: row.name }))
   const others = listed
-    .filter((bot) => !reported.some((row) => row.machineId === bot.machineId && row.id === bot.botId))
+    .filter(
+      (bot) => !reported.some((row) => row.machineId === bot.machineId && row.id === bot.botId)
+    )
     .map((bot) => ({ machineId: bot.machineId, id: bot.botId, name: bot.name }))
-  const rank = (tone: Tone): number => (BOT_ORDER.includes(tone) ? BOT_ORDER.indexOf(tone) : BOT_ORDER.length)
+  const rank = (tone: Tone): number =>
+    BOT_ORDER.includes(tone) ? BOT_ORDER.indexOf(tone) : BOT_ORDER.length
   return [...reported, ...others]
     .map((row) => {
-      const bot = listed.find((entry) => entry.machineId === row.machineId && entry.botId === row.id)
+      const bot = listed.find(
+        (entry) => entry.machineId === row.machineId && entry.botId === row.id
+      )
       return { ...row, ...(botWork(data, row.machineId, row.id) ?? quietState(bot)), bot }
     })
     .toSorted((a, b) => rank(a.tone) - rank(b.tone) || a.name.localeCompare(b.name))
@@ -221,5 +246,7 @@ export function openWorkOf(data: ConsoleData, machineId: string, botId: string):
   return (data.work.body?.records ?? [])
     .filter(isWork)
     .filter((entry) => entry.machineId === machineId && entry.botId === botId && !isClosed(entry))
-    .toSorted((a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state) || b.changedAt - a.changedAt)
+    .toSorted(
+      (a, b) => URGENCY.indexOf(a.state) - URGENCY.indexOf(b.state) || b.changedAt - a.changedAt
+    )
 }

@@ -62,17 +62,17 @@ function toAccount(row: Record<string, unknown>): AccountRow {
     disabledAt: asDateOrNull(row.disabled_at),
     createdAt: asDate(row.created_at),
     lastLoginAt: asDateOrNull(row.last_login_at),
-    totpLastStep: row.totp_last_step === null || row.totp_last_step === undefined ? null : Number(row.totp_last_step)
+    totpLastStep:
+      row.totp_last_step === null || row.totp_last_step === undefined
+        ? null
+        : Number(row.totp_last_step)
   }
 }
 
 const ACCOUNT_COLUMNS =
   'id, email, display_name, password_hash, totp_secret, disabled_at, created_at, last_login_at, totp_last_step'
 
-export async function findAccountByEmail(
-  db: Queryable,
-  email: string
-): Promise<AccountRow | null> {
+export async function findAccountByEmail(db: Queryable, email: string): Promise<AccountRow | null> {
   const result = await db.query(`SELECT ${ACCOUNT_COLUMNS} FROM accounts WHERE email = $1`, [email])
   return result.rows[0] ? toAccount(result.rows[0]) : null
 }
@@ -89,7 +89,11 @@ export async function lockAccount(tx: Queryable, id: string): Promise<boolean> {
 }
 
 // True when `step` is newer than every step already accepted for the account.
-export async function advanceTotpStep(db: Queryable, accountId: string, step: number): Promise<boolean> {
+export async function advanceTotpStep(
+  db: Queryable,
+  accountId: string,
+  step: number
+): Promise<boolean> {
   const result = await db.query(
     `UPDATE accounts SET totp_last_step = $2
       WHERE id = $1 AND (totp_last_step IS NULL OR totp_last_step < $2)
@@ -103,7 +107,11 @@ export async function markAccountLogin(db: Queryable, id: string): Promise<void>
   await db.query('UPDATE accounts SET last_login_at = now() WHERE id = $1', [id])
 }
 
-export async function updateDisplayName(db: Queryable, id: string, name: string | null): Promise<void> {
+export async function updateDisplayName(
+  db: Queryable,
+  id: string,
+  name: string | null
+): Promise<void> {
   await db.query('UPDATE accounts SET display_name = $2 WHERE id = $1', [id, name])
 }
 
@@ -123,7 +131,9 @@ export async function updatePasswordHash(db: Queryable, id: string, hash: string
 }
 
 export async function disableAccount(db: Queryable, id: string): Promise<void> {
-  await db.query('UPDATE accounts SET disabled_at = COALESCE(disabled_at, now()) WHERE id = $1', [id])
+  await db.query('UPDATE accounts SET disabled_at = COALESCE(disabled_at, now()) WHERE id = $1', [
+    id
+  ])
 }
 
 export async function listAccounts(db: Queryable): Promise<
@@ -191,7 +201,10 @@ export async function insertAuthCode(
 }
 
 // One statement, so two concurrent redemptions cannot both see `consumed_at IS NULL`.
-export async function consumeAuthCode(db: Queryable, codeHash: Buffer): Promise<AuthCodeRow | null> {
+export async function consumeAuthCode(
+  db: Queryable,
+  codeHash: Buffer
+): Promise<AuthCodeRow | null> {
   const result = await db.query(
     `UPDATE auth_codes
         SET consumed_at = now()
@@ -201,7 +214,9 @@ export async function consumeAuthCode(db: Queryable, codeHash: Buffer): Promise<
     [codeHash]
   )
   const row = result.rows[0]
-  if (!row) return null
+  if (!row) {
+    return null
+  }
   return {
     codeHash: Buffer.from(row.code_hash as Buffer),
     accountId: String(row.account_id),
@@ -332,7 +347,11 @@ export async function insertRefreshToken(
   return String(result.rows[0]?.id)
 }
 
-export async function setRefreshSuccessor(tx: Queryable, id: string, successorId: string): Promise<void> {
+export async function setRefreshSuccessor(
+  tx: Queryable,
+  id: string,
+  successorId: string
+): Promise<void> {
   await tx.query('UPDATE refresh_tokens SET successor_id = $2 WHERE id = $1', [id, successorId])
 }
 
@@ -353,12 +372,13 @@ export async function findSessionForFamily(
   tx: Queryable,
   familyId: string
 ): Promise<{ userAgent: string | null; ip: string | null } | null> {
-  const result = await tx.query(
-    'SELECT user_agent, ip FROM sessions WHERE family_id = $1',
-    [familyId]
-  )
+  const result = await tx.query('SELECT user_agent, ip FROM sessions WHERE family_id = $1', [
+    familyId
+  ])
   const row = result.rows[0]
-  if (!row) return null
+  if (!row) {
+    return null
+  }
   return { userAgent: asStringOrNull(row.user_agent), ip: asStringOrNull(row.ip) }
 }
 
@@ -474,7 +494,9 @@ export async function lockMachine(
     [accountId, machineId]
   )
   const row = result.rows[0]
-  if (!row) return null
+  if (!row) {
+    return null
+  }
   return {
     id: String(row.id),
     machineId: String(row.machine_id),
@@ -505,7 +527,9 @@ export async function insertMachine(
     [accountId, machineId, metadata.name ?? null, metadata.platform ?? null]
   )
   const row = result.rows[0]
-  if (!row) return null
+  if (!row) {
+    return null
+  }
   return {
     id: String(row.id),
     machineId: String(row.machine_id),
@@ -518,13 +542,17 @@ export async function reinstateMachine(
   accountId: string,
   machineId: string
 ): Promise<void> {
-  await tx.query('UPDATE machines SET revoked_at = NULL WHERE account_id = $1 AND machine_id = $2', [
-    accountId,
-    machineId
-  ])
+  await tx.query(
+    'UPDATE machines SET revoked_at = NULL WHERE account_id = $1 AND machine_id = $2',
+    [accountId, machineId]
+  )
 }
 
-export async function touchMachine(tx: Queryable, accountId: string, machineId: string): Promise<void> {
+export async function touchMachine(
+  tx: Queryable,
+  accountId: string,
+  machineId: string
+): Promise<void> {
   await tx.query(
     `UPDATE machines SET last_seen_at = now() WHERE account_id = $1 AND machine_id = $2`,
     [accountId, machineId]

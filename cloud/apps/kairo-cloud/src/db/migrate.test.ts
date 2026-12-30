@@ -14,11 +14,15 @@ const dirs: string[] = []
 function migrationsDir(files: Record<string, string>): string {
   const dir = mkdtempSync(join(tmpdir(), 'kairo-cloud-migrations-'))
   dirs.push(dir)
-  for (const [name, sql] of Object.entries(files)) writeFileSync(join(dir, name), sql)
+  for (const [name, sql] of Object.entries(files)) {
+    writeFileSync(join(dir, name), sql)
+  }
   return dir
 }
 afterEach(() => {
-  for (const dir of dirs.splice(0)) rmSync(dir, { recursive: true, force: true })
+  for (const dir of dirs.splice(0)) {
+    rmSync(dir, { recursive: true, force: true })
+  }
 })
 
 const migration = (version: number, sql: string): Migration => ({

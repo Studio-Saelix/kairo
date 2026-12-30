@@ -1,12 +1,12 @@
 import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
-import type { ConsoleOutcome } from '../console-actions/console-action-outcome'
-import { refusedBecause } from '../console-actions/console-action-outcome'
+import type { ConsoleOutcome } from '../lib/console-action-outcome'
+import { refusedBecause } from '../lib/console-action-outcome'
 import { consoleActed } from '../console-work/console-work-acted'
 import { linkedIssueSource } from '../console-work/console-work-linked-issues'
 import { getMiotsuConnectionService } from '../miotsu/credentials/miotsu-service'
 import { getMiotsuIssueService } from '../miotsu/issues/miotsu-issue-service'
 import { getMiotsuIssueWriteService } from '../miotsu/issues/writes/miotsu-issue-write-service'
-import type { Repo } from '../../shared/repository/repo-types'
+import type { Repo } from '#shared/repository/repo-types'
 import type { RuntimeStore } from '../runtime/construction/runtime-store-contract'
 import type { OrcaRuntimeService } from '../runtime/orca-runtime'
 import { runBranchAction, type BranchAction } from './console-branch-actions'
@@ -62,7 +62,7 @@ export function consolePulls(
         deliveryId
       )
     }
-    const work = await consolePullWork(runtime, store, source, action.workId)
+    const work = consolePullWork(action.workId)
     if (!work) {
       return refusedBecause('not_found')
     }

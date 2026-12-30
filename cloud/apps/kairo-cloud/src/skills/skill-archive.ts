@@ -50,7 +50,9 @@ class ExpandedReader {
   private async ensure(): Promise<boolean> {
     while (this.offset >= this.chunk.length) {
       const next = await this.iterator.next()
-      if (next.done === true) return false
+      if (next.done === true) {
+        return false
+      }
       this.chunk = Buffer.isBuffer(next.value) ? next.value : Buffer.from(next.value)
       this.offset = 0
     }
@@ -62,7 +64,9 @@ class ExpandedReader {
     let written = 0
     while (written < length) {
       if (!(await this.ensure())) {
-        if (written === 0) return null
+        if (written === 0) {
+          return null
+        }
         refuse('tar_truncated')
       }
       const take = Math.min(length - written, this.chunk.length - this.offset)
@@ -70,14 +74,18 @@ class ExpandedReader {
       this.offset += take
       written += take
       this.consumed += take
-      if (this.consumed > SKILL_LIMITS.maxExpandedBytes) refuse('expanded_size_limit')
+      if (this.consumed > SKILL_LIMITS.maxExpandedBytes) {
+        refuse('expanded_size_limit')
+      }
     }
     return result
   }
 
   async readExact(length: number): Promise<Buffer> {
     const result = await this.readExactOrNull(length)
-    if (result === null) refuse('tar_truncated')
+    if (result === null) {
+      refuse('tar_truncated')
+    }
     return result
   }
 }
@@ -89,9 +97,13 @@ type TarEntry = Readonly<{ path: string; size: number; executable: boolean }>
 function readString(header: Buffer, offset: number, length: number): string {
   const limit = offset + length
   const end = header.indexOf(0, offset)
-  if (end === -1 || end >= limit) return header.subarray(offset, limit).toString('utf8')
+  if (end === -1 || end >= limit) {
+    return header.subarray(offset, limit).toString('utf8')
+  }
   for (let index = end; index < limit; index += 1) {
-    if (header[index] !== 0) refuse('tar_field_padding_invalid')
+    if (header[index] !== 0) {
+      refuse('tar_field_padding_invalid')
+    }
   }
   return header.subarray(offset, end).toString('utf8')
 }
@@ -105,9 +117,13 @@ function readField(header: Buffer, offset: number, length: number): string {
 
 function readOctal(header: Buffer, offset: number, length: number): number {
   const value = readField(header, offset, length).trim()
-  if (!/^[0-7]+$/.test(value)) refuse('tar_header_invalid')
+  if (!/^[0-7]+$/.test(value)) {
+    refuse('tar_header_invalid')
+  }
   const parsed = Number.parseInt(value, 8)
-  if (!Number.isSafeInteger(parsed)) refuse('tar_header_invalid')
+  if (!Number.isSafeInteger(parsed)) {
+    refuse('tar_header_invalid')
+  }
   return parsed
 }
 
@@ -116,8 +132,12 @@ function validateChecksum(header: Buffer): void {
   const copy = Buffer.from(header)
   copy.fill(0x20, 148, 156)
   let sum = 0
-  for (const byte of copy) sum += byte
-  if (sum !== expected) refuse('tar_header_invalid')
+  for (const byte of copy) {
+    sum += byte
+  }
+  if (sum !== expected) {
+    refuse('tar_header_invalid')
+  }
 }
 
 // Only regular files: no directories, links, devices nor pax/gnu extensions.
@@ -127,11 +147,15 @@ function parseHeader(header: Buffer): TarEntry {
     refuse('tar_format_invalid')
   }
   const type = header[156]
-  if (type !== 0 && type !== 0x30) refuse('tar_entry_type_invalid')
+  if (type !== 0 && type !== 0x30) {
+    refuse('tar_entry_type_invalid')
+  }
   const name = readString(header, 0, 100)
   const prefix = readString(header, 345, 155)
   const path = prefix ? `${prefix}/${name}` : name
-  if (path.length === 0) refuse('tar_header_invalid')
+  if (path.length === 0) {
+    refuse('tar_header_invalid')
+  }
   const mode = readOctal(header, 100, 8)
   const size = readOctal(header, 124, 12)
   return { path, size, executable: (mode & 0o111) !== 0 }
@@ -146,27 +170,39 @@ type Entries = {
 // Validates the path and enforces archive-wide uniqueness before any byte of the entry is read.
 async function nextEntry(entries: Entries): Promise<TarEntry> {
   const header = await entries.reader.readExact(BLOCK_BYTES)
-  if (zero(header)) refuse('tar_trailing_entry')
+  if (zero(header)) {
+    refuse('tar_trailing_entry')
+  }
   const entry = parseHeader(header)
   validateSkillPath(entry.path)
   const key = entry.path.toLocaleLowerCase('en-US')
-  if (entries.seenPaths.has(entry.path) || entries.seenFolded.has(key)) refuse('path_collision')
+  if (entries.seenPaths.has(entry.path) || entries.seenFolded.has(key)) {
+    refuse('path_collision')
+  }
   entries.seenPaths.add(entry.path)
   entries.seenFolded.add(key)
   return entry
 }
 
 async function readPayload(reader: ExpandedReader, entry: TarEntry): Promise<Buffer> {
-  if (entry.size > SKILL_LIMITS.maxFileBytes) refuse('file_size_limit')
+  if (entry.size > SKILL_LIMITS.maxFileBytes) {
+    refuse('file_size_limit')
+  }
   const bytes = await reader.readExact(entry.size)
   const padding = (BLOCK_BYTES - (entry.size % BLOCK_BYTES)) % BLOCK_BYTES
-  if (padding > 0 && !zero(await reader.readExact(padding))) refuse('tar_padding_invalid')
+  if (padding > 0 && !zero(await reader.readExact(padding))) {
+    refuse('tar_padding_invalid')
+  }
   return bytes
 }
 
 async function readJson(reader: ExpandedReader, entry: TarEntry): Promise<unknown> {
-  if (entry.executable) refuse('manifest_invalid')
-  if (entry.size === 0 || entry.size > SKILL_LIMITS.maxManifestBytes) refuse('manifest_size_limit')
+  if (entry.executable) {
+    refuse('manifest_invalid')
+  }
+  if (entry.size === 0 || entry.size > SKILL_LIMITS.maxManifestBytes) {
+    refuse('manifest_size_limit')
+  }
   const bytes = await readPayload(reader, entry)
   try {
     return JSON.parse(bytes.toString('utf8')) as unknown
@@ -179,12 +215,18 @@ async function readJson(reader: ExpandedReader, entry: TarEntry): Promise<unknow
 // real installer would refuse.
 async function readArchiveEnd(reader: ExpandedReader): Promise<void> {
   for (let index = 0; index < 2; index += 1) {
-    if (!zero(await reader.readExact(BLOCK_BYTES))) refuse('tar_trailing_entry')
+    if (!zero(await reader.readExact(BLOCK_BYTES))) {
+      refuse('tar_trailing_entry')
+    }
   }
   for (;;) {
     const block = await reader.readExactOrNull(BLOCK_BYTES)
-    if (block === null) return
-    if (!zero(block)) refuse('tar_trailing_data')
+    if (block === null) {
+      return
+    }
+    if (!zero(block)) {
+      refuse('tar_trailing_data')
+    }
   }
 }
 
@@ -250,7 +292,9 @@ function summaryOf(
 }
 
 function normalize(error: unknown): Error {
-  if (error instanceof SkillArchiveRefusal || error instanceof SkillManifestRefusal) return error
+  if (error instanceof SkillArchiveRefusal || error instanceof SkillManifestRefusal) {
+    return error
+  }
   const code = (error as { code?: unknown }).code
   if (typeof code === 'string' && (code.startsWith('Z_') || code.startsWith('ERR_ZLIB_'))) {
     return new SkillArchiveRefusal('gzip_invalid')
@@ -291,7 +335,9 @@ export async function inspectSkillArchive(source: Readable): Promise<SkillArchiv
       layout = 'bundle'
       const plugin = parsePluginManifest(await readJson(reader, first))
       const second = await nextEntry(entries)
-      if (second.path !== ORCA_SKILL_BUNDLE_MANIFEST_PATH) refuse('unexpected_entry')
+      if (second.path !== ORCA_SKILL_BUNDLE_MANIFEST_PATH) {
+        refuse('unexpected_entry')
+      }
       const bundle = parseBundleManifest(await readJson(reader, second))
       applyPluginConsistency(plugin, bundle)
       manifest = bundle
@@ -306,14 +352,25 @@ export async function inspectSkillArchive(source: Readable): Promise<SkillArchiv
     let payloadBytes = 0
     for (const item of expected) {
       const entry = await nextEntry(entries)
-      if (entry.path !== item.path) refuse('unexpected_entry')
-      if (entry.size !== item.file.size) refuse('file_size_mismatch')
-      if (entry.executable !== item.file.executable) refuse('file_mode_mismatch')
+      if (entry.path !== item.path) {
+        refuse('unexpected_entry')
+      }
+      if (entry.size !== item.file.size) {
+        refuse('file_size_mismatch')
+      }
+      if (entry.executable !== item.file.executable) {
+        refuse('file_mode_mismatch')
+      }
       const bytes = await readPayload(reader, entry)
       payloadBytes += bytes.length
-      if (payloadBytes > SKILL_LIMITS.maxPayloadBytes) refuse('payload_limit')
+      if (payloadBytes > SKILL_LIMITS.maxPayloadBytes) {
+        refuse('payload_limit')
+      }
       assertFileMatches(item.file, describeFile(item.file.path, bytes, entry.executable))
-      if (item.file.path === 'SKILL.md' && skillMarkdownName(bytes.toString('utf8')) !== item.skillName) {
+      if (
+        item.file.path === 'SKILL.md' &&
+        skillMarkdownName(bytes.toString('utf8')) !== item.skillName
+      ) {
         refuse('skill_markdown_name_mismatch')
       }
     }
