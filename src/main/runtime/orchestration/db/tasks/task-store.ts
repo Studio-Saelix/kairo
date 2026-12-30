@@ -322,6 +322,7 @@ export class TaskStore extends OrchestrationStore {
   }
 
   listTaskCompletionGates(runId: string): TaskCompletionGate[] {
+    // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: SQLite returns rows selected by the fixed query.
     const rows = this.db
       .prepare(
         `SELECT gate.* FROM task_completion_gates gate
