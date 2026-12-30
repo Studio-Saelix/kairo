@@ -1,4 +1,3 @@
-import { CONSOLE_GROUPS } from '../console-actions/console-action-groups'
 import { installConsoleActions } from '../console-actions/console-actions-install'
 import { ConnectorBotPurposes } from './connector-bot-purposes'
 import { onTeamSharingSwitched, teamSharingOn } from '../bots/team-share/team-sharing-switch'
@@ -21,7 +20,7 @@ import { connectorBots, displayText, type ConnectorPlacesStore } from './connect
 import { connectorAccount, desktopConnectorCredentials } from './connector-token-mint'
 import * as shares from '../bots/bot-team-share-deliveries'
 import { connectorTriggers, runTriggerDelivery } from './connector-triggers'
-import { hostNeedsConnector } from './connector-connection-need'
+import { consoleNeedsConnector, hostNeedsConnector } from './connector-connection-need'
 import type { WebhookHostService } from '../webhooks/webhook-host-service'
 import { botPlaceMigrationOnHello } from '../automations/bot-automation-ref-migration'
 import { turnAutomations } from './connector-turn-automations'
@@ -45,16 +44,8 @@ const FIRST_GITHUB_ANSWER_WAIT_MS = 3_000
 
 export type ConnectorCloudStore = ConnectorPlacesStore &
   ExternalConversationLinkStore &
-  Pick<
-    RuntimeStore,
-    | 'getSettings'
-    | 'onSettingsChanged'
-    | 'flushPendingOrThrowAsync'
-    | 'getWorktreeMeta'
-    | 'getRepo'
-    | 'getProjects'
-  > &
-  Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
+  Pick<RuntimeStore, 'onSettingsChanged' | 'flushPendingOrThrowAsync'> &
+  Parameters<typeof installConsoleActions>[1]
 
 export type ConnectorCloudHost = {
   runtime: OrcaRuntimeService
@@ -282,7 +273,7 @@ export function createConnectorCloud({
         onHelloAnswered?.()
       },
       wantsConnection: () =>
-        CONSOLE_GROUPS.some((group) => consoleActions?.allowed(group)) ||
+        consoleNeedsConnector(consoleActions) ||
         hostNeedsConnector(store.getBots?.() ?? [], triggers()),
       onHelloInputsChanged: (listener) => {
         // One hello per write, once Google's read has what it changed.

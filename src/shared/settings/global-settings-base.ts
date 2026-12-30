@@ -1,5 +1,6 @@
 import type { ComputerAwakeMode } from '../app-lifecycle/computer-awake-mode'
 import type { ProviderAccountOrder } from '../agent-accounts/provider-account-order'
+import type { ConsoleActionSettings } from './console-action-settings'
 import type { PausedAccounts } from './paused-accounts'
 import type { WorkspaceChatHistorySettings } from './workspace-chat-history-settings'
 import type { ProjectGroupingClientSettings } from '../project/grouping/project-grouping-settings'
@@ -112,6 +113,7 @@ export type GlobalSettingsBase = AntigravityChatAuthSettings &
   DesktopWindowSettings &
   EditorSaveSettings &
   BotsGlobalSettings &
+  ConsoleActionSettings &
   BrowserPasswordsGlobalSettings &
   BrowserSignInImportGlobalSettings &
   BrowserMemorySaverGlobalSettings &

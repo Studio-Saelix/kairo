@@ -82,7 +82,12 @@ export function consolePulls(
           action,
           deliveryId
         )
-      default:
+      case 'pull.open':
+      case 'pull.comment':
+      case 'pull.ready':
+      case 'pull.review':
+      case 'pull.rerun':
+      case 'pull.merge':
         return runPullAction({ runtime, repos: () => store.getRepos(), acted }, work, action)
     }
   }

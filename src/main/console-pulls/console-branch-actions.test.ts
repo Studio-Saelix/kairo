@@ -1,6 +1,6 @@
 import { beforeEach, expect, it, vi } from 'vitest'
 import type { HostedReviewCreationEligibility } from '../../shared/source-control/hosted-review/hosted-review-contracts'
-import type { GitStatusResult } from '../../shared/git/status-types'
+import type { GitStatusResult } from '../../shared/git/status/git-status-types'
 import {
   runBranchAction,
   type BranchAction,
