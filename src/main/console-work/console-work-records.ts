@@ -12,6 +12,7 @@ import {
   type WorkState
 } from '../../../cloud/packages/connector-contract/src/work-messages'
 import type { ConsoleObjectiveRow, ConsoleObjectiveTaskRow } from './console-work-orchestration'
+import { CONSOLE_TOOLS } from './console-work-issues'
 import type { ConsolePullRequests } from './console-work-pull-requests'
 
 export const CONSOLE_CLOSED_WORK_MS = 7 * 24 * 60 * 60_000
@@ -178,6 +179,7 @@ export function consoleObjectiveRecords(
       kind: 'objective',
       id,
       cause,
+      tool: CONSOLE_TOOLS.miotsu,
       title: oneLine(row.title, WORK_LIMITS.title) || row.objectiveId,
       state,
       ...(row.isPaused && state === 'waiting' ? { waitsFor: 'Paused in Kairo' } : {}),
@@ -190,7 +192,8 @@ export function consoleObjectiveRecords(
       const changedAt = task.completedAt ?? task.startedAt ?? task.createdAt
       const after = task.deps.slice(0, WORK_LIMITS.links).map((dep) => `task:${dep}`)
       const waitsOn = own === 'waiting' ? after : []
-      const issue = issueOf(task) ?? (task.issueKey ? { key: task.issueKey } : null)
+      const issue =
+        issueOf(task) ?? (task.issueKey ? { key: task.issueKey, tool: CONSOLE_TOOLS.miotsu } : null)
       const pullRequests = task.pullRequests.slice(0, WORK_LIMITS.links).map(pullRequest)
       return {
         kind: 'task',

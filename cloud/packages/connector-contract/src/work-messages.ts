@@ -42,8 +42,9 @@ export const WORK_STATES = [
 export const WORK_BOT_STATES = ['working', 'needs_you', 'available', 'paused'] as const
 export const WORK_PR_CHECKS = ['success', 'pending', 'failure', 'neutral'] as const
 export const WORK_PR_REVIEWS = ['approved', 'changes_requested', 'review_required'] as const
-// Miotsu's own state types. A project names its states itself, so only the type says what one means.
+// What a state means, whichever tool it is in: each names its states itself.
 export const WORK_ISSUE_STATES = ['backlog', 'unstarted', 'started', 'completed', 'canceled'] as const
+export const WORK_TOOL_ACTIONS = ['create', 'move', 'comment', 'link_pull_request'] as const
 
 // Who caused a record: a bot, a person, or Kairo itself.
 const Cause = z.object({
@@ -51,6 +52,14 @@ const Cause = z.object({
   id: Id.optional(),
   name: Title.optional()
 })
+
+// The project tool something lives in, as its machine names it, so a new one needs no change here. An
+// older Kairo names none, and knows only Miotsu.
+const Tool = z.object({ id: Id, name: Title })
+// And what a machine can do with an issue there, in WORK_TOOL_ACTIONS' words or newer ones.
+export const WorkHostToolsSchema = z
+  .array(Tool.extend({ allows: z.array(Id).max(L.links) }))
+  .max(L.links)
 
 const Question = z.object({
   text: z.string().max(L.questionText),
@@ -78,7 +87,7 @@ const Bot = z.object({
   state: z.enum(WORK_BOT_STATES)
 })
 
-// objective: a Miotsu objective this machine runs. task: one of its issues. item: what a bot keeps on
+// objective: an objective from a project tool that this machine runs. task: one of its issues. item: what a bot keeps on
 // its own list for its owner.
 const Work = z.object({
   kind: z.enum(['objective', 'task', 'item']),
@@ -86,6 +95,8 @@ const Work = z.object({
   cause: Cause,
   title: Title,
   state: z.enum(WORK_STATES),
+  // The tool an objective comes from.
+  tool: Tool.optional(),
   number: z.number().int().positive().optional(),
   parentId: Id.optional(),
   botId: Id.optional(),
@@ -117,12 +128,13 @@ const Work = z.object({
   issue: z
     .object({
       key: Title,
+      tool: Tool.optional(),
       title: Title.optional(),
       url: Link.optional(),
-      // The Miotsu project it is in, by name.
+      // The project it is in, by name.
       project: Title.optional(),
       state: z.object({ name: Title, type: z.enum(WORK_ISSUE_STATES).optional() }).optional(),
-      // When the machine read its state from Miotsu.
+      // When the machine read its state from its tool.
       readAt: Time.optional()
     })
     .optional(),
@@ -175,9 +187,15 @@ export const WorkReportSchema = z
     // Records that didn't fit, so the console can say that it shows only part.
     leftOut: z.number().int().nonnegative(),
     // The machine itself: its name, false where it only shows another machine's work, and whether its
-    // owner lets the console act there (an older Kairo doesn't say, since it can't).
+    // owner lets the console act there (an older Kairo doesn't say, since it can't). tools: the project
+    // tools it is signed in to.
     host: z
-      .object({ name: Title, runsWork: z.boolean(), takesActions: z.boolean().optional() })
+      .object({
+        name: Title,
+        runsWork: z.boolean(),
+        takesActions: z.boolean().optional(),
+        tools: WorkHostToolsSchema.optional()
+      })
       .optional()
   })
   .refine((report) => {
@@ -191,6 +209,8 @@ export type WorkBotRecord = z.infer<typeof Bot>
 export type WorkAutomationRecord = z.infer<typeof Automation>
 export type WorkPullRequest = NonNullable<WorkItemRecord['pullRequests']>[number]
 export type WorkIssue = NonNullable<WorkItemRecord['issue']>
+export type WorkTool = z.infer<typeof Tool>
+export type WorkHostTools = z.infer<typeof WorkHostToolsSchema>
 export type WorkQuestion = z.infer<typeof Question>
 export type WorkState = (typeof WORK_STATES)[number]
 export type WorkBotState = (typeof WORK_BOT_STATES)[number]

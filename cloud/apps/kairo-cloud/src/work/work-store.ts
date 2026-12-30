@@ -1,4 +1,10 @@
-import type { WorkQuestion, WorkRecord, WorkReport } from '@orca-cloud/connector-contract'
+import {
+  WorkHostToolsSchema,
+  type WorkHostTools,
+  type WorkQuestion,
+  type WorkRecord,
+  type WorkReport
+} from '@orca-cloud/connector-contract'
 import { openSecretText, sealSecret, SecretBoxError } from '../auth/secret-box.js'
 import type { Database, Queryable } from '../db/pool.js'
 
@@ -29,10 +35,12 @@ export async function applyWorkReport(
     if (!machine.rows[0]) {
       return 'machine_revoked'
     }
+    const tools = report.host?.tools === undefined ? null : JSON.stringify(report.host.tools)
     const held = await tx.query(
-      `SELECT epoch, seq, takes_actions, reported_at > now() - $3::int * interval '1 second' AS fresh
+      `SELECT epoch, seq, takes_actions, tools IS DISTINCT FROM $4::jsonb AS has_other_tools,
+              reported_at > now() - $3::int * interval '1 second' AS fresh
          FROM host_work_reports WHERE account_id = $1 AND machine_id = $2 FOR UPDATE`,
-      [accountId, machineId, WORK_FRESH_SECONDS]
+      [accountId, machineId, WORK_FRESH_SECONDS, tools]
     )
     const last = held.rows[0]
     const isWhole = report.seq === 0
@@ -41,12 +49,12 @@ export async function applyWorkReport(
     }
     await tx.query(
       `INSERT INTO host_work_reports
-         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work, takes_actions)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work, takes_actions, tools)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
        ON CONFLICT (account_id, machine_id) DO UPDATE
          SET epoch = EXCLUDED.epoch, seq = EXCLUDED.seq, left_out = EXCLUDED.left_out,
              host_name = EXCLUDED.host_name, runs_work = EXCLUDED.runs_work,
-             takes_actions = EXCLUDED.takes_actions, reported_at = now()`,
+             takes_actions = EXCLUDED.takes_actions, tools = EXCLUDED.tools, reported_at = now()`,
       [
         accountId,
         machineId,
@@ -55,7 +63,8 @@ export async function applyWorkReport(
         report.leftOut,
         report.host?.name ?? null,
         report.host?.runsWork ?? null,
-        report.host?.takesActions ?? null
+        report.host?.takesActions ?? null,
+        tools
       ]
     )
     await tx.query(
@@ -86,6 +95,7 @@ export async function applyWorkReport(
     if (
       isWhole ||
       switched ||
+      last?.has_other_tools === true ||
       last?.fresh !== true ||
       report.records.length + report.removed.length > 0
     ) {
@@ -128,6 +138,8 @@ export type ReportingHost = Readonly<{
   leftOut: number
   // Whether its owner lets the console act there. Null from a Kairo too old to take actions.
   takesActions: boolean | null
+  // The project tools it is signed in to. Null from a Kairo too old to say.
+  tools: WorkHostTools | null
 }>
 
 type Shown<T> = T extends WorkRecord
@@ -137,7 +149,7 @@ export type WorkRow = Readonly<Shown<WorkRecord>>
 
 export async function listReportingHosts(db: Queryable, accountId: string): Promise<ReportingHost[]> {
   const result = await db.query(
-    `SELECT machine_id, reported_at, left_out, takes_actions,
+    `SELECT machine_id, reported_at, left_out, takes_actions, tools,
             reported_at > now() - $2::int * interval '1 second' AS fresh
        FROM host_work_reports WHERE account_id = $1 ORDER BY machine_id`,
     [accountId, WORK_FRESH_SECONDS]
@@ -147,7 +159,8 @@ export async function listReportingHosts(db: Queryable, accountId: string): Prom
     reportedAt: row.reported_at as Date,
     isFresh: row.fresh === true,
     leftOut: Number(row.left_out),
-    takesActions: row.takes_actions === null ? null : row.takes_actions === true
+    takesActions: row.takes_actions === null ? null : row.takes_actions === true,
+    tools: WorkHostToolsSchema.nullable().parse(row.tools)
   }))
 }
 

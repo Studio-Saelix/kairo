@@ -5,8 +5,8 @@ import { tasksOf } from './work-data.js'
 
 export const STAGES = ['Plan', 'Build', 'Review', 'QA', 'Audit', 'Release'] as const
 
-// Kairo knows no stages itself. A linked issue stands in a column of its Miotsu project, and the
-// column's name says which stage that is; one that names none of these is where the building happens.
+// Kairo knows no stages itself. A linked issue stands in a state its project tool named, and that
+// name says which stage that is; one that names none of these is where the building happens.
 const NAMED: readonly (readonly [RegExp, number])[] = [
   [/review/i, 2],
   [/\bqa\b|test/i, 3],
