@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.10.0](https://github.com/Studio-Saelix/kairo/compare/v0.9.0...v0.10.0) (2026-12-30)
+
+
+### Features
+
+* **kairo-cloud:** show issues from several project tools side by side ([#111](https://github.com/Studio-Saelix/kairo/issues/111)) ([195ac11](https://github.com/Studio-Saelix/kairo/commit/195ac111d9581f911535cbc5d92bb8a62c477653))
+
+
+### Maintenance
+
+* **sync:** sync upstream v1.4.326 ([bcc39ca](https://github.com/Studio-Saelix/kairo/commit/bcc39ca9845a8fed1bd642865b06c0f3f19198e3))
+
 ## [0.9.0](https://github.com/Studio-Saelix/kairo/compare/v0.8.0...v0.9.0) (2026-12-29)
 
 
