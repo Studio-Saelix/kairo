@@ -8,7 +8,7 @@ import { formatClock } from './console-text.js'
 import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, Outside, PageHead, Section } from './page-parts.js'
 import { PullRequests } from './pull-requests.js'
-import { AnswerTrack, Answers, questionKey, questionText, sentAnswer } from './question-answers.js'
+import { AnswerTrack, Answers, leadQuestion, questionKey, sentAnswer } from './question-answers.js'
 import { blockerOf, botName, findWork, hostWord, isClosed, isInLine, issuesIn, ownerLabel, shortKey, stamp, tasksOf, toolOf } from './work-data.js'
 import { WorkFlow } from './work-flow.js'
 import { Story, WorkRows } from './work-parts.js'
@@ -24,7 +24,7 @@ function YourAnswer({ entry }: { entry: WorkEntry }): ReactNode {
   const isAnswered = words !== undefined || sentAnswer(data, entry) !== undefined
   return (
     <Section title="Your answer">
-      <p className="lead">{questionText(entry) || entry.title}</p>
+      <p className="lead">{leadQuestion(entry)}</p>
       {isAnswered ? <AnswerTrack entry={entry} words={words} /> : <Answers entry={entry} />}
     </Section>
   )
