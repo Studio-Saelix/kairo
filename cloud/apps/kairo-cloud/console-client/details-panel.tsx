@@ -23,6 +23,11 @@ import {
 import { Icon } from './console-icons.js'
 import { agentName, count, formatBytes, formatUntil, platformName, readableKind } from './console-text.js'
 import { Fact, Facts } from './page-parts.js'
+import { IssuePanel } from './issue-panel.js'
+import { NewIssue } from './new-issue.js'
+import { NewPull } from './new-pull.js'
+import { PullPanel } from './pull-panel.js'
+import { findWork, openIn, shortKey, toolOf } from './work-data.js'
 import { StepUpForm } from './step-up-form.js'
 
 function rulePlaces(trigger: Trigger): string {
@@ -239,6 +244,32 @@ function useOpened(selection: Selection): Opened | null {
         about: 'Something a bot does by itself, on a schedule.',
         body: <NewAutomation />
       }
+    case 'pull': {
+      const entry = findWork(data, selection.machineId, selection.workId)
+      const pr = entry?.pullRequests?.find(({ url }) => url === selection.url)
+      return entry === undefined || pr === undefined
+        ? null
+        : { title: pr.title ?? pr.ref, about: pr.ref, body: <PullPanel entry={entry} url={pr.url} /> }
+    }
+    case 'new-pull': {
+      const entry = findWork(data, selection.machineId, selection.workId)
+      return entry === undefined
+        ? null
+        : { title: 'New pull request', about: `For ${entry.title}`, body: <NewPull entry={entry} /> }
+    }
+    case 'issue': {
+      const entry = findWork(data, selection.machineId, selection.workId)
+      const issue = entry?.issue
+      return entry === undefined || issue === undefined
+        ? null
+        : {
+            title: issue.title ?? shortKey(issue.key),
+            about: `Issue ${openIn(toolOf(issue)).replace('Open ', '')}`,
+            body: <IssuePanel entry={entry} issue={issue} />
+          }
+    }
+    case 'new-issue':
+      return { title: 'New issue', about: 'In any project tool that one of your computers is signed in to.', body: <NewIssue /> }
     case 'bot-settings': {
       const bot = data.bots.body?.bots.find(
         (entry) => entry.machineId === selection.machineId && entry.botId === selection.botId

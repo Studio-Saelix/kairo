@@ -4,7 +4,7 @@ import type { MiotsuIssue } from '../../shared/miotsu/miotsu-issue-types'
 import { OrchestrationDb } from '../runtime/orchestration/db/orchestration-db'
 import { ConsoleIssues } from './console-work-issues'
 import { ConsoleMiotsuIssues, type MiotsuIssueSource } from './console-work-miotsu-issues'
-import { readConsoleObjectives } from './console-work-orchestration'
+import { readConsoleObjectives, readConsoleTaskWorktree } from './console-work-orchestration'
 import { consolePullRequests } from './console-work-pull-requests'
 import { consoleObjectiveRecords, fittingConsoleRecords } from './console-work-records'
 
@@ -218,4 +218,27 @@ it('ties an objective step to its issue and the pull request Kairo saw it open',
       { issue: { key: 'KAI-42', tool: MIOTSU }, pullRequests: [{ checks: 'failure', readAt: 5 }] }
     ]
   })
+})
+
+it("finds the workspace of a step's newest worker", () => {
+  const db = new OrchestrationDb(':memory:')
+  const run = db.createRun({ objective: 'x', coordinatorHandle: 't', coordinatorPaneKey: null })
+  const task = db.createTask({ runId: run.id, spec: 'Page' })
+  expect(readConsoleTaskWorktree(db, task.id)).toBeNull()
+  for (const [id, at, worktreeId] of [
+    ['d2', '2026-01-02', 'repo::second'],
+    ['d1', '2026-01-01', 'repo::first'],
+    ['d3', '2026-01-03', null]
+  ]) {
+    db.db
+      .prepare(
+        'INSERT INTO dispatch_contexts (id, run_id, task_id, dispatched_at) VALUES (?, ?, ?, ?)'
+      )
+      .run(id, run.id, task.id, at)
+    db.db
+      .prepare('INSERT INTO worker_dispatches (dispatch_id, worktree_id) VALUES (?, ?)')
+      .run(id, worktreeId)
+  }
+  expect(readConsoleTaskWorktree(db, task.id)).toBe('repo::second')
+  db.close()
 })

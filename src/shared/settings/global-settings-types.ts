@@ -256,6 +256,8 @@ export type GlobalSettings = GlobalSettingsBase & {
   orchestrationCoordinatorApprovalsEnabled?: boolean
   /** Its owner may act on this computer's bots and automations from Kairo Cloud's console; absent means off. */
   consoleBotActionsEnabled?: boolean
+  /** The same for pull requests, and for issues in every project tool; absent means off. */
+  consolePullActionsEnabled?: boolean
   /** Only toggles the sidebar shortcut; Artifacts stay reachable from Settings. */
   showArtifactsButton?: boolean
   /** Controls the shortcut when the Skills page is available. */

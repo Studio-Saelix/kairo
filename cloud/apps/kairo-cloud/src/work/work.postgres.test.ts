@@ -192,6 +192,16 @@ describe.skipIf(!databaseUrl)('host work against PostgreSQL', () => {
     expect(Object.fromEntries(rows.map((row) => [row.id, 'issue' in row ? row.issue : null]))).toEqual(issues)
   })
 
+  it('says which groups of actions a host has on, and nothing for a Kairo that names none', async () => {
+    const epoch = randomUUID()
+    const host = { name: 'Studio', runsWork: true }
+    const seen = async () => (await listReportingHosts(db, account))[0]?.groups
+    await report({ epoch, seq: 0, host })
+    expect(await seen()).toBeNull()
+    await report({ epoch, seq: 1, host: { ...host, groups: ['bots', 'pulls'] } })
+    expect(await seen()).toEqual(['bots', 'pulls'])
+  })
+
   it('keeps the other project tools of a host that drops one', async () => {
     const tools = [
       { id: 'linear', name: 'Linear', allows: ['create', 'move', 'comment'] },

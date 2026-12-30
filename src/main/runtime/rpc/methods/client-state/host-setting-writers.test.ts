@@ -45,7 +45,8 @@ const before = {
   nestedWorkerMaxDepth: 4,
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
-  consoleBotActionsEnabled: false
+  consoleBotActionsEnabled: false,
+  consolePullActionsEnabled: false
 }
 const after = {
   terminalScopeHistoryByWorktree: false,
@@ -54,7 +55,8 @@ const after = {
   nestedWorkerMaxDepth: 9,
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true,
-  consoleBotActionsEnabled: true
+  consoleBotActionsEnabled: true,
+  consolePullActionsEnabled: true
 }
 const paired = { kind: 'runtime-paired', grants: [] } as const
 const person = [ORCHESTRATION_PERSON_APPROVALS_CLIENT_CAPABILITY]

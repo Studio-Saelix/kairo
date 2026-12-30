@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { Problem, useAction } from './action-parts.js'
 import { whyNoActions } from './console-actions.js'
-import { useConsole, type WorkEntry } from './console-data.js'
+import { useConsole, type ConsoleData, type WorkEntry } from './console-data.js'
 import { Icon, State } from './console-icons.js'
 import type { Target } from './console-routes.js'
 import { formatClock } from './console-text.js'
@@ -116,7 +116,8 @@ function HandedOver({ parts }: { parts: readonly WorkEntry[] }): ReactNode {
 }
 
 function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[] }): ReactNode {
-  const issues = parts.flatMap(({ issue }) => (issue === undefined ? [] : [issue]))
+  const { select } = useConsole()
+  const issues = parts.flatMap((part) => (part.issue === undefined ? [] : [{ part, issue: part.issue }]))
   if (issues.length === 0) {
     return (
       <Section title={entry.kind === 'objective' ? `In ${toolOf(entry)}` : 'Issues'}>
@@ -124,17 +125,24 @@ function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[
       </Section>
     )
   }
-  return [...new Set(issues.map(toolOf))].map((tool) => (
+  return [...new Set(issues.map(({ issue }) => toolOf(issue)))].map((tool) => (
     <Section key={tool} title={issuesIn(tool)} note={<small>Titles and plans stay there</small>}>
       <div className="rows">
         {issues
-          .filter((issue) => toolOf(issue) === tool)
-          .map(({ key, title, url }) => (
+          .filter(({ issue }) => toolOf(issue) === tool)
+          .map(({ part, issue: { key, title, url } }) => (
             <div key={key} className="row row-issue">
               <small className="mono" title={key}>
                 {url === undefined ? shortKey(key) : <Outside href={url}>{shortKey(key)}</Outside>}
               </small>
-              <strong>{title ?? 'Not read yet'}</strong>
+              <button
+                type="button"
+                className="title-button"
+                onClick={() => select({ kind: 'issue', machineId: part.machineId, workId: part.id })}
+              >
+                <strong>{title ?? 'Not read yet'}</strong>
+                <Icon name="chevron" size={13} />
+              </button>
             </div>
           ))}
       </div>
@@ -142,8 +150,15 @@ function Issues({ entry, parts }: { entry: WorkEntry; parts: readonly WorkEntry[
   ))
 }
 
+/** Someone worked on it, nothing open is on GitHub for it yet, and its computer can make one. */
+function canMakePull(data: ConsoleData, part: WorkEntry): boolean {
+  const hasOpen = part.pullRequests?.some(({ state }) => state === undefined || state === 'open' || state === 'draft')
+  const isStarted = part.kind === 'item' ? part.steps !== undefined : part.kind === 'task' && part.state !== 'planned'
+  return isStarted && !hasOpen && !isClosed(part) && whyNoActions(data, part.machineId, 'pulls') === null
+}
+
 function Objective({ entry }: { entry: WorkEntry }): ReactNode {
-  const { data } = useConsole()
+  const { data, select } = useConsole()
   const parts = [entry, ...tasksOf(data, entry)]
   const lead = leadOf(data, entry)
   const { tone, word } = leadState(data, entry)
@@ -156,6 +171,7 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
   const isBlockedElsewhere = blocking !== undefined && blocking.id !== entry.id
   const waiters = isBlockedElsewhere ? [blocking] : waitersOf(data, entry)
   const pulls = parts.filter((part) => part.pullRequests !== undefined)
+  const unmade = parts.filter((part) => canMakePull(data, part))
   return (
     <>
       <PageHead
@@ -205,10 +221,20 @@ function Objective({ entry }: { entry: WorkEntry }): ReactNode {
             <HandedOver parts={parts} />
           </Section>
           <Issues entry={entry} parts={parts} />
-          {pulls.length > 0 && (
+          {pulls.length + unmade.length > 0 && (
             <Section title="On GitHub">
               {pulls.map((part) => (
                 <PullRequests key={part.id} entry={part} />
+              ))}
+              {unmade.map(({ machineId, id, title }) => (
+                <button
+                  key={id}
+                  type="button"
+                  className="button"
+                  onClick={() => select({ kind: 'new-pull', machineId, workId: id })}
+                >
+                  Create pull request{unmade.length > 1 && ` for ${title}`}
+                </button>
               ))}
             </Section>
           )}

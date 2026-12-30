@@ -169,6 +169,10 @@ export type Selection =
   | { kind: 'bot'; machineId: string; botId: string }
   | { kind: 'automation'; machineId: string; id: string }
   | { kind: 'new-automation' }
+  | { kind: 'pull'; machineId: string; workId: string; url: string }
+  | { kind: 'new-pull'; machineId: string; workId: string }
+  | { kind: 'issue'; machineId: string; workId: string }
+  | { kind: 'new-issue' }
   | { kind: 'bot-settings'; machineId: string; botId: string }
   | { kind: 'add-computer' }
   | { kind: 'installation'; installationId: string }

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useConsole, type WorkEntry } from './console-data.js'
-import { Glyph, type Tone } from './console-icons.js'
+import { Glyph, Icon, type Tone } from './console-icons.js'
 import { count, formatSpan } from './console-text.js'
 import { useView } from './console-view.js'
 import { Empty, Fold, Loaded, PageHead, Section } from './page-parts.js'
@@ -92,7 +92,7 @@ function StageLine({ entry }: { entry: WorkEntry }): ReactNode {
 }
 
 export function BoardPage(): ReactNode {
-  const { data } = useConsole()
+  const { data, select } = useConsole()
   const { project } = useView()
   const work = openWork(data, project)
   const stages = countStages(data, work)
@@ -106,7 +106,16 @@ export function BoardPage(): ReactNode {
   const line = (entry: WorkEntry): ReactNode => <StageLine key={`${entry.machineId}/${entry.id}`} entry={entry} />
   return (
     <>
-      <PageHead title="Board" lede={flowLine(data, work)} />
+      <PageHead
+        title="Board"
+        lede={flowLine(data, work)}
+        end={
+          <button type="button" className="button" onClick={() => select({ kind: 'new-issue' })}>
+            <Icon name="plus" size={15} />
+            New issue
+          </button>
+        }
+      />
       <Loaded resource={data.work} what="the board">
         {() =>
           work.length === 0 ? (

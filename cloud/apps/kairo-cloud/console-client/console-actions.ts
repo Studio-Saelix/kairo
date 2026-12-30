@@ -1,4 +1,4 @@
-import type { ConsoleAction, ConsoleAnswer } from '@orca-cloud/connector-contract'
+import type { ConsoleAction, ConsoleAnswer, ConsoleGroup } from '@orca-cloud/connector-contract'
 import type { ConsoleActionRow } from '../src/actions/console-action-store.js'
 import { hostLabel, hostState, machineLabel, type ConsoleData, type Wire } from './console-data.js'
 import type { Tone } from './console-icons.js'
@@ -46,16 +46,23 @@ export function sentState(action: SentAction): { tone: Tone; word: string; why?:
   return action.state === 'refused' ? { ...state, why: refusalWords(action.reason) } : state
 }
 
-/** Why nothing can be changed on this computer from here, or null where it can. */
-export function whyNoActions(data: ConsoleData, machineId: string): string | null {
+// As Kairo words its own switches, in Settings.
+const SWITCHES: Readonly<Record<ConsoleGroup, string>> = {
+  bots: 'Allow changes from Kairo Cloud',
+  pulls: 'Allow pull requests and issues from Kairo Cloud'
+}
+
+/** Why nothing of this kind can be done on this computer from here, or null where it can. */
+export function whyNoActions(data: ConsoleData, machineId: string, group: ConsoleGroup = 'bots'): string | null {
   const report = data.work.body?.hosts.find((entry) => entry.machineId === machineId)
   const name = machineLabel(data, machineId)
-  if (report === undefined || report.takesActions === null) {
+  const isOn = group === 'bots' ? report?.takesActions : report?.groups?.includes(group)
+  if (isOn === undefined || isOn === null) {
     return `${name} needs a newer Kairo before you can do this here.`
   }
-  return report.takesActions
+  return isOn
     ? null
-    : `To do this here, open Kairo on ${name}, go to Settings, then Bots, and turn on “Allow changes from Kairo Cloud”.`
+    : `To do this here, open Kairo on ${name}, go to Settings, then Bots, and turn on “${SWITCHES[group]}”.`
 }
 
 /** What a computer that is away does with this, said before anyone presses anything. */

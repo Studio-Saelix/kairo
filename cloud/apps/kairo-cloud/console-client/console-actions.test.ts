@@ -44,10 +44,10 @@ describe('sendAction', () => {
   })
 })
 
-const dataWith = (takesActions: boolean | null, online = true): ConsoleData =>
+const dataWith = (takesActions: boolean | null, online = true, groups: string[] | null = null): ConsoleData =>
   ({
     hosts: { body: { hosts: [{ machineId: 'm', hostName: 'Studio', online, revokedAt: null } as Host] } },
-    work: { body: { hosts: [{ machineId: 'm', takesActions }], records: [] } }
+    work: { body: { hosts: [{ machineId: 'm', takesActions, groups }], records: [] } }
   }) as unknown as ConsoleData
 
 it('says why a computer takes nothing from here, and how to change it', () => {
@@ -55,6 +55,13 @@ it('says why a computer takes nothing from here, and how to change it', () => {
   expect(whyNoActions(dataWith(false), 'm')).toContain('Allow changes from Kairo Cloud')
   expect(whyNoActions(dataWith(null), 'm')).toContain('newer Kairo')
   expect(whyNoActions(dataWith(true), 'other')).toContain('newer Kairo')
+})
+
+it('says the same of pull requests by their own switch', () => {
+  const why = (groups: string[] | null) => whyNoActions(dataWith(true, true, groups), 'm', 'pulls')
+  expect(why(['bots', 'pulls'])).toBeNull()
+  expect(why(['bots'])).toContain('Allow pull requests and issues from Kairo Cloud')
+  expect(why(null)).toContain('newer Kairo')
 })
 
 it('says how long something waits for a computer that is away', () => {

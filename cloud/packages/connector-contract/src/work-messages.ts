@@ -187,13 +187,15 @@ export const WorkReportSchema = z
     // Records that didn't fit, so the console can say that it shows only part.
     leftOut: z.number().int().nonnegative(),
     // The machine itself: its name, false where it only shows another machine's work, and whether its
-    // owner lets the console act there (an older Kairo doesn't say, since it can't). tools: the project
-    // tools it is signed in to.
+    // owner lets the console act on its bots (an older Kairo doesn't say, since it can't). groups: every
+    // group of actions its owner turned on, by the contract's names. tools: the project tools it is
+    // signed in to.
     host: z
       .object({
         name: Title,
         runsWork: z.boolean(),
         takesActions: z.boolean().optional(),
+        groups: z.array(Id).max(L.links).optional(),
         tools: WorkHostToolsSchema.optional()
       })
       .optional()

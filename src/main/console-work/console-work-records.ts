@@ -69,7 +69,10 @@ function questionOf({ question }: BotItem): WorkQuestion | null {
   }
 }
 
-function pullRequestsOf(item: BotItem, pullRequest: ConsolePullRequests): WorkPullRequest[] {
+export function pullRequestsOf(
+  item: Pick<BotItem, 'links'>,
+  pullRequest: ConsolePullRequests
+): WorkPullRequest[] {
   const byUrl = new Map<string, WorkPullRequest>()
   for (const link of item.links) {
     const pr = link.kind === 'pr' || link.kind === 'dispatch' ? link.pr : null

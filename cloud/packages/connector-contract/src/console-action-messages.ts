@@ -1,5 +1,14 @@
 import { z } from 'zod'
 import { CONSOLE_CHAT_LIMITS, ConsoleChatFilesSchema } from './console-chat-messages.js'
+import {
+  CONSOLE_PULL_ACTIONS,
+  CONSOLE_PULL_GROUPS,
+  ConsoleBranchSchema,
+  ConsoleIssueSchema,
+  ConsoleMadeSchema,
+  ConsolePlacesSchema,
+  ConsolePullSchema
+} from './console-pull-messages.js'
 
 // What a person asks of a machine from Kairo Cloud's console (ADR-0014). Each action comes as one
 // delivery on the machine's own queue, under a source of its own, so the machine can tell it from an
@@ -7,7 +16,11 @@ import { CONSOLE_CHAT_LIMITS, ConsoleChatFilesSchema } from './console-chat-mess
 export const CONSOLE_SOURCE = 'console'
 
 // Groups of actions. A machine lists a group's feature in its hello only while its own switch is on.
-export const CONSOLE_GROUP_FEATURES = { bots: 'console.bots' } as const
+export const CONSOLE_GROUP_FEATURES = {
+  bots: 'console.bots',
+  // Pull requests, and issues in every project tool.
+  pulls: 'console.pulls'
+} as const
 export type ConsoleGroup = keyof typeof CONSOLE_GROUP_FEATURES
 
 export const CONSOLE_ACTION_LIMITS = {
@@ -134,7 +147,8 @@ export const ConsoleActionSchema = z.discriminatedUnion('do', [
   z.object({ do: z.literal('automation.pause'), automationId: Id, paused: z.boolean() }),
   z.object({ do: z.literal('automation.run'), automationId: Id }),
   z.object({ do: z.literal('automation.stop'), automationId: Id, runId: Id }),
-  z.object({ do: z.literal('automation.delete'), automationId: Id })
+  z.object({ do: z.literal('automation.delete'), automationId: Id }),
+  ...CONSOLE_PULL_ACTIONS
 ])
 
 export type ConsoleAction = z.infer<typeof ConsoleActionSchema>
@@ -158,7 +172,8 @@ export const CONSOLE_ACTION_GROUPS = {
   'automation.pause': 'bots',
   'automation.run': 'bots',
   'automation.stop': 'bots',
-  'automation.delete': 'bots'
+  'automation.delete': 'bots',
+  ...CONSOLE_PULL_GROUPS
 } as const satisfies Record<ConsoleActionName, ConsoleGroup>
 
 // Why a machine refused. The console words these; it shows any other reason as a plain refusal.
@@ -204,6 +219,11 @@ export const ConsoleAnswerSchema = z.object({
   automation: ConsoleAutomationSchema.optional(),
   bot: ConsoleBotSchema.optional(),
   files: ConsoleChatFilesSchema.optional(),
+  pull: ConsolePullSchema.optional(),
+  branch: ConsoleBranchSchema.optional(),
+  issue: ConsoleIssueSchema.optional(),
+  places: ConsolePlacesSchema.optional(),
+  made: ConsoleMadeSchema.optional(),
   message: z.string().max(L.message).optional()
 })
 export type ConsoleAnswer = z.infer<typeof ConsoleAnswerSchema>

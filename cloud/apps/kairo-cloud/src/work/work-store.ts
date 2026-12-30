@@ -35,12 +35,14 @@ export async function applyWorkReport(
     if (!machine.rows[0]) {
       return 'machine_revoked'
     }
+    const groups = report.host?.groups ?? null
     const tools = report.host?.tools === undefined ? null : JSON.stringify(report.host.tools)
     const held = await tx.query(
       `SELECT epoch, seq, takes_actions, tools IS DISTINCT FROM $4::jsonb AS has_other_tools,
+              action_groups IS DISTINCT FROM $5::text[] AS has_other_groups,
               reported_at > now() - $3::int * interval '1 second' AS fresh
          FROM host_work_reports WHERE account_id = $1 AND machine_id = $2 FOR UPDATE`,
-      [accountId, machineId, WORK_FRESH_SECONDS, tools]
+      [accountId, machineId, WORK_FRESH_SECONDS, tools, groups]
     )
     const last = held.rows[0]
     const isWhole = report.seq === 0
@@ -49,12 +51,14 @@ export async function applyWorkReport(
     }
     await tx.query(
       `INSERT INTO host_work_reports
-         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work, takes_actions, tools)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9)
+         (account_id, machine_id, epoch, seq, left_out, host_name, runs_work, takes_actions, tools,
+          action_groups)
+       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
        ON CONFLICT (account_id, machine_id) DO UPDATE
          SET epoch = EXCLUDED.epoch, seq = EXCLUDED.seq, left_out = EXCLUDED.left_out,
              host_name = EXCLUDED.host_name, runs_work = EXCLUDED.runs_work,
-             takes_actions = EXCLUDED.takes_actions, tools = EXCLUDED.tools, reported_at = now()`,
+             takes_actions = EXCLUDED.takes_actions, tools = EXCLUDED.tools,
+             action_groups = EXCLUDED.action_groups, reported_at = now()`,
       [
         accountId,
         machineId,
@@ -64,7 +68,8 @@ export async function applyWorkReport(
         report.host?.name ?? null,
         report.host?.runsWork ?? null,
         report.host?.takesActions ?? null,
-        tools
+        tools,
+        groups
       ]
     )
     await tx.query(
@@ -96,6 +101,7 @@ export async function applyWorkReport(
       isWhole ||
       switched ||
       last?.has_other_tools === true ||
+      last?.has_other_groups === true ||
       last?.fresh !== true ||
       report.records.length + report.removed.length > 0
     ) {
@@ -136,8 +142,10 @@ export type ReportingHost = Readonly<{
   reportedAt: Date
   isFresh: boolean
   leftOut: number
-  // Whether its owner lets the console act there. Null from a Kairo too old to take actions.
+  // Whether its owner lets the console act on its bots. Null from a Kairo too old to take actions.
   takesActions: boolean | null
+  // Every group of actions its owner turned on. Null from a Kairo too old to have any other.
+  groups: string[] | null
   // The project tools it is signed in to. Null from a Kairo too old to say.
   tools: WorkHostTools | null
 }>
@@ -149,7 +157,7 @@ export type WorkRow = Readonly<Shown<WorkRecord>>
 
 export async function listReportingHosts(db: Queryable, accountId: string): Promise<ReportingHost[]> {
   const result = await db.query(
-    `SELECT machine_id, reported_at, left_out, takes_actions, tools,
+    `SELECT machine_id, reported_at, left_out, takes_actions, tools, action_groups,
             reported_at > now() - $2::int * interval '1 second' AS fresh
        FROM host_work_reports WHERE account_id = $1 ORDER BY machine_id`,
     [accountId, WORK_FRESH_SECONDS]
@@ -160,6 +168,7 @@ export async function listReportingHosts(db: Queryable, accountId: string): Prom
     isFresh: row.fresh === true,
     leftOut: Number(row.left_out),
     takesActions: row.takes_actions === null ? null : row.takes_actions === true,
+    groups: row.action_groups as string[] | null,
     tools: WorkHostToolsSchema.nullable().parse(row.tools)
   }))
 }

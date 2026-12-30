@@ -153,6 +153,20 @@ function ownTitle(row: SqliteRow): string | null {
   return title && title !== fromPrompt ? title : null
 }
 
+/** The workspace a step's newest worker got. */
+export function readConsoleTaskWorktree(db: OrchestrationDb, taskId: string): string | null {
+  const row = db.db
+    .prepare(
+      `SELECT w.worktree_id
+         FROM dispatch_contexts d
+         JOIN worker_dispatches w ON w.dispatch_id = d.id
+        WHERE d.task_id = ? AND w.worktree_id IS NOT NULL
+        ORDER BY d.dispatched_at DESC LIMIT 1`
+    )
+    .get(taskId)
+  return typeof row?.worktree_id === 'string' ? row.worktree_id : null
+}
+
 export function readConsoleDispatch(
   db: OrchestrationDb,
   dispatchId: string

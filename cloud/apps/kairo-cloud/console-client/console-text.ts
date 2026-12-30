@@ -151,7 +151,21 @@ export const ACTION_NAMES: Readonly<Record<ConsoleActionName, string>> = {
   'automation.pause': 'Pause or resume an automation',
   'automation.run': 'Run of an automation',
   'automation.stop': 'Stop of a run',
-  'automation.delete': 'Delete of an automation'
+  'automation.delete': 'Delete of an automation',
+  'pull.open': 'Look at a pull request',
+  'pull.create': 'New pull request',
+  'pull.comment': 'Comment on a pull request',
+  'pull.ready': 'Pull request marked ready',
+  'pull.review': 'Ask for a review',
+  'pull.rerun': 'Rerun of failed checks',
+  'pull.merge': 'Merge of a pull request',
+  'branch.open': 'Look at a branch',
+  'issue.open': 'Look at an issue',
+  'issue.create': 'New issue',
+  'issue.move': 'Move of an issue',
+  'issue.comment': 'Comment on an issue',
+  'issue.link': 'Pull request linked to an issue',
+  'places.open': 'Look at where an issue can go'
 }
 
 const ACTION_ENDS: Readonly<Record<string, string>> = {

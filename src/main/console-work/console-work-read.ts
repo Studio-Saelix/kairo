@@ -17,6 +17,7 @@ import {
   type WorkBotState,
   type WorkItemRecord
 } from '../../../cloud/packages/connector-contract/src/work-messages'
+import { consoleActedAt } from './console-work-acted'
 import { ConsoleIssues, type ConsoleIssueLink } from './console-work-issues'
 import { linkedIssueOf, linkedIssueSource } from './console-work-linked-issues'
 import { ConsoleMiotsuIssues } from './console-work-miotsu-issues'
@@ -52,7 +53,7 @@ export function consoleWorkReader(
     Parameters<typeof linkedIssueSource>[1],
   changed: () => void
 ): () => Promise<(WorkBotRecord | WorkItemRecord)[]> {
-  const issues = new ConsoleIssues(changed)
+  const issues = new ConsoleIssues(changed, Date.now, consoleActedAt)
   const miotsu = new ConsoleMiotsuIssues({
     getIssue: (args) => getMiotsuIssueService().getIssue(args),
     getProject: (args) => getMiotsuIssueService().getProject(args)

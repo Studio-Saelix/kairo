@@ -76,7 +76,8 @@ export function AskFirst({
   done,
   withCode = false,
   isWide = false,
-  onDone
+  onDone,
+  onRefused
 }: {
   label: ReactNode
   question: string
@@ -86,7 +87,8 @@ export function AskFirst({
   done: string
   withCode?: boolean
   isWide?: boolean
-  onDone?: () => void
+  onDone?: (result: Extract<ActionResult, { ok: true }>) => void
+  onRefused?: (result: Extract<ActionResult, { ok: false }>) => void
 }): ReactNode {
   const { act, isBusy, problem, complain } = useAction(machineId)
   const [isAsking, setAsking] = useState(false)
@@ -103,9 +105,10 @@ export function AskFirst({
     const result = await act(action, { totp: code.current?.value.trim(), done })
     if (result.ok) {
       setAsking(false)
-      onDone?.()
+      onDone?.(result)
     } else {
       code.current?.select()
+      onRefused?.(result)
     }
   }
 
@@ -156,17 +159,26 @@ export function AskFirst({
 }
 
 /** What was asked of this from here and hasn't simply been done, newest first. */
-export function SentLately({ machineId, target }: { machineId: string; target: string }): ReactNode {
+export function SentLately({
+  machineId,
+  target,
+  only = ''
+}: {
+  machineId: string
+  target: string
+  /** Just what was asked about one kind of thing, for work that has several. */
+  only?: string
+}): ReactNode {
   const { data } = useConsole()
   const sent = (data.actions.body?.actions ?? [])
-    .filter((action) => action.machineId === machineId && action.target === target)
+    .filter((action) => action.machineId === machineId && action.target === target && action.do.startsWith(only))
     .slice(0, 3)
   if (sent.length === 0) {
     return null
   }
   return (
     <section>
-      <h3>Sent from here</h3>
+      <h3>{only === '' ? 'Sent from here' : 'Sent from here for this work'}</h3>
       <ul className="rules">
         {sent.map((action) => {
           const { tone, word, why } = sentState(action)

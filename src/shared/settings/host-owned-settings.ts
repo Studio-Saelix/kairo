@@ -176,6 +176,7 @@ const HostOwnedSettingsSchema = z.object({
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: z.boolean(),
   consoleBotActionsEnabled: z.boolean(),
+  consolePullActionsEnabled: z.boolean(),
   experimentalSlackQuestionCards: z.boolean(),
   giteaApiBaseUrl: z.string().nullable()
 } satisfies { [K in keyof GlobalSettings]?: z.ZodType<Exclude<GlobalSettings[K], undefined>> })
@@ -220,6 +221,7 @@ const HOST_OWNED_SETTING_FALLBACKS: HostOwnedSettings = {
   orchestrationWorkerAutoReleaseEnabled: true,
   orchestrationCoordinatorApprovalsEnabled: false,
   consoleBotActionsEnabled: false,
+  consolePullActionsEnabled: false,
   experimentalSlackQuestionCards: false,
   giteaApiBaseUrl: null
 }
@@ -249,8 +251,9 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.
   'orchestrationCoordinatorApprovalsEnabled',
-  // Lets Kairo Cloud's console act on this computer, so it is only ever turned on at a Kairo desktop app.
-  'consoleBotActionsEnabled'
+  // These let Kairo Cloud's console act on this computer, so they are only ever turned on at a Kairo desktop app.
+  'consoleBotActionsEnabled',
+  'consolePullActionsEnabled'
 ]
 
 // COMPAT(host-setting-writes): hosts older than `hostSettingWrites` accept exactly the keys they report from this set.

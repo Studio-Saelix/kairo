@@ -1,7 +1,12 @@
 import { Hono, type Context, type MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
-import { ConsoleActionSchema, type ConsoleAction, type ConsoleAnswer } from '@orca-cloud/connector-contract'
+import {
+  CONSOLE_ACTION_GROUPS,
+  ConsoleActionSchema,
+  type ConsoleAction,
+  type ConsoleAnswer
+} from '@orca-cloud/connector-contract'
 import { TokenBucket } from '../connector/connector-throttle.js'
 import type { ConsoleSessionRow } from '../console/console-store.js'
 import { findActionHost } from '../console/console-read-store.js'
@@ -50,6 +55,7 @@ export type ConsoleActionDeps = Readonly<{
 /** Whether an action can't be taken back, so a session alone isn't enough for it (ADR-0014). */
 const needsCode = (action: ConsoleAction, question: { undoable?: true | undefined } | null): boolean =>
   action.do === 'automation.delete' ||
+  action.do === 'pull.merge' ||
   (action.do === 'chat.back' && action.files !== undefined) ||
   (action.do === 'question.answer' && question?.undoable !== true)
 
@@ -111,7 +117,7 @@ export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<Session
       if (host === null) {
         return json(c, 404, { error: 'computer_not_found' })
       }
-      if (!host.takesActions) {
+      if (!host.takes(CONSOLE_ACTION_GROUPS[action.do])) {
         return json(c, 409, { error: 'switched_off' })
       }
       if (isCoded) {

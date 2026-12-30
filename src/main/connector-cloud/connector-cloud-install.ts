@@ -1,3 +1,4 @@
+import { CONSOLE_GROUPS } from '../console-actions/console-action-groups'
 import { installConsoleActions } from '../console-actions/console-actions-install'
 import { ConnectorBotPurposes } from './connector-bot-purposes'
 import { onTeamSharingSwitched, teamSharingOn } from '../bots/team-share/team-sharing-switch'
@@ -44,7 +45,15 @@ const FIRST_GITHUB_ANSWER_WAIT_MS = 3_000
 
 export type ConnectorCloudStore = ConnectorPlacesStore &
   ExternalConversationLinkStore &
-  Pick<RuntimeStore, 'getSettings' | 'onSettingsChanged' | 'flushPendingOrThrowAsync'> &
+  Pick<
+    RuntimeStore,
+    | 'getSettings'
+    | 'onSettingsChanged'
+    | 'flushPendingOrThrowAsync'
+    | 'getWorktreeMeta'
+    | 'getRepo'
+    | 'getProjects'
+  > &
   Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
 
 export type ConnectorCloudHost = {
@@ -273,7 +282,7 @@ export function createConnectorCloud({
         onHelloAnswered?.()
       },
       wantsConnection: () =>
-        consoleActions?.allowed() === true ||
+        CONSOLE_GROUPS.some((group) => consoleActions?.allowed(group)) ||
         hostNeedsConnector(store.getBots?.() ?? [], triggers()),
       onHelloInputsChanged: (listener) => {
         // One hello per write, once Google's read has what it changed.
