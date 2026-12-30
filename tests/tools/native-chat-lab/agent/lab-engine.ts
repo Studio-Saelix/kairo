@@ -204,7 +204,7 @@ export class LabEngine {
   #receive(message: IncomingMessage): void {
     const index = this.#expected.findIndex((entry) => message.text.includes(entry.text))
     const [expected] = index === -1 ? [] : this.#expected.splice(index, 1)
-    // An action's own words run that action, whether typed or sent again by Orca after a restart.
+    // An action's own words run that action, whether typed or sent again by Kairo after a restart.
     const reply =
       expected?.reply ??
       (

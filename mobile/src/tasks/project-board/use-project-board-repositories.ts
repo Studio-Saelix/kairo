@@ -10,7 +10,7 @@ import { githubProjectRepoSlugRead } from './mobile-task-project-board-operation
 import type { ProjectProjectionModel } from './use-mobile-tasks-project-projection'
 import type { ProjectBoardState } from './use-project-board-state'
 
-/** Finds which Orca project a board row's repository is, asking the host for each project's GitHub address. */
+/** Finds which Kairo project a board row's repository is, asking the host for each project's GitHub address. */
 export function useProjectBoardRepositories(
   screen: Pick<
     ProjectProjectionModel,

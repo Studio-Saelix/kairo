@@ -31,7 +31,7 @@ export class ChatAppQuestions {
     }
   ) {}
 
-  /** Also what makes Orca note how the turns of these chats end. `replay`: an account just connected,
+  /** Also what makes Kairo note how the turns of these chats end. `replay`: an account just connected,
    *  and what was asked meanwhile has to be shown there. */
   watch(replay = false): void {
     const seam = this.unwatch && !replay ? null : this.deps.seam()
@@ -98,7 +98,7 @@ export class ChatAppQuestions {
         const asksIn = this.deps.seam()?.linkedChat(conversation)?.sessionId
         const result = await this.say(externalId, masked ? text : `${text}\n\n${how}`, asksIn)
         if (result.kind === 'unknown') {
-          // It may be there, so it is not asked again; the owner can answer in Orca.
+          // It may be there, so it is not asked again; the owner can answer in Kairo.
           return null
         }
         if (result.kind !== 'done') {
@@ -109,7 +109,7 @@ export class ChatAppQuestions {
       },
       retire: async (cards, why) => {
         if (why.kind === 'answered') {
-          await Promise.all(cards.map((card) => this.say(card.externalId, '✓ Answered in Orca')))
+          await Promise.all(cards.map((card) => this.say(card.externalId, '✓ Answered in Kairo')))
         }
       }
     }

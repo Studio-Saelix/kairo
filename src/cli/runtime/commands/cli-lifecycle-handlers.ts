@@ -102,7 +102,7 @@ export const CORE_HANDLERS: Record<string, CommandHandler> = {
       printResult(result, json, formatCliStatus)
       return
     }
-    // Loaded before the wait below: an update can replace the app folder while Orca starts.
+    // Loaded before the wait below: an update can replace the app folder while Kairo starts.
     const { resolveOpenNewWindowClaim } = await import('../../windows/open-new-window-target.js')
     const status = await client.getCliStatus()
     if (!status.result.runtime.reachable) {

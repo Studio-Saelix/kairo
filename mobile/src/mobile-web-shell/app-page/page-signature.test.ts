@@ -60,7 +60,7 @@ test('a page keeps only the signatures that verified, so withdrawing its key dro
   expect(validSignatures(manifest, both).map(({ keyId }) => keyId)).toEqual(['orca'])
 })
 
-test('only a page Orca signed, unchanged since, may draw the app itself', () => {
+test('only a page Kairo signed, unchanged since, may draw the app itself', () => {
   expect(accepted(signed)).toBe(true)
   // A signature an older app cannot check yet does not spoil the one it can.
   expect(

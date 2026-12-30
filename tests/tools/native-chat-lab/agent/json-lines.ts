@@ -18,7 +18,7 @@ export function writeJsonLine(value: JsonObject): void {
   process.stdout.write(`${JSON.stringify(value)}\n`)
 }
 
-/** Orca closes stdin to end the agent, as it does with a real one. */
+/** Kairo closes stdin to end the agent, as it does with a real one. */
 export function readJsonLines(onLine: (value: JsonObject) => void): void {
   createInterface({ input: process.stdin })
     .on('line', (line) => {

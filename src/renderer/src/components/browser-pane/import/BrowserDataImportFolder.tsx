@@ -44,7 +44,7 @@ export function folderMessage(
     case 'unreadable':
       return t(
         'browser.import.folder.unreadable',
-        'Orca couldn’t read this profile. Check its permissions or try another folder.'
+        'Kairo couldn’t read this profile. Check its permissions or try another folder.'
       )
     case 'empty':
       return t(
@@ -265,9 +265,9 @@ export function BrowserDataImportFolder(props: Props) {
           first
             ? t(
                 'browser.import.folder.none',
-                'No browsers found on this computer. Point Orca to yours.'
+                'No browsers found on this computer. Point Kairo to yours.'
               )
-            : t('browser.import.folder.guide', 'Point Orca to the folder that holds its data.')
+            : t('browser.import.folder.guide', 'Point Kairo to the folder that holds its data.')
         }
         back={first ? undefined : back}
       />

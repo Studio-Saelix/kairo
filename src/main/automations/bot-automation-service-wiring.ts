@@ -87,7 +87,7 @@ export function botAutomationServiceOptions(runtime: OrcaRuntimeService) {
     recordedAutomationHome(runtime, bot, target)
   const botPrecheckRefusal: BotPrecheckRefusal = (bot, target) => {
     const person = target.home && { botId: bot.id, accountId: target.home }
-    // The command runs as its chat, where Orca can't tell it is the Member's and not the owner's.
+    // The command runs as its chat, where Kairo can't tell it is the Member's and not the owner's.
     return person && runtime.parts.bots.records.shareRoles.teamRoleNow(person) === 'member'
       ? 'A Member’s automation may not run a check command.'
       : automationPersonRefusal(runtime, bot, target)

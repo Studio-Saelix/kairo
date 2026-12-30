@@ -59,7 +59,7 @@ export function validSignatures(
   })
 }
 
-/** Whether Orca's own release made this page. A page without that may draw only its own computer's screens. */
+/** Whether Kairo's own release made this page. A page without that may draw only its own computer's screens. */
 export function isPageSigned(
   manifest: MobileWebBundleManifestRead,
   keys: readonly PageKey[] = pageKeys

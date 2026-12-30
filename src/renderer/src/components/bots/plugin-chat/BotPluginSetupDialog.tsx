@@ -159,7 +159,7 @@ export function BotPluginSetupDialog(p: {
           title={p.title}
           lead={t(
             'bots.lark.manual.pairingPrompt',
-            'Send this message in a direct message to {{name}} in {{service}} so Orca knows you own the app.',
+            'Send this message in a direct message to {{name}} in {{service}} so Kairo knows you own the app.',
             { name: bot.name, service: app.name }
           )}
           code={claim.code}

@@ -21,12 +21,12 @@ export const getShareSkillsSettingsSearchEntries = createLocalizedCatalog(() => 
   {
     title: translate(
       'auto.components.settings.shareSkills.allowAgentPublishing',
-      'Allow agents and the Orca CLI to publish skill links'
+      'Allow agents and the Kairo CLI to publish skill links'
     )
   }
 ])
 
-/** Orca Web hides this row. */
+/** Kairo Web hides this row. */
 export const getSkillsButtonSettingsSearchEntries = createLocalizedCatalog(() => [
   {
     title: translate('auto.components.settings.shareSkills.showButton', 'Show Skills button'),

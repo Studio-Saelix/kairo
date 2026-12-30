@@ -6,7 +6,7 @@ import type { ProjectRepoNotInOrcaPrompt } from '../mobile-tasks-project-workspa
 import type { GitHubProjectRow } from '../mobile-tasks-view-state-types'
 import type { RouteAndItemStateModel } from '../screen-state/use-mobile-tasks-route-and-item-state'
 
-/** The open board row: its details, where its errors show, and the "Not in Orca" prompt it can lead to. */
+/** The open board row: its details, where its errors show, and the "Not in Kairo" prompt it can lead to. */
 export function useOpenProjectRow(setError: RouteAndItemStateModel['setError']) {
   const [projectRowItem, setProjectRowItem] = useState<GitHubProjectRow | null>(null)
   const [projectRowDetail, setProjectRowDetail] = useState<DetailPayload | null>(null)

@@ -239,12 +239,12 @@ export function botTelegramCalls(hostId: ExecutionHostId) {
 
 export function botTeamsCalls(hostId: ExecutionHostId) {
   return {
-    /** Refused with `teams_off` where the computer's Orca account doesn't have Teams. */
+    /** Refused with `teams_off` where the computer's Kairo account doesn't have Teams. */
     offered: () =>
       callRuntimeRpc(botHostTarget(hostId), 'bots.teams.offered').catch(
         (error: unknown): RpcResultByMethod['bots.teams.offered'] => ({
           ok: false,
-          // An owner's older Orca refuses a teammate every question about Teams but its state.
+          // An owner's older Kairo refuses a teammate every question about Teams but its state.
           error:
             isSharedBotHost(hostId) &&
             (isMethodMissing(error, HOSTS_BEFORE.v1_4_327) ||
@@ -289,7 +289,7 @@ export function botTeamsCalls(hostId: ExecutionHostId) {
   }
 }
 
-/** "Link Orca account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
+/** "Link Kairo account" in Teams: starts the sign-in of whom `pressed` was made for, at this computer's own account. */
 export const teamsLinkMeStart =
   (hostId: ExecutionHostId, pressed: string): ConnectorTripCalls['start'] =>
   async () => {

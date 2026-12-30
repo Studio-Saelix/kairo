@@ -116,7 +116,7 @@ it('sends the unlisted distro folder along with the workspace of the terminal', 
     expect(await sent(moved)).toEqual(params('id:x::C:\\work\\x', moved))
     expect(await sent(app)).toEqual(params(`id:y::${app}`))
     expect(await sent(moved, [['worktree', `id:y::${app}`]])).toEqual(params(`id:y::${app}`))
-    // A script outside Orca must not reach the workspace on screen; the floating terminal may.
+    // A script outside Kairo must not reach the workspace on screen; the floating terminal may.
     vi.stubEnv('ORCA_WORKTREE_ID', '')
     vi.stubEnv('ORCA_WORKSPACE_ID', '')
     vi.stubEnv('ORCA_AGENT_SESSION_ID', '')

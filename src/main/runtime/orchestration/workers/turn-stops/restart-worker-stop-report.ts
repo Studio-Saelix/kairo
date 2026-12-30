@@ -79,7 +79,7 @@ type CutChatReport = {
   remote: boolean
 }
 
-/** A chat worker Orca did not continue: reported as the restart left it, never as an idle finish. */
+/** A chat worker Kairo did not continue: reported as the restart left it, never as an idle finish. */
 async function reportCutChat({
   deps,
   chats,

@@ -115,7 +115,7 @@ export function AcpRegistryCatalogList({
   const rows = filtered.map(entryRow)
   const caption =
     view === 'builtin'
-      ? t('settings.chat.acpRegistry.captionBuiltIn', 'Built in to Orca')
+      ? t('settings.chat.acpRegistry.captionBuiltIn', 'Built in to Kairo')
       : t('settings.chat.acpRegistry.captionRegistry', 'Official ACP Registry')
 
   return renderSection(caption, rows)

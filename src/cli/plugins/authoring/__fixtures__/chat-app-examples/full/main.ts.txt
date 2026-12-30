@@ -38,7 +38,7 @@ function result(answer: Answer): Result {
   }
 }
 
-/** Confirms to the app once Orca is done. A call that an older Orca lacks is left out. */
+/** Confirms to the app once Kairo is done. A call that an older Kairo lacks is left out. */
 function confirm(event: { confirm(): Promise<void> }, passed: Promise<void> | undefined) {
   Promise.resolve(passed).then(() => event.confirm()).catch(() => {})
 }
@@ -111,10 +111,10 @@ export default function activate(orca: OrcaWorkerApi) {
         async send(post, signal) {
           const answer = await app.post(post, { signal })
           if (answer.status === 'moved') {
-            if (!chat.chatChanged) return { kind: 'never', why: 'refused' }   // an older Orca
+            if (!chat.chatChanged) return { kind: 'never', why: 'refused' }   // an older Kairo
             const room = { id: answer.newId, kind: 'group' as const }
             await chat.chatChanged({ what: 'moved', chat: room, from: post.chat })
-            return { kind: 'later', afterMs: 0 }   // Orca sends it to the new id
+            return { kind: 'later', afterMs: 0 }   // Kairo sends it to the new id
           }
           return answer.status === 'ok'
             ? { kind: 'done', id: answer.id, thread: answer.threadId, sentAt: answer.time }

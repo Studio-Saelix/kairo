@@ -97,7 +97,7 @@ const copy = {
   'files-kept-after-rewind': (t) =>
     t(
       'chat.rewind.filesKeptAfterRewind',
-      "Some files were kept because Orca couldn't tell whether they were there before this message."
+      "Some files were kept because Kairo couldn't tell whether they were there before this message."
     ),
   'files-restore-partial-after-rewind': (t, left) =>
     left

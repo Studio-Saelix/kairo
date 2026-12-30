@@ -1,5 +1,5 @@
 // What each person a bot is shared with may do with it: everything for one it was shared with by hand,
-// the team's role for one on the bot's team. The teams are in a file of their own: an older Orca drops
+// the team's role for one on the bot's team. The teams are in a file of their own: an older Kairo drops
 // fields it doesn't know when it saves a bot.
 import { readFileSync } from 'node:fs'
 import { isDeepStrictEqual } from 'node:util'

@@ -17,11 +17,11 @@ export type ConnectorTripStart = {
   authorizeUrl: string
   addAccess?: true
   clientLoopback?: true
-  /** Teams: the page where a company's admin allows Orca. */
+  /** Teams: the page where a company's admin allows Kairo. */
   allowUrl?: string
 }
 
-/** A trip's end: the linked account, or null when it ends at "Open Orca" and its deep link redeems. */
+/** A trip's end: the linked account, or null when it ends at "Open Kairo" and its deep link redeems. */
 export type ConnectorTripResult = BotSlackResult<ConnectorLinkedAccount | null>
 
 export type ConnectorTripWait =

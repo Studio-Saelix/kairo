@@ -204,7 +204,7 @@ export function outdatedServersNotice(
     name: host,
     icon: <AlertCircle className={`${ICON} text-status-warning-text`} />,
     status: t('runtime.health.update', 'Update needed'),
-    tooltip: t('bots.toolApp.updateHostShort', 'Update Orca on {{host}}', { host }),
+    tooltip: t('bots.toolApp.updateHostShort', 'Update Kairo on {{host}}', { host }),
     attention: true,
     count: outdated.length
   }

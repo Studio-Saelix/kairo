@@ -128,7 +128,7 @@ it('tells two companies of one domain apart, in Connectors and where access is g
   ])
 })
 
-// An older computer, or one that Orca Cloud hasn't answered yet, says nothing of Teams: that is not off.
+// An older computer, or one that Kairo Cloud hasn't answered yet, says nothing of Teams: that is not off.
 it.each([
   [true, false],
   [false, true],

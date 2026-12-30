@@ -42,7 +42,7 @@ beforeEach(() => {
 
 afterEach(() => vi.useRealTimers())
 
-/** What Orca asks and what the window hears, from the first look after the scan on. */
+/** What Kairo asks and what the window hears, from the first look after the scan on. */
 async function scan(region: LarkRegion, polls: [number, object][]) {
   wire.polls = [...polls]
   const started = await startLarkQrSession({ id: 'bot-1', name: 'Scout' }, region)

@@ -47,7 +47,7 @@ afterEach(() => {
   rmSync(folder, { recursive: true, force: true })
 })
 
-/** Orca starting on this folder, with the account connected. */
+/** Kairo starting on this folder, with the account connected. */
 function startOrca(max = 4_000) {
   quit()
   const state = new ChatAppStateStore(join(folder, 'state.json'))
@@ -112,7 +112,7 @@ it('does not repeat a post that nobody knows about, goes on, and names it to the
   expect(told).toMatchObject([{ code: 'answerUnsure', detail: PARTS[1] }])
 })
 
-// Orca connects again after such a post, and then shows what is still to be answered.
+// Kairo connects again after such a post, and then shows what is still to be answered.
 it('asks a question once when nobody knows whether it arrived, and names it to the owner', async () => {
   const conversation = { source: 'plugin', externalId: `${ID}:dm:direct` }
   const prompt = { kind: 'unsupported', promptId: 'p1', text: 'Which one?', byReply: true }
@@ -138,7 +138,7 @@ it('asks a question once when nobody knows whether it arrived, and names it to t
   expect(told[0]!.detail).toContain('Which one?')
 })
 
-it('sends no part twice when Orca quits in the middle of a long answer', async () => {
+it('sends no part twice when Kairo quits in the middle of a long answer', async () => {
   const hangs = Promise.withResolvers<ChatSendResult>()
   app = ({ text }) => (text === PARTS[1] ? hangs.promise : { kind: 'done' })
   owe(LONG)
@@ -153,7 +153,7 @@ it('sends no part twice when Orca quits in the middle of a long answer', async (
   hangs.resolve({ kind: 'done' })
 })
 
-it('goes on with the next part when Orca quits during a pause between two', async () => {
+it('goes on with the next part when Kairo quits during a pause between two', async () => {
   app = ({ text }) => (text === PARTS[1] ? { kind: 'later', afterMs: 60_000 } : { kind: 'done' })
   owe(LONG)
   startOrca(12)

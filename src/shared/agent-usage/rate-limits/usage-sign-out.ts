@@ -29,7 +29,7 @@ export const hasNoClaudePlan = (reading: ProviderRateLimits): boolean =>
 export const claudePlanRefusedAt = (reading: ProviderRateLimits): number | undefined =>
   hasNoClaudePlan(reading) ? (reading.usageMetadata?.planRefusedAt ?? reading.updatedAt) : undefined
 
-/** Paying again doesn't tell Orca, so an account without a plan gets another try a day later. */
+/** Paying again doesn't tell Kairo, so an account without a plan gets another try a day later. */
 export const CLAUDE_NO_PLAN_COOLDOWN_MS = 24 * 60 * 60 * 1000
 
 /** When this login was last seen unable to run a turn, signed out or lately without a plan. */

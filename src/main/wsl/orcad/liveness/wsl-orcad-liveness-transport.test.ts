@@ -182,7 +182,7 @@ describeOnPosix('WSL liveness transport and the stop fence', () => {
       runAsWslUserAct(distro, () => readWslFoldersAbsent(target.id, distro, paths, createTransport))
     expect(await check()).toEqual(new Set([paths[1]]))
     expect(spawned).toHaveLength(1)
-    // `wsl --terminate` after the move's Git listings, with no note to Orca.
+    // `wsl --terminate` after the move's Git listings, with no note to Kairo.
     wsl.listed = []
     await expect(check()).rejects.toThrow(WslDistroNotRunningError)
     expect(spawned).toHaveLength(1)

@@ -61,7 +61,7 @@ describe('Removing the accounts of a chat app', () => {
       world.plugin.onConnect = hold
       const result = keeper.connect({ ...APP, botId: 'bot-1', login: { token: 'first' } })
       await reached.promise
-      // An older Orca knows no `leaving`, but it does not connect what is halted.
+      // An older Kairo knows no `leaving`, but it does not connect what is halted.
       expect(Object.values(store.rows)).toMatchObject([
         { login: {}, halted: { state: 'signed-out' } }
       ])
@@ -321,7 +321,7 @@ describe('Removing the accounts of a chat app', () => {
     expect(bots[0]!.pluginAccounts).toEqual([])
   })
 
-  // Another copy of Orca may still read them, and every assistant has its logins there.
+  // Another copy of Kairo may still read them, and every assistant has its logins there.
   it('replaces logins that it cannot read only when asked to, and with one that works', async () => {
     const { call, file } = await startApp()
     mkdirSync(dirname(file), { recursive: true })
@@ -471,7 +471,7 @@ describe('Removing the accounts of a chat app', () => {
     await world.passed(60_000)
     expect(keeper.list()).toMatchObject([{ account, state: 'removing', text: 'disk is full' }])
     await store.update(account, { halted: undefined })
-    // An older Orca may write this back without `leaving`.
+    // An older Kairo may write this back without `leaving`.
     const [left] = Object.values(store.rows)
     expect(left).toMatchObject({ halted: { state: 'signed-out' } })
     expect(left?.login).toEqual({})

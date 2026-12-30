@@ -85,7 +85,7 @@ export type LabReply = (turn: LabTurn) => Promise<void>
 export type LabChat = {
   workspace: string
   agent: LabAgentId
-  /** Sends a user message through Orca; resolves when its turn is over. */
+  /** Sends a user message through Kairo; resolves when its turn is over. */
   user: (text: string, reply: LabReply, options?: { images?: string[] }) => Promise<void>
   /** A turn the agent starts by itself. */
   wake: (reply: LabReply) => Promise<void>

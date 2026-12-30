@@ -1,6 +1,6 @@
 import path from 'node:path'
 
-// An allowlist, so no API key, agent home or outer Orca session can reach the lab.
+// An allowlist, so no API key, agent home or outer Kairo session can reach the lab.
 const KEPT = new Set([
   'APPDATA',
   'COMSPEC',
@@ -56,7 +56,7 @@ export function labChildEnv({ binDir, userDataPath, lab }) {
     ORCA_DEV_USER_DATA_PATH: userDataPath,
     ORCA_DEV_INSTANCE_KEY: userDataPath,
     ORCA_DEV_INSTANCE_LABEL: 'Native Chat Lab',
-    ORCA_DEV_DOCK_TITLE: 'Orca: Native Chat Lab',
+    ORCA_DEV_DOCK_TITLE: 'Kairo: Native Chat Lab',
     // Unbundled modules give React Refresh for every chat file, and let the lab inject its panel.
     ORCA_DEV_BUNDLED: process.env.ORCA_DEV_BUNDLED ?? '0',
     ORCA_CHAT_LAB: JSON.stringify(lab)

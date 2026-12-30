@@ -71,7 +71,7 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'teams_not_allowed':
       return translate(
         'bots.teams.errors.off',
-        'Microsoft Teams isn’t available for this Orca account.'
+        'Microsoft Teams isn’t available for this Kairo account.'
       )
     case 'owner_sets_up':
       return translate(
@@ -81,7 +81,7 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'owner_updates':
       return translate(
         'bots.teams.errors.ownerUpdates',
-        'The owner of this bot has to update Orca first.'
+        'The owner of this bot has to update Kairo first.'
       )
     case 'sign_in_replaced':
       return translate(
@@ -103,17 +103,17 @@ function knownTeamsError(code: string, hostName: string | null): string | null {
     case 'signed_out':
       return translate(
         'bots.teams.errors.signedOut',
-        'Sign in to Orca Cloud to connect Microsoft Teams.'
+        'Sign in to Kairo Cloud to connect Microsoft Teams.'
       )
     case 'cloud_unreachable':
       return translate(
         'bots.teams.errors.unreachable',
-        'Orca Cloud could not be reached. Check your connection and try again.'
+        'Kairo Cloud could not be reached. Check your connection and try again.'
       )
     case 'unknown_bot':
       return translate(
         'bots.teams.errors.unknownBot',
-        'Orca Cloud doesn’t know this bot. Try again in a minute.'
+        'Kairo Cloud doesn’t know this bot. Try again in a minute.'
       )
     case 'other_host':
       return translate(

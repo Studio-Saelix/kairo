@@ -66,7 +66,7 @@ export function TerminalFontPreview(props: TerminalFontPreviewProps) {
         className={SCOPE.slice(1)}
         aria-hidden
         style={variables}
-        // Orca's own fixed sample.
+        // Kairo's own fixed sample.
         dangerouslySetInnerHTML={{ __html: TERMINAL_FONT_PREVIEW_SAMPLE }}
       />
     </TerminalFontPreviewFrame>

@@ -292,7 +292,7 @@ export async function reconcileHermesAtRestHistory(
             {
               turnScope: AGENT_JOURNAL_THREAD_SCOPE,
               observedAt: message.timestamp ?? undefined,
-              // Imported user turns must never enter Orca delivery recovery.
+              // Imported user turns must never enter Kairo delivery recovery.
               ...(body.kind === 'message' && body.role === 'user' ? { echoOf: null } : {})
             },
             identity,

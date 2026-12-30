@@ -27,7 +27,7 @@ export function callBots<Method extends BotMethod>(
     : client.call<RpcResultByMethod[Method]>(method, params)
 }
 
-/** The bot, with what its host's Orca Cloud takes. */
+/** The bot, with what its host's Kairo Cloud takes. */
 export type HostBot = Bot &
   Pick<
     BotConnectors,
@@ -42,7 +42,7 @@ export type HostBot = Bot &
     threadReplies: boolean | undefined
   }
 
-/** The bot named by id or name (any case), with what its host's Orca Cloud takes. */
+/** The bot named by id or name (any case), with what its host's Kairo Cloud takes. */
 export async function findBot(
   client: HandlerContext['client'],
   selector: string

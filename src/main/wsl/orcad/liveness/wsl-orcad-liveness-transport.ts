@@ -38,7 +38,7 @@ const RECENT_PROOF_MS = 5_000
  * Whether `distro` may be read past every stop heard so far, without a wsl.exe that could start
  * it: inside a user act on it (which may start it anyway), after a succeeded user act begun since
  * the last stop (a reconnect that started it), from output of a process in it or the last list, else
- * from a settled list read. Every proof must be recent: nothing reports a stop from outside Orca.
+ * from a settled list read. Every proof must be recent: nothing reports a stop from outside Kairo.
  */
 async function provenRunningPastStops(distro: string): Promise<boolean> {
   const now = performance.now()

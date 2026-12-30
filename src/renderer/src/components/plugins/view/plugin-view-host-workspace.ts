@@ -133,7 +133,7 @@ export function resolvePluginHostWorkspace(
   if (matches.some(({ hostId }) => hostId !== match.hostId)) {
     return refusal(
       'action_failed',
-      `Workspaces on two hosts have the id ${workspaceId}; open the one you mean in Orca.`
+      `Workspaces on two hosts have the id ${workspaceId}; open the one you mean in Kairo.`
     )
   }
   const { id, root } = match
@@ -150,7 +150,7 @@ export function resolvePluginHostWorkspace(
   if ((isWslHost || wslHost) && !wslHost?.running) {
     return refusal(
       'action_failed',
-      'That WSL host is not running; open the workspace in Orca to start it.'
+      'That WSL host is not running; open the workspace in Kairo to start it.'
     )
   }
   return match.namesHost && !wslHost

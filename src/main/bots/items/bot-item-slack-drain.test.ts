@@ -446,7 +446,7 @@ describe('durable Slack item-ask drain and path sanitization', () => {
     expect(await Promise.all(before.map(drain.cardComes))).toEqual([true, true])
     drain.nudge()
     await flush()
-    // Both are only in Orca, and one fresh hello asks what the cloud offers now.
+    // Both are only in Kairo, and one fresh hello asks what the cloud offers now.
     expect([notes.length, hellos]).toEqual([2, 1])
     expect(requests.filter((r) => r.state === 'terminal')).toEqual([])
     features.add(CONNECTOR_ITEM_ASK_CARDS_OFF_FEATURE)

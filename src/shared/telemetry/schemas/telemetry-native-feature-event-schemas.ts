@@ -87,7 +87,7 @@ export const nativeChatSwitchOutcomeSchema = lazyZodSchema(() =>
 export const claudeAddedModelRefusedSchema = lazyZodSchema(() =>
   z.object({ sample_rate: z.literal(0.05) }).strict()
 )
-/** How a silent update of Orca's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
+/** How a silent update of Kairo's own Claude or Codex ended; each combination at most once a UTC day on a fixed 5% of installs. */
 export const managedAgentUpdateSchema = lazyZodSchema(() =>
   z
     .object({

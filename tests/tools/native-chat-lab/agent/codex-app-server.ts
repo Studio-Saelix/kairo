@@ -1,4 +1,4 @@
-// `codex app-server`: answers what Orca asks of the process and hands each conversation to a wire.
+// `codex app-server`: answers what Kairo asks of the process and hands each conversation to a wire.
 import { randomUUID } from 'node:crypto'
 import { createCodexWire, type CodexThread } from './codex-wire.ts'
 import { asObject, asText, type JsonObject } from './json-lines.ts'
@@ -27,7 +27,7 @@ const MODELS = [
 }))
 
 const FACTS: Record<string, () => JsonObject> = {
-  initialize: () => ({ userAgent: 'codex_cli_rs/0.170.0 (Orca chat lab)' }),
+  initialize: () => ({ userAgent: 'codex_cli_rs/0.170.0 (Kairo chat lab)' }),
   'model/list': () => ({ data: MODELS, nextCursor: null }),
   'config/read': () => ({
     config: {
@@ -69,7 +69,7 @@ export function runCodex({ workspace, openChat }: LabProgram): void {
   const openThread = (threadId: string, params: JsonObject): JsonObject => {
     const chatId = asText(asObject(params.config)[CHAT_ID_SETTING])
     if (!chatId) {
-      throw new RpcError(-32600, 'The lab only opens conversations that belong to an Orca chat.')
+      throw new RpcError(-32600, 'The lab only opens conversations that belong to a Kairo chat.')
     }
     openChat((host) => {
       const { wire, thread } = createCodexWire({

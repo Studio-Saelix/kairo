@@ -32,7 +32,7 @@ export function UnifiedSidebarIntroCard({
       <div className="px-[18px] pt-4 pb-4">
         <div className="mb-1.5 inline-flex items-center gap-1.5 text-2xs font-medium text-unread">
           <Sparkles className="size-3" aria-hidden="true" />
-          {t('appRail.intro.eyebrow', 'New in Orca')}
+          {t('appRail.intro.eyebrow', 'New in Kairo')}
         </div>
         <h2 id={HEADING_ID} className="text-[16px] leading-snug font-semibold tracking-[-0.02em]">
           {t('sidebar.unified.intro.title', 'Start anywhere, follow in Threads')}

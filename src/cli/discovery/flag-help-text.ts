@@ -37,7 +37,7 @@ export const FLAG_HELP_TEXT: Record<string, string> = {
   headless:
     '--headless             On a server or SSH host, open the tab in its own headless browser',
   'on-this-device':
-    "--on-this-device       Open the tab in the Orca desktop here, on this computer's network",
+    "--on-this-device       Open the tab in the Kairo desktop here, on this computer's network",
   'from-element-index': '--from-element-index <n> Source element index from get-app-state',
   'from-x': '--from-x <x>           Source window-local x coordinate',
   'from-y': '--from-y <y>           Source window-local y coordinate',

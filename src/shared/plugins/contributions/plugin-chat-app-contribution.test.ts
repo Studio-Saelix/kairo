@@ -68,7 +68,7 @@ describe('chat apps switched off', () => {
     expect(files.filter((file) => file.includes('types/orca-chat.'))).toEqual([])
   })
 
-  // The fingerprint is the one Orca gave before chat apps; another one would ask everybody again.
+  // The fingerprint is the one Kairo gave before chat apps; another one would ask everybody again.
   it('reads and approves a plugin of today as before', async () => {
     const { parseHostPluginManifest, fingerprintPluginConsent } = await load(false)
     const parsed = parseHostPluginManifest({ ...example, contributes: {} })
@@ -95,7 +95,7 @@ describe('chat apps switched on', () => {
   it('refuses what it does not know instead of loading half of it', async () => {
     const { chatAppError, error } = await load(true)
     expect(chatAppError({ chatApi: 2 })).toContain(
-      'targets chat app version 2, but this Orca supports only 1; update Orca'
+      'targets chat app version 2, but this Kairo supports only 1; update Kairo'
     )
     expect(chatAppError({ chatApi: 1.5 })).toMatch(/must be 1$/)
     expect(error({ chatApps: [] })).toContain('must be at least 1 item')
@@ -131,7 +131,7 @@ describe('chat apps switched on', () => {
     expect(chatAppError({ name: 'می\u200cخواهم' })).toBeNull()
   })
 
-  it('makes an author name the first Orca that reads chat apps, in both formats', async () => {
+  it('makes an author name the first Kairo that reads chat apps, in both formats', async () => {
     const { parsePluginManifest, pluginHostVersion } = await load(true)
     const { execution: _, ...rest } = example
     const format1 = { ...rest, manifestVersion: 1, pluginApi: 1, publisher: 'acme' }

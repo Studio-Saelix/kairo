@@ -179,7 +179,7 @@ describe('local plugin selection', () => {
     expect(pane?.AGY_UNIFIED_LOGIN).toBe(project)
   })
 
-  it('lets the project choose the terminal login when Orca supplied the host default', async () => {
+  it('lets the project choose the terminal login when Kairo supplied the host default', async () => {
     vi.stubEnv('AGY_UNIFIED_LOGIN', undefined)
     vi.stubEnv('ORCA_AGY_LOGIN_DEFAULT', undefined)
     defaultAgyUnifiedLogin(process.env)

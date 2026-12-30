@@ -41,7 +41,7 @@ async function readZcodeChatCredentials(
   let apiKey = await readZcodePlanApiKey()
   let site = preferredSite ?? 'zai'
   if (!apiKey) {
-    // Without an Orca key the standalone CLI owns login and credential refresh.
+    // Without a Kairo key the standalone CLI owns login and credential refresh.
     if (runtime.kind === 'standalone-cli') {
       return null
     }
@@ -150,7 +150,7 @@ export async function prepareZcodeAccount(
   if (!catalog) {
     if (credentials) {
       throw new Error(
-        "Orca couldn't locate ZCode's built-in model catalog. Set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE in ZCode's environment settings to the absolute path of zcode-builtin.json."
+        "Kairo couldn't locate ZCode's built-in model catalog. Set ZCODE_BUILTIN_PROVIDER_CONFIG_FILE in ZCode's environment settings to the absolute path of zcode-builtin.json."
       )
     }
     return { env: {} }

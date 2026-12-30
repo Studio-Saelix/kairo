@@ -29,13 +29,13 @@ function manualSteps(
     return support.installMode === 'interactive'
       ? [
           t('startPage.hostUpdate.stepDownload', 'On {{host}}, open {{url}}', { host, url }),
-          t('startPage.hostUpdate.stepInstall', 'Install Orca over the old version'),
-          t('startPage.hostUpdate.stepOpen', 'Open Orca again')
+          t('startPage.hostUpdate.stepInstall', 'Install Kairo over the old version'),
+          t('startPage.hostUpdate.stepOpen', 'Open Kairo again')
         ]
       : [
           t(
             'auto.components.settings.RemoteServerUpdateStatus.nodeServerHelp',
-            'Install the newer Orca release on the server, then restart orca serve.'
+            'Install the newer Kairo release on the server, then restart kairo serve.'
           )
         ]
   }
@@ -60,8 +60,8 @@ function lineText(
 ): string {
   if (running) {
     return entry?.phase === 'restarting'
-      ? t('startPage.hostUpdate.hostRestarting', 'Restarting Orca on {{host}}', { host })
-      : t('startPage.hostUpdate.hostUpdating', 'Updating Orca on {{host}}', { host })
+      ? t('startPage.hostUpdate.hostRestarting', 'Restarting Kairo on {{host}}', { host })
+      : t('startPage.hostUpdate.hostUpdating', 'Updating Kairo on {{host}}', { host })
   }
   if (checking) {
     return t('startPage.hostUpdate.checking', 'Checking {{host}} for an update…', { host })
@@ -70,15 +70,15 @@ function lineText(
     return t('startPage.hostUpdate.checkFailed', "Couldn't check {{host}} for an update", { host })
   }
   if (entry?.phase === 'failed') {
-    return t('startPage.hostUpdate.failed', "Couldn't update Orca on {{host}}", { host })
+    return t('startPage.hostUpdate.failed', "Couldn't update Kairo on {{host}}", { host })
   }
   if (need === 'chat') {
     return t('startPage.hostUpdate.chat', 'Opens in a terminal on {{host}}', { host })
   }
-  return t('startPage.hostUpdate.tooOld', 'Orca on {{host}} is too old', { host })
+  return t('startPage.hostUpdate.tooOld', 'Kairo on {{host}} is too old', { host })
 }
 
-/** Beside the chips: what the picked machine's old Orca means for this start, and the way out. */
+/** Beside the chips: what the picked machine's old Kairo means for this start, and the way out. */
 export function StartPageHostUpdateLine({
   update,
   waitingFor,
@@ -159,7 +159,7 @@ export function StartPageHostUpdateLine({
                 defaultValue_one: 'May disconnect {{count}} terminal on {{host}}'
               }
             )
-          : t('startPage.hostUpdate.first', 'Updates Orca on {{host}} first', { host })}
+          : t('startPage.hostUpdate.first', 'Updates Kairo on {{host}} first', { host })}
       </Line>
     ) : (
       <Line
@@ -276,7 +276,7 @@ function UpdatePanel({
   const { hostName: host, need, onUpdate } = update
   const confirms = hostUpdateNeedsConfirming(update)
   const failed = entry.phase === 'failed'
-  const title = t('startPage.hostUpdate.title', 'Update Orca on {{host}}', { host })
+  const title = t('startPage.hostUpdate.title', 'Update Kairo on {{host}}', { host })
   const versions = [entry.currentVersion, entry.targetVersion]
     .filter((version, index, all) => version && all.indexOf(version) === index)
     .join(' → ')
@@ -316,11 +316,11 @@ function UpdatePanel({
               {entry.error ??
                 t(
                   'startPage.hostUpdate.disconnects',
-                  'Orca restarts there, which may disconnect {{count}} open terminals for a moment.',
+                  'Kairo restarts there, which may disconnect {{count}} open terminals for a moment.',
                   {
                     count: entry.liveLeafCount,
                     defaultValue_one:
-                      'Orca restarts there, which may disconnect {{count}} open terminal for a moment.'
+                      'Kairo restarts there, which may disconnect {{count}} open terminal for a moment.'
                   }
                 )}
             </p>

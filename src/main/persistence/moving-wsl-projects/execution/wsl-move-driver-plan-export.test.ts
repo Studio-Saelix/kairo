@@ -550,7 +550,7 @@ describe('a planned move whose saved state can not all be exported', () => {
           id,
           reason: 'saved-state-blocked',
           details: [
-            `saved terminal history Orca could not fully read for the tab ${id}-1: close this tab, or open it if it is asleep, then check again`
+            `saved terminal history Kairo could not fully read for the tab ${id}-1: close this tab, or open it if it is asleep, then check again`
           ]
         }))
       },

@@ -37,7 +37,7 @@ export function isBackendUnavailable(error: unknown): error is Error {
     disconnected,
     startFailed,
     unavailableTimeout,
-    'Orca disconnected. Try again after it reconnects.'
+    'Kairo disconnected. Try again after it reconnects.'
   ].includes(error.message)
 }
 

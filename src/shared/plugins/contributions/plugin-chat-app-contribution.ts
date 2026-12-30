@@ -5,11 +5,11 @@ import { pluginIdSchema } from '../manifest/plugin-manifest-fields'
 import { PLUGIN_CHAT_APPS_SINCE, pluginFieldDoc } from '../manifest/plugin-schema-field-docs'
 import { isReservedPluginName } from '../installation/plugin-id-format'
 
-/** Hidden developer switch. While off, `chatApps` is a key Orca does not know, as before it existed. */
+/** Hidden developer switch. While off, `chatApps` is a key Kairo does not know, as before it existed. */
 export const PLUGIN_CHAT_APPS_ENABLED =
   typeof process !== 'undefined' && process.env?.ORCA_CHAT_APP_PLUGINS === '1'
 
-/** Version of the `orca/chat` contract this Orca implements. */
+/** Version of the `orca/chat` contract this Kairo implements. */
 const CHAT_API_VERSION = 1
 export const PLUGIN_CHAT_APP_LIMIT = 8
 const FIELD_LIMIT = 16
@@ -30,7 +30,7 @@ const chatApiSchema = lazyZodSchema(() =>
         typeof issue.input === 'number' &&
         Number.isInteger(issue.input) &&
         issue.input > CHAT_API_VERSION
-          ? `targets chat app version ${issue.input}, but this Orca supports only ${CHAT_API_VERSION}; update Orca`
+          ? `targets chat app version ${issue.input}, but this Kairo supports only ${CHAT_API_VERSION}; update Kairo`
           : `must be ${CHAT_API_VERSION}`
     })
     .meta({ const: CHAT_API_VERSION })
@@ -84,6 +84,6 @@ export const pluginChatAppContributionSchema = lazyZodSchema(() =>
     .meta({
       id: 'ChatAppContribution',
       description:
-        'A chat app the worker connects to Orca. Requires `main` and the `trusted-worker` execution profile.'
+        'A chat app the worker connects to Kairo. Requires `main` and the `trusted-worker` execution profile.'
     })
 )

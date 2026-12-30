@@ -62,7 +62,7 @@ async function runsOtherWork(
   const launchCommand = launchCommandOf(host, pane, pty, agent)
   return !(
     ptyId &&
-    // Orca's own launch lines are judged by the agent's command in them.
+    // Kairo's own launch lines are judged by the agent's command in them.
     !(launchCommand === undefined && pty.launchHasMoreSteps) &&
     isAiVaultAgent(agent) &&
     isNamedAgentForeground(probe.foregroundProcess, agent) &&

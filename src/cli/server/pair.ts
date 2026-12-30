@@ -114,7 +114,7 @@ export const PAIR_HANDLERS: Record<string, CommandHandler> = {
     if (client.isRemote) {
       throw new RuntimeClientError(
         'invalid_argument',
-        'Run `orca pair mobile [target-host]` against your local Orca desktop (with --environment local) so the QR opens on screen.'
+        'Run `kairo pair mobile [target-host]` against your local Kairo desktop (with --environment local) so the QR opens on screen.'
       )
     }
     const targetHost = getOptionalStringFlag(flags, 'target-host')?.trim() || undefined

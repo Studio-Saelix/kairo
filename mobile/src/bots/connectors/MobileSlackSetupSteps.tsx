@@ -147,19 +147,19 @@ export function SlackOrcaStep(props: {
   const words = {
     first: t(
       'bots.slack.orca.first',
-      'Approve Orca in Slack to add {{name}}. You only do this once.',
+      'Approve Kairo in Slack to add {{name}}. You only do this once.',
       { name }
     ),
     already: t(
       'bots.slack.orca.already',
-      '{{workspace}} already has Orca in Slack. Press Allow there to add {{name}}.',
+      '{{workspace}} already has Kairo in Slack. Press Allow there to add {{name}}.',
       { workspace: step.teamName ?? step.teamId, name }
     ),
-    declined: t('bots.slack.orca.declined', 'Orca wasn’t approved in Slack.'),
-    unopened: t('bots.slack.orca.unopened', 'Approve Orca in Slack to add {{name}}.', { name }),
+    declined: t('bots.slack.orca.declined', 'Kairo wasn’t approved in Slack.'),
+    unopened: t('bots.slack.orca.unopened', 'Approve Kairo in Slack to add {{name}}.', { name }),
     waiting: t(
       'bots.slack.orca.waitingDetail',
-      'Finish in Slack. If an admin has to approve Orca, come back here once they do.'
+      'Finish in Slack. If an admin has to approve Kairo, come back here once they do.'
     )
   }[screen]
   return (

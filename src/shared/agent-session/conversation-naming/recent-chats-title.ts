@@ -1,7 +1,7 @@
 import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-blocks'
 
 const RECENT_CHATS = '[Kairo: your other chats active in the last 48 h, newest first. `'
-const LIVE_WORK = '[Orca: your live work now, from your Items and '
+const LIVE_WORK = '[Kairo: your live work now, from your Items and '
 const WORKER_WARNING =
   '[Kairo: Worker status is unavailable. Earlier workers may still be running.]'
 const NO_LIVE_WORK = '[Kairo: you have no live work now: no open items or running workers.]'

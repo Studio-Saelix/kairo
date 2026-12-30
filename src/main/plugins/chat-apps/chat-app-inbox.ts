@@ -72,7 +72,7 @@ type Asked = {
 }
 
 /** What becomes of a message in a plugin's chat app: who may ask, which chat it goes to, and what of
- *  it is kept. Resolving tells the chat app that Orca has it. */
+ *  it is kept. Resolving tells the chat app that Kairo has it. */
 export class ChatAppInbox {
   private readonly admission: LocalConnectorAdmission
   private readonly recent = new Map<string, RecentMessages<Heard>>()
@@ -93,7 +93,7 @@ export class ChatAppInbox {
     const bot = this.deps.bot(account.botId)
     const seam = this.deps.seam()
     if (!bot || !seam) {
-      throw new Error('Orca cannot take messages right now')
+      throw new Error('Kairo cannot take messages right now')
     }
     this.deps.questions.watch()
     await state.ready()
@@ -266,7 +266,7 @@ export class ChatAppInbox {
         if (!before) {
           throw new Error(`the message was not saved: ${result?.reason}`)
         }
-        // Orca quit before the chat had it, and a delivery that began never runs again.
+        // Kairo quit before the chat had it, and a delivery that began never runs again.
       }
     } finally {
       done()
@@ -282,7 +282,7 @@ export class ChatAppInbox {
     const journal = await this.deps.journal()
     const account = localReplyAccount(key)
     if (!journal?.delivered || !account) {
-      throw new Error('Orca cannot look into its chats right now')
+      throw new Error('Kairo cannot look into its chats right now')
     }
     const sessionId = seam.linkedChat(key, botId)?.sessionId ?? null
     return journal.delivered({ account, deliveryId, sessionId })

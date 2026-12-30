@@ -93,7 +93,7 @@ type StartConnectOptions = {
   destination?: ConnectorBrowser
   /** The surface starting it, which alone carries on once it links (see useResumeAfterConnect). */
   owner?: string
-  /** Where the page opened, e.g. so a dialog in front of Orca's browser can step aside. */
+  /** Where the page opened, e.g. so a dialog in front of Kairo's browser can step aside. */
   onOpened?: (destination: HttpLinkDestination) => void
   /** GitHub: the trip adds access, for `workspace` if named (see ConnectorConnectStartRequest). */
   addAccess?: { workspace?: string }
@@ -135,7 +135,7 @@ export function startTeamsSetup(
   )
 }
 
-/** Starts the sign-in "Link Orca account" in Teams asks for, which links that person to this computer's account. */
+/** Starts the sign-in "Link Kairo account" in Teams asks for, which links that person to this computer's account. */
 export function startTeamsLinkMe(pressed: string, owner: string): Promise<void> {
   return startTrip(
     LOCAL_EXECUTION_HOST_ID,
@@ -387,7 +387,7 @@ export async function redeemConnectorLink(
 const TEAMS_SETUP_REFUSALS: ReadonlySet<string> = new Set(['not_the_maker', 'not_a_member'])
 
 /**
- * Teams' "Open Orca". One that ends no sign-in begun here is ignored and changes nothing: it may be
+ * Teams' "Open Kairo". One that ends no sign-in begun here is ignored and changes nothing: it may be
  * somebody else's. Null then.
  */
 export async function redeemTeamsLink(

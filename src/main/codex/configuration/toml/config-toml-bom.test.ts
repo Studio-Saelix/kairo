@@ -65,7 +65,7 @@ it('enforces file auth store and strips multiline workspace pins on BOM/CRLF man
   })
 })
 
-it('forces the file auth store in an Orca account home but not in the shared home of the own login', () => {
+it('forces the file auth store in a Kairo account home but not in the shared home of the own login', () => {
   const user = 'cli_auth_credentials_store = "keyring"\n'
   const accountHome = '/data/orca/codex-accounts/a1/home'
   const sharedHome = '/data/orca/codex-runtime-home/home'

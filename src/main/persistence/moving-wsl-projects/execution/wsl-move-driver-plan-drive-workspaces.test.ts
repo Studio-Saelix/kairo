@@ -224,7 +224,7 @@ it('still moves the Windows-drive workspaces of the other projects when it leave
   })
 })
 
-it("retries Orca's own preview once when the host drops it after an earlier move was reset", async () => {
+it("retries Kairo's own preview once when the host drops it after an earlier move was reset", async () => {
   vi.spyOn(console, 'warn').mockImplementation(() => {})
   const userDataPath = mkdtempSync(join(tmpdir(), 'wsl-move-plan-retry-'))
   onTestFinished(() => {

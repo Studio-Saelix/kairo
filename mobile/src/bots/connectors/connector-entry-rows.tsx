@@ -97,7 +97,7 @@ export type ConnectorRowsInput = {
   webhooksRow: ReactNode
   rereadComposio: () => void
   hostName: string
-  /** The host said that its Orca account doesn't have Microsoft Teams. */
+  /** The host said that its Kairo account doesn't have Microsoft Teams. */
   teamsOff: boolean
   online: boolean
   setPage: (page: ConnectorPage) => void

@@ -294,7 +294,7 @@ describe('item question cards in a Feishu / Lark or Telegram chat', () => {
     await vi.waitFor(() => expect(chat).toHaveLength(2))
     store.ownerComment(uid, 'Tuesday', { kind: 'owner' })
     store.set(uid, { title: 'Release notes for the unannounced app' }, ASSISTANT)
-    // Answered in Orca, then Orca restarted before the chat heard.
+    // Answered in Kairo, then Kairo restarted before the chat heard.
     start()
     await vi.waitFor(() =>
       expect(chat[0]).toMatchObject({
@@ -306,7 +306,7 @@ describe('item question cards in a Feishu / Lark or Telegram chat', () => {
     expect(chat[1]!.closed).toBeUndefined()
   })
 
-  it('does not repeat words the owner typed in Orca', async () => {
+  it('does not repeat words the owner typed in Kairo', async () => {
     const { store, chat, asked } = setUp()
     const { uid, drain } = await asked()
     store.ownerComment(uid, 'Neither, the budget is not approved', { kind: 'owner' })
@@ -439,7 +439,7 @@ describe('item question cards in a Feishu / Lark or Telegram chat', () => {
     expect(chat.map(({ title }) => title)).toEqual(['Sample page'])
   })
 
-  it('tells the owner in Orca when a card could not be posted', async () => {
+  it('tells the owner in Kairo when a card could not be posted', async () => {
     const { state, start, add, ask } = setUp()
     ask(add('Release notes', CHAT), 'Which day?', 'Tuesday', 'Thursday')
     state.fails = new Error('blocked by the user')
@@ -548,7 +548,7 @@ describe('item question cards in a Feishu / Lark or Telegram chat', () => {
     drain.nudge()
     await vi.waitFor(() => expect(chat[0]!.key).not.toBe(key))
     await settle()
-    // Orca stopped after the edit, before saving it.
+    // Kairo stopped after the edit, before saving it.
     store.setSlackIntentCard(uid, before.cycle, before.card!)
     expect(await cards.answer(tap(chat[0]!.key, 0))).toBe(false)
     expect(answers(uid)).toEqual([])
@@ -651,7 +651,7 @@ describe('item question cards in a Feishu / Lark or Telegram chat', () => {
     expect(queues()).toBe(0)
   })
 
-  it('says a tap was answered here even if Orca stopped right after saving it', async () => {
+  it('says a tap was answered here even if Kairo stopped right after saving it', async () => {
     const { store, chat, state, start, asked } = setUp()
     const { uid, cards, key } = await asked()
     const setCard = vi.spyOn(store, 'setSlackIntentCard').mockImplementation(() => false)

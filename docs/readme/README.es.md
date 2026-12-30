@@ -145,7 +145,7 @@ Consulta tus tareas de GitHub, Linear y Jira en un solo lugar e inicia un worksp
 
 ### Ejecuta donde quieras
 
-Vincula un servidor remoto de Orca, trabaja en cualquier host SSH o dale a un worktree su propia VM en la nube. Tus agentes siguen trabajando aunque tu portátil entre en suspensión.
+Vincula un servidor remoto de Kairo, trabaja en cualquier host SSH o dale a un worktree su propia VM en la nube. Tus agentes siguen trabajando aunque tu portátil entre en suspensión.
 
 [Docs →](https://orca.dev/docs/ways-to-run)
 
@@ -221,7 +221,7 @@ Temas, editores, idiomas y paneles de la comunidad, que se instalan con un clic.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Instalación del tema Orca Midnight desde el catálogo de plugins" width="100%" /></picture></a>
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Instalación del tema Kairo Midnight desde el catálogo de plugins" width="100%" /></picture></a>
 </td>
 </tr>
 </table>
@@ -234,7 +234,7 @@ Temas, editores, idiomas y paneles de la comunidad, que se instalan con un clic.
 - **[Cambio de cuenta y seguimiento de uso](https://orca.dev/docs/agents/usage-tracking)** — Consulta el uso de Claude y Codex y los reinicios de límites de uso, y cambia de cuenta al instante sin volver a iniciar sesión.
 - **[Previews ricos del repo](https://orca.dev/docs/editing/markdown)** — Previsualiza Markdown, imágenes, PDFs y documentos del repo en el workspace.
 - **[Emulador móvil](https://orca.dev/docs/cli/overview#mobile-emulator)** — Ejecuta un simulador de iOS o un emulador de Android junto a tu agente, y deja que toque, escriba y compruebe su propio trabajo.
-- **[Dictado](https://orca.dev/docs/settings#voice)** — Pulsa un atajo y habla. Orca escribe lo que dices en el prompt del agente o en la terminal.
+- **[Dictado](https://orca.dev/docs/settings#voice)** — Pulsa un atajo y habla. Kairo escribe lo que dices en el prompt del agente o en la terminal.
 - **[Automatizaciones](https://orca.dev/docs/cli/automations)** — Programa prompts para ejecutarlos en cualquier repo: actualizaciones de dependencias cada noche, triaje semanal o búsqueda de tests inestables.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** — Deja que los agentes manejen apps de escritorio y UI visible cuando un flujo de trabajo necesita interacción real.
 - **[Notificaciones y estado de no leído](https://orca.dev/docs/notifications)** — Entérate cuando un agente termine o necesite tu atención, y marca hilos como no leídos para retomarlos después.
@@ -326,7 +326,7 @@ Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desd
 
 - **Discord:** Únete a la comunidad en **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Sigue a **[@orca_build](https://x.com/orca_build)** para novedades y anuncios.
-- **WeChat:** [Únete a la comunidad de Orca en WeChat](https://orca.dev/wechat). Si el grupo está lleno, vuelve a intentarlo en 24 horas.
+- **WeChat:** [Únete a la comunidad de Kairo en WeChat](https://orca.dev/wechat). Si el grupo está lleno, vuelve a intentarlo en 24 horas.
 - **Feedback e ideas:** Lanzamos rápido. ¿Te falta algo? [Pide una nueva feature](https://github.com/stablyai/orca/issues).
 - **Privacidad:** Consulta la [documentación de privacidad y telemetría](https://orca.dev/docs/telemetry) para saber qué datos anónimos de uso recopila Orca y cómo desactivar su envío.
 - **Muéstranos tu apoyo:** Dale una [estrella](https://github.com/stablyai/orca) a este repo para seguir nuestros lanzamientos diarios.
@@ -335,7 +335,7 @@ Vincúlala con tu app de escritorio para supervisar y dirigir a tus agentes desd
 
 ## Desarrollo
 
-¿Quieres contribuir o ejecutar Orca localmente? Consulta nuestra guía [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) y [ARCHITECTURE.md](../ARCHITECTURE.md) para ver un mapa del código.
+¿Quieres contribuir o ejecutar Kairo localmente? Consulta nuestra guía [CONTRIBUTING.md](../../.github/CONTRIBUTING.md) y [ARCHITECTURE.md](../ARCHITECTURE.md) para ver un mapa del código.
 
 <a href="https://github.com/stablyai/orca/graphs/contributors">
   <img src="https://contrib.rocks/image?repo=stablyai/orca" alt="Contribuidores de Orca" />

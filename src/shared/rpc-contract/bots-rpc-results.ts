@@ -279,7 +279,7 @@ export type BotRpcResults = {
   'bots.tools.connect':
     /** The tool's agent CLI signs in: the page to open, or null when the CLI opened it. */
     | { authorizationUrl: string | null }
-    /** Orca signs in: the host opened the browser itself. */
+    /** Kairo signs in: the host opened the browser itself. */
     | { attemptId: string; authorizationOrigin: string }
   'bots.tools.context': BotToolContext
   'bots.tools.details': BotToolDetails

@@ -1,4 +1,4 @@
-// Which sign-in ties the person to their Orca account: from "Link Orca account" in Slack or Teams
+// Which sign-in ties the person to their Kairo account: from "Link Kairo account" in Slack or Teams
 // (`orca://<source>/connect?p=`), or from a bot's Slack page.
 import { useEffect, useSyncExternalStore } from 'react'
 import { botSlackCalls } from '@/lib/bot-connector-host-calls'
@@ -80,7 +80,7 @@ export function openSlackSignIn(hostId: ExecutionHostId, team: { id: string; nam
   }
 }
 
-/** `accountId`: the Orca account the person was shown. */
+/** `accountId`: the Kairo account the person was shown. */
 export function startAccountLink(link: AccountLink, accountId: string): Promise<void> {
   if (link.source === 'teams') {
     return startTeamsLinkMe(link.pressed, ACCOUNT_LINK_TRIP)

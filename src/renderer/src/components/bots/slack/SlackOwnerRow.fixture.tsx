@@ -155,7 +155,7 @@ export const slackSignInDone = signIn('slack', 'linked')
 export const slackSignInFailed = signIn('slack', 'failed')
 export const teamsSignIn = signIn('teams')
 
-/** On a paired computer, its own Orca account is named before anything starts. */
+/** On a paired computer, its own Kairo account is named before anything starts. */
 export const pairedSignIn = defineFixture({
   width: 700,
   setup: () => {

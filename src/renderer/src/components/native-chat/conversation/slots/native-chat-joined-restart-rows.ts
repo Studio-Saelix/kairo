@@ -94,7 +94,7 @@ function revisedJoin(rows: Rows): Rows | null {
   return joined
 }
 
-/** Orca's stop and its "asked the agent to continue" note are one event, so they draw as one row. */
+/** Kairo's stop and its "asked the agent to continue" note are one event, so they draw as one row. */
 export function withJoinedRestartRows(rows: Rows): Rows {
   const revised = revisedJoin(rows)
   if (revised) {

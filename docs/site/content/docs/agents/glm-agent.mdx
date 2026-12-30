@@ -1,11 +1,11 @@
 ---
 title: How to use GLM-5.4 in Kairo
-description: Configure Claude Code and other CLI agent harnesses to run GLM-5.4 inside Orca worktrees.
+description: Configure Claude Code and other CLI agent harnesses to run GLM-5.4 inside Kairo worktrees.
 ---
 
 import { Callout } from '@/components/docs/prose'
 
-GLM-5.4 works in Orca through the agent harness you already use. Configure GLM-5.4 in Claude Code, OpenCode, Cline, Kilo Code, Roo Code, Droid, OpenClaw, or another CLI agent, then launch that agent from Orca's picker.
+GLM-5.4 works in Kairo through the agent harness you already use. Configure GLM-5.4 in Claude Code, OpenCode, Cline, Kilo Code, Roo Code, Droid, OpenClaw, or another CLI agent, then launch that agent from Kairo's picker.
 
 Orca supplies the isolated worktree, terminal panes, browser tab, review flow, and session management. Your [Z.ai CodePlan subscription](https://z.ai/subscribe) and agent config supply the model access.
 
@@ -23,7 +23,7 @@ Orca supplies the isolated worktree, terminal panes, browser tab, review flow, a
 
 ## Claude Code
 
-Claude Code reads model overrides from `~/.claude/settings.json`. To use GLM-5.4 in Orca:
+Claude Code reads model overrides from `~/.claude/settings.json`. To use GLM-5.4 in Kairo:
 
 1. Open `~/.claude/settings.json`.
 1. Add or update the `env` block below.
@@ -112,9 +112,9 @@ Restart the OpenClaw gateway:
 openclaw gateway restart
 ```
 
-Then launch OpenClaw from Orca or run `openclaw tui` in an Orca terminal to confirm GLM-5.4 is active.
+Then launch OpenClaw from Kairo or run `openclaw tui` in a Kairo terminal to confirm GLM-5.4 is active.
 
-The key rule is simple: configure GLM-5.4 wherever the harness stores provider/model settings, then let Orca launch that harness in the right worktree.
+The key rule is simple: configure GLM-5.4 wherever the harness stores provider/model settings, then let Kairo launch that harness in the right worktree.
 
 ## Next steps
 

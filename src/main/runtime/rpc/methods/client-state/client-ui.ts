@@ -191,7 +191,7 @@ export const CLIENT_UI_METHODS = [
         throw new InvalidArgumentError('Change the workspace folder from Kairo Settings.')
       }
       if (params.botWorkIntro !== undefined && isAgentRpcCaller(caller)) {
-        throw new InvalidArgumentError('Orca keeps what it told your owner itself.')
+        throw new InvalidArgumentError('Kairo keeps what it told your owner itself.')
       }
       if (params.botCodeWork !== undefined || params.botQuestions !== undefined) {
         await ownersRequestOnly(context, BOT_WORK_DEFAULTS_REFUSAL)

@@ -15,7 +15,7 @@ const SLACK_HOOK = [
   'https://hooks.slack',
   'com/services/T01ABCDEF/B01ABCDEF/aB3dE5gH7jK9mN2pQ4rS6tU8'
 ].join('.')
-// Invented, and joined from parts so no scanner takes them for real. Orca Cloud keeps the same list in its test.
+// Invented, and joined from parts so no scanner takes them for real. Kairo Cloud keeps the same list in its test.
 const MIXED = 'aB3dE5gH7jK9mN2pQ4rS6tU8vW1xY0zCaB3dE5gH7jK9mN2pQ4rS6tU8vW1xY0zC'
 const FLOW_URL = 'https://prod-01.westus.logic.azure.com:443/workflows/0a1b/triggers/manual/invoke'
 const POST_EXAMPLES: [string[], string][] = [

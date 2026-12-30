@@ -315,7 +315,7 @@ function adoptCurrentTransport(targetId: string, owner: symbol): void {
 }
 
 export function installSshBridgeBeforeReady(store: Store, runtime?: OrcaRuntimeService): void {
-  // COMPAT(legacy-relay-bridge): terminals an older Orca's relay still runs.
+  // COMPAT(legacy-relay-bridge): terminals an older Kairo's relay still runs.
   installLegacyRelayBridgeApplication({
     store,
     connection: (targetId) => connectionManager?.getConnection(targetId) ?? null,

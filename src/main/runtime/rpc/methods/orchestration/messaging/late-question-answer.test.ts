@@ -667,7 +667,7 @@ it('continues the worker when its ask is cancelled just as the answer wakes it',
   }
 })
 
-it('tells the coordinator when the late answer’s worker is one Orca did not start', async () => {
+it('tells the coordinator when the late answer’s worker is one Kairo did not start', async () => {
   const { db, activeRunId, dispatchId, ask, answer } = await finishedWorkerAsking()
   try {
     db.db.prepare('DELETE FROM worker_dispatches WHERE dispatch_id = ?').run(dispatchId)

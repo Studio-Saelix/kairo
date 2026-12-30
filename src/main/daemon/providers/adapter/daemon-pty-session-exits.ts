@@ -48,7 +48,7 @@ function isCleanExit({ code, cause }: Omit<DaemonPtyRouterExitEvent, 'id'>): boo
 
 /**
  * DBG_TERMINATE_PROCESS: Windows ends console programs with it at shutdown, restart and sign-out,
- * seconds before it tells Orca. Ctrl+C gives 0xC000013A.
+ * seconds before it tells Kairo. Ctrl+C gives 0xC000013A.
  */
 const WINDOWS_SESSION_END_EXIT_CODE = 0x40010004
 

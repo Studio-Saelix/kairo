@@ -77,7 +77,7 @@ Slack、Linear、GitHub で Bot にバグ修正を頼めば、戻るころには
 
 ### どこでも実行
 
-リモート Orca サーバーとペアリングしたり、任意の SSH ホストで作業したり、ワークツリー専用のクラウド VM を使ったりできます。ノート PC がスリープしても、エージェントは動き続けます。
+リモート Kairo サーバーとペアリングしたり、任意の SSH ホストで作業したり、ワークツリー専用のクラウド VM を使ったりできます。ノート PC がスリープしても、エージェントは動き続けます。
 
 [ドキュメント →](https://orca.dev/docs/ways-to-run)
 
@@ -91,11 +91,11 @@ Slack、Linear、GitHub で Bot にバグ修正を頼めば、戻るころには
 
 ### モバイルアプリ
 
-Orca をモバイルアプリとペアリングすると、エージェントがあなたの対応を必要としたときに通知が届き、チャットで返信できます。席を離れていても、どのマシンの作業もそのまま進められます。
+Kairo をモバイルアプリとペアリングすると、エージェントがあなたの対応を必要としたときに通知が届き、チャットで返信できます。席を離れていても、どのマシンの作業もそのまま進められます。
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Claude が入力を待っているという通知を Orca モバイルアプリで受け取り、セッションを開いて返信し、エージェントが PR を作成する様子" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Claude が入力を待っているという通知を Kairo モバイルアプリで受け取り、セッションを開いて返信し、エージェントが PR を作成する様子" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -145,13 +145,13 @@ Orca をモバイルアプリとペアリングすると、エージェントが
 
 ### デザインモード
 
-Orca のブラウザで要素をクリックすると、その HTML、スタイル、セレクターをコピーできます。あとはエージェントのチャットに貼り付けるだけです。
+Kairo のブラウザで要素をクリックすると、その HTML、スタイル、セレクターをコピーできます。あとはエージェントのチャットに貼り付けるだけです。
 
 [ドキュメント →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Orca のブラウザでボタンを選び、エージェントのチャットに送る様子" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Kairo のブラウザでボタンを選び、エージェントのチャットに送る様子" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -165,7 +165,7 @@ GitHub、Linear、Jira のタスクを 1 か所で確認し、実装に取りか
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Orca に表示された GitHub と Linear の Issue と、Linear の Issue から作成したワークスペース" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Kairo に表示された GitHub と Linear の Issue と、Linear の Issue から作成したワークスペース" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -173,13 +173,13 @@ GitHub、Linear、Jira のタスクを 1 か所で確認し、実装に取りか
 
 ### Orca CLI
 
-Orca でできることは、エージェントにもすべてできます。ワークツリーの作成、ワーカーの起動、ブラウザやデスクトップアプリの操作、オートメーションのスケジュール設定まで、すべてコマンドラインから行えます。
+Kairo でできることは、エージェントにもすべてできます。ワークツリーの作成、ワーカーの起動、ブラウザやデスクトップアプリの操作、オートメーションのスケジュール設定まで、すべてコマンドラインから行えます。
 
 [ドキュメント →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="エージェントが orca worktree create を実行し、新しいワークツリーでワーカーを起動する様子" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="エージェントが kairo worktree create を実行し、新しいワークツリーでワーカーを起動する様子" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -193,7 +193,7 @@ Orca でできることは、エージェントにもすべてできます。ワ
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="プラグインカタログから Orca Midnight テーマをインストールする様子" width="100%" /></picture></a>
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="プラグインカタログから Kairo Midnight テーマをインストールする様子" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ Orca でできることは、エージェントにもすべてできます。ワ
 - **[すべてを検索](https://orca.dev/docs/model/quick-open)**：1 つのショートカットで、リポジトリやホストを問わず、任意のワークスペースやタブに移動できます。
 - **[リッチプレビュー](https://orca.dev/docs/editing/viewers)**：画像、PDF、Markdown を、それを作ったエージェントと同じワークスペースに並べて開けます。
 - **[モバイルエミュレータ](https://orca.dev/docs/cli/overview#mobile-emulator)**：iOS シミュレータや Android エミュレータをエージェントの隣で実行し、エージェント自身にタップや入力をさせて、作ったものを確認させられます。
-- **[音声入力](https://orca.dev/docs/settings#voice)**：ショートカットを押して話すだけ。話した内容を Orca がエージェントのプロンプトやターミナルに入力します。
+- **[音声入力](https://orca.dev/docs/settings#voice)**：ショートカットを押して話すだけ。話した内容を Kairo がエージェントのプロンプトやターミナルに入力します。
 - **[使用量とアカウント](https://orca.dev/docs/agents/usage-tracking)**：エージェントの利用枠をどれだけ消費したか、いつリセットされるかを確認でき、ログアウトせずにアカウントを切り替えられます。
 - **[オートメーション](https://orca.dev/docs/cli/automations)**：どのリポジトリでもプロンプトの実行をスケジュールできます。毎晩の依存関係の更新、毎週のトリアージ、不安定なテストの洗い出しなどに使えます。
 - **[コンピュータ操作](https://orca.dev/docs/cli/computer-use)**：CLI や API がないときは、エージェントがデスクトップアプリや外部ブラウザの画面を見て操作できます。
@@ -312,7 +312,7 @@ yay -S stably-orca-bin
 
 - **Discord:** **[Discord](https://discord.gg/fzjDKHxv8Q)** のコミュニティに参加してください。
 - **Twitter / X:** アップデートやお知らせは **[@orca_build](https://x.com/orca_build)** をフォローしてください。
-- **WeChat:** [WeChat の Orca コミュニティに参加](https://orca.dev/wechat)できます。グループが満員の場合は、24 時間後にもう一度ご確認ください。
+- **WeChat:** [WeChat の Kairo コミュニティに参加](https://orca.dev/wechat)できます。グループが満員の場合は、24 時間後にもう一度ご確認ください。
 - **フィードバックとアイデア:** 私たちは高速にリリースしています。足りない機能がありますか？[機能リクエストを送信](https://github.com/stablyai/orca/issues)してください。
 - **プライバシー:** Orca が収集する匿名の利用データとオプトアウトの方法については、[プライバシーとテレメトリーのドキュメント](https://orca.dev/docs/telemetry)をご覧ください。
 - **応援する:** 毎日のリリースを追うために、このリポジトリに[スター](https://github.com/stablyai/orca)を付けてください。

@@ -40,9 +40,9 @@ async function show(isRemote: boolean, answeredBy?: string): Promise<string> {
 }
 
 // Clicking `item:219` for another computer's item opens, and acts on, this computer's own item 219.
-it("links an item by number only when this computer's Orca holds it", async () => {
+it("links an item by number only when this computer's Kairo holds it", async () => {
   expect(await show(false, 'this-orca')).toContain('](item:219)')
-  expect(await show(true, 'this-orca'), 'no local Orca to compare with').not.toContain('item:219')
+  expect(await show(true, 'this-orca'), 'no local Kairo to compare with').not.toContain('item:219')
   expect(await show(true), 'no id on either side').not.toContain('item:219')
   setLocalId('')
   expect(await show(true, ''), 'two empty ids').not.toContain('item:219')

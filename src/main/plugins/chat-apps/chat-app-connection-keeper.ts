@@ -255,7 +255,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
     return this.refusal({ ...line.record, login }) ?? line.try(login)
   }
 
-  /** The owner wants Orca to come back in, or not to wait for the next try. */
+  /** The owner wants Kairo to come back in, or not to wait for the next try. */
   async retry(account: string): Promise<void> {
     await this.lines.get(account)?.retry()
   }
@@ -289,7 +289,7 @@ export class ChatAppConnectionKeeper implements LocalConnectorHostService {
           halted: { state: 'signed-out' },
           ...row,
           leaving: 'removed',
-          // At once: an older Orca may drop `leaving` when it writes the file.
+          // At once: an older Kairo may drop `leaving` when it writes the file.
           login: {}
         }
       }

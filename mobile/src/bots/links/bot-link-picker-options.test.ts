@@ -34,8 +34,8 @@ it('tells apart two computers with one name that only the relay reaches', () => 
     new Map(hosts.map((host) => [host.id, host]))
   )
   expect(rows).toEqual([
-    { value: 'on-desk', label: 'Studio Mac', subtitle: 'Orca Relay · desk' },
+    { value: 'on-desk', label: 'Studio Mac', subtitle: 'Kairo Relay · desk' },
     { value: 'on-server', label: 'build-box', subtitle: 'Studio Mac' },
-    { value: 'on-attic', label: 'Studio Mac', subtitle: 'Orca Relay · attic' }
+    { value: 'on-attic', label: 'Studio Mac', subtitle: 'Kairo Relay · attic' }
   ])
 })

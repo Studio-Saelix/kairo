@@ -211,7 +211,7 @@ export function useMachineLabels(): MachineLabel[] {
   )
 }
 
-/** Local machine first, then each Orca server; unreachable remotes stay listed if pinned or active. */
+/** Local machine first, then each Kairo server; unreachable remotes stay listed if pinned or active. */
 export function useUsageMachineOptions(
   pickedHostId: ExecutionHostId | null,
   followHostId: ExecutionHostId | null = null

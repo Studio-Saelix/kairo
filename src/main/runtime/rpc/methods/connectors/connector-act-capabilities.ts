@@ -56,7 +56,7 @@ const TEAMS: CapabilityRule = {
     source === 'teams' || (ref !== undefined && explicitRefSourceOf(ref) === 'teams'),
   code: 'connector_not_connected',
   message:
-    "This bot isn't connected to Microsoft Teams. Nothing was sent. Run `orca bot connectors` to see where it is."
+    "This bot isn't connected to Microsoft Teams. Nothing was sent. Run `kairo bot connectors` to see where it is."
 }
 
 /** Checked in order: a request that needs several missing features is refused for the first. */

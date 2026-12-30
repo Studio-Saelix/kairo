@@ -198,7 +198,7 @@ orca workspace cleanup report --json
 
 If a workspace is missing from the text preview, use `orca workspace cleanup preview --json` to see every row the host returned. The text view skips workspaces that no rule watches, including main workspaces and projects with cleanup turned off.
 
-**Running cleanup can delete workspaces and chat history.** `orca workspace cleanup run` applies enabled rules immediately. Adding `--json` changes only the output. Orca rechecks each workspace before removing it and never forces removal. Even with every workspace rule off, cleanup can permanently delete chats from previously deleted workspaces. Check your [chat history settings](/docs/model/worktrees#automatic-workspace-cleanup).
+**Running cleanup can delete workspaces and chat history.** `orca workspace cleanup run` applies enabled rules immediately. Adding `--json` changes only the output. Kairo rechecks each workspace before removing it and never forces removal. Even with every workspace rule off, cleanup can permanently delete chats from previously deleted workspaces. Check your [chat history settings](/docs/model/worktrees#automatic-workspace-cleanup).
 
 ## Ports
 

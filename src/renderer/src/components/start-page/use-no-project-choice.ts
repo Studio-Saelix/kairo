@@ -168,7 +168,7 @@ export function useNoProjectChoice({
         : selected && currentHost?.kind === 'needs-setup'
           ? currentHost.detail
           : selected && pairing.pending
-            ? t('threads.hostPending', 'Wait for Orca to verify this host, then try again.')
+            ? t('threads.hostPending', 'Wait for Kairo to verify this host, then try again.')
             : selected && !pairing.matches
               ? t('startPage.hostChanged', 'This host changed. Choose a host again before sending.')
               : null

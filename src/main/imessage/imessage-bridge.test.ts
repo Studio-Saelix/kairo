@@ -142,7 +142,7 @@ it('drops a refused message once its sender is told, and keeps it while they are
   expect(runs).toHaveLength(2)
   messagesUp = true
   await poll()
-  expect(replies).toEqual([expect.stringContaining('reach the agent in Orca')])
+  expect(replies).toEqual([expect.stringContaining('reach the agent in Kairo')])
   reachable = true
   await poll()
   await poll()

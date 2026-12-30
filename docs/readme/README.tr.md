@@ -77,7 +77,7 @@ Büyük bir görevi tek bir ajana verin. Ajan işi parçalara ayırır, her çal
 
 ### Her Yerde Çalıştırın
 
-Bir Uzak Orca Sunucusu ile eşleştirme yapın, dilediğiniz SSH ana makinesinde çalışın veya bir worktree için bulutta ayrı bir sanal makine kullanın. Dizüstü bilgisayarınız uykuya geçtiğinde de ajanlarınız çalışmaya devam eder.
+Bir Uzak Kairo Sunucusu ile eşleştirme yapın, dilediğiniz SSH ana makinesinde çalışın veya bir worktree için bulutta ayrı bir sanal makine kullanın. Dizüstü bilgisayarınız uykuya geçtiğinde de ajanlarınız çalışmaya devam eder.
 
 [Dokümanlar →](https://orca.dev/docs/ways-to-run)
 
@@ -91,7 +91,7 @@ Bir Uzak Orca Sunucusu ile eşleştirme yapın, dilediğiniz SSH ana makinesinde
 
 ### Mobil Uygulama
 
-Orca'yı mobil uygulamayla eşleştirin; bir ajan size ihtiyaç duyduğunda bildirim alın, sohbette yanıt verin ve masanızdan uzaktayken herhangi bir makinenizdeki işi sürdürün.
+Kairo'yı mobil uygulamayla eşleştirin; bir ajan size ihtiyaç duyduğunda bildirim alın, sohbette yanıt verin ve masanızdan uzaktayken herhangi bir makinenizdeki işi sürdürün.
 
 </td>
 <td width="50%">
@@ -145,13 +145,13 @@ Görevleri hızla yalıtılmış ortamlara bölün; böylece birden fazla ajan b
 
 ### Tasarım Modu
 
-Orca'nın tarayıcısında herhangi bir öğeye tıklayıp HTML'ini, stillerini ve seçicisini kopyalayın, sonra ajanınızın sohbetine yapıştırın.
+Kairo'nın tarayıcısında herhangi bir öğeye tıklayıp HTML'ini, stillerini ve seçicisini kopyalayın, sonra ajanınızın sohbetine yapıştırın.
 
 [Dokümanlar →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Orca'nın tarayıcısında bir düğmeyi seçip ajanın sohbetine gönderme" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Kairo'nın tarayıcısında bir düğmeyi seçip ajanın sohbetine gönderme" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -179,7 +179,7 @@ Kairo'da yapabildiğiniz her şeyi ajanlarınız da komut satırından yapabilir
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Bir ajanın yeni bir worktree'de çalışan bir ajan başlatmak için orca worktree create komutunu çalıştırması" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Bir ajanın yeni bir worktree'de çalışan bir ajan başlatmak için kairo worktree create komutunu çalıştırması" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ Görünümü görevinize uygun bölmelere ayırıp ajanları, terminalleri, tara
 - **[Her şeyde ara](https://orca.dev/docs/model/quick-open)**: Tek bir kısayolla tüm depolarınızdaki ve ana makinelerinizdeki herhangi bir çalışma alanına veya sekmeye geçin.
 - **[Zengin önizlemeler](https://orca.dev/docs/editing/viewers)**: Görselleri, PDF'leri ve Markdown dosyalarını doğrudan çalışma alanında, onları oluşturan ajanın yanında açın.
 - **[Mobil Emülatör](https://orca.dev/docs/cli/overview#mobile-emulator)**: Ajanınızın yanında bir iOS simülatörü ya da Android emülatörü çalıştırın. Ajanınız bu ortamda ekrana dokunabilir, yazı yazabilir ve kendi işini kontrol edebilir.
-- **[Dikte](https://orca.dev/docs/settings#voice)**: Bir kısayola basın ve konuşun. Orca, söylediklerinizi ajanın istemine ya da terminale yazar.
+- **[Dikte](https://orca.dev/docs/settings#voice)**: Bir kısayola basın ve konuşun. Kairo, söylediklerinizi ajanın istemine ya da terminale yazar.
 - **[Kullanım ve hesaplar](https://orca.dev/docs/agents/usage-tracking)**: Ajan limitlerinizin ne kadarını kullandığınızı ve ne zaman sıfırlanacağını görün, oturumu kapatmadan hesap değiştirin.
 - **[Otomasyonlar](https://orca.dev/docs/cli/automations)**: İstemleri herhangi bir depoda çalışacak şekilde zamanlayın: her gece bağımlılık güncellemeleri, haftalık önceliklendirme, kararsız test taramaları.
 - **[Bilgisayar Kullanımı](https://orca.dev/docs/cli/computer-use)**: CLI ya da API olmadığında ajanlar masaüstü uygulamalarını ve harici tarayıcıları görüp kullanabilir.

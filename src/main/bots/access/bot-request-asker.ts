@@ -53,12 +53,12 @@ export type BotActingTurn = {
   askedBy: BotRequestAsker[]
   /** Whom the turn is for (`whomTurnIsFor`): the person who opened it, or everyone its opening
    *  request or message acts for and its chat's people; whoever joins later changes nothing. `notOwner`: one of them is
-   *  not the owner, though Orca can't name them. */
+   *  not the owner, though Kairo can't name them. */
   isFor?: { people: readonly BotRequestAsker[]; notOwner?: true }
-  /** The turn Orca's continue goes on with after a restart or a usage limit: this one is for the same.
+  /** The turn Kairo's continue goes on with after a restart or a usage limit: this one is for the same.
    *  Its `readBack`: a worker's report woke the chat in between. */
   goesOn?: BotActingTurn
-  /** Who asked the messages this turn's carried in, beside `askedBy`; for a turn Orca's own continue
+  /** Who asked the messages this turn's carried in, beside `askedBy`; for a turn Kairo's own continue
    *  opened, whoever wrote in the one it goes on with too. */
   carried?: BotRequestAsker[]
   /** The text of the person's message, for the record. */
@@ -85,7 +85,7 @@ export type BotActingTurn = {
   automationRun?: true
   /** Its newest turn only a worker's report opened, so this is the earlier turn it read back to. */
   readBack?: true
-  /** Whom the work whose mail opened the newest turn is for, by Orca's record of each: a task handed to
+  /** Whom the work whose mail opened the newest turn is for, by Kairo's record of each: a task handed to
    *  this chat, or its workers' reports. */
   reportFor?: BotRequestAsker[]
   /** Who did the event behind the automation prompt that opened the turn, for the record only. */
@@ -118,7 +118,7 @@ export type BotActingTurnLookups = {
   personName?: (accountId: string) => string | null
   /** The shared agent whose chat this is, for who typed a message (`botMessageTypist`). */
   bot?: Pick<Bot, 'shares'> | null
-  /** The agent has a team, so a turn Orca continued reads whom it goes on for. */
+  /** The agent has a team, so a turn Kairo continued reads whom it goes on for. */
   onTeam?: boolean
 }
 
@@ -226,7 +226,7 @@ export function readBotActingTurnWithin(
     return null
   }
   if (newest) {
-    // Only Orca's own continues followed the mail, as after /clear.
+    // Only Kairo's own continues followed the mail, as after /clear.
     return continues && reportFor?.reportFor
       ? { ...newest, goesOn: undefined, ...reportFor }
       : newest

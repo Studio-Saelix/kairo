@@ -155,7 +155,7 @@ function turnIsFor(
               ? [{ kind: 'unknown' }]
               : OWNER_ACTS_FOR
   const unnamed = (asker: BotRequestAsker) => asker.kind === 'unknown'
-  // A chat app's message without its sender, another account's device, or a request Orca can't read.
+  // A chat app's message without its sender, another account's device, or a request Kairo can't read.
   const notOwner =
     carried.some(unnamed) ||
     (reading.kind === 'asker' && unnamed(reading.asker)) ||
@@ -172,7 +172,7 @@ function turnIsFor(
   }
 }
 
-/** `BotActingTurn.reportFor` of a turn agent mail alone opened: none when Orca can't tell whom any of it
+/** `BotActingTurn.reportFor` of a turn agent mail alone opened: none when Kairo can't tell whom any of it
  *  is for. */
 export function reportIsFor(
   window: readonly AgentJournalRenderItem[],

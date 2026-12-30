@@ -123,7 +123,7 @@ export interface IRasterizedGlyph {
    */
   sizeClipSpace: IVector;
   /**
-   * Orca: how far an Indic glyph moves the pen, in pixels. Unset for other text.
+   * Kairo: how far an Indic glyph moves the pen, in pixels. Unset for other text.
    */
   advance?: number;
 }

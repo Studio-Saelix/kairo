@@ -215,7 +215,7 @@ These have their own switches, in apps after 1.4.321: `config/bun-aot-policy/sta
 | `macos-daemon-v5-x64`    | The same in later builds, on Intel                                    |
 | `linux-daemon-v4`        | The fast Linux terminal daemon, see below. No entry yet, so off       |
 
-`linux-server-v2` and `linux-server-arm64-v2` run Orca's server on Bun on SSH and WSL Linux hosts. They have no entry yet, so they are off, even for people who opted in. The same names without `-v2` are retired and must never be used: the releases that read them can stop a healthy server. CI rejects them as unknown keys. `linux-server-daemon` only applies on hosts that already run that server, so it keeps its name.
+`linux-server-v2` and `linux-server-arm64-v2` run Kairo's server on Bun on SSH and WSL Linux hosts. They have no entry yet, so they are off, even for people who opted in. The same names without `-v2` are retired and must never be used: the releases that read them can stop a healthy server. CI rejects them as unknown keys. `linux-server-daemon` only applies on hosts that already run that server, so it keeps its name.
 
 Before raising either of the two `-v2` keys:
 

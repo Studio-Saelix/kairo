@@ -141,7 +141,7 @@ export async function larkResultPlace(
   throw new Error(
     [
       unlisted
-        ? `Orca couldn't look through all of this bot's Feishu / Lark groups for "${written}", so pass the group's ref. ${unlisted}`
+        ? `Kairo couldn't look through all of this bot's Feishu / Lark groups for "${written}", so pass the group's ref. ${unlisted}`
         : `"${written}" is more than one Feishu / Lark group. Pass one of these refs:`,
       ...found.map(({ ref, label }) => `  ${ref}  ${label}`)
     ].join('\n')

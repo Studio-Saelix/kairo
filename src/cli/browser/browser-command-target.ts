@@ -99,7 +99,7 @@ export async function getScopedBrowserWorktreeSelector(
         'On a remote server this command needs a server-side --worktree <selector> (not `all`); without one it would act on the workspace the user is looking at. Nothing was sent.',
         {
           nextSteps: [
-            `Find the workspace with \`orca worktree ps${remote}\` and pass its --worktree selector.`
+            `Find the workspace with \`kairo worktree ps${remote}\` and pass its --worktree selector.`
           ]
         }
       )

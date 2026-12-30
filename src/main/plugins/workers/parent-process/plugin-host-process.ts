@@ -47,12 +47,12 @@ function launchPluginWorker(
   entryPath: string,
   holdsConnection: boolean
 ): { child: ChildProcess; useStructuredJson: boolean } {
-  // Its own process group lets Orca end what the worker started, even after the worker is gone.
+  // Its own process group lets Kairo end what the worker started, even after the worker is gone.
   const ownGroup = holdsConnection && process.platform !== 'win32' ? { detached: true } : {}
   const aotLaunch = workerEnv.resolvePluginHostAotLaunch()
   const child: ChildProcess = aotLaunch
     ? spawn(aotLaunch.program, aotLaunch.args, {
-        // Windows searches cwd before PATH: beside Orca.exe, a plugin's bare `orca` would open the desktop app.
+        // Windows searches cwd before PATH: beside Kairo.exe, a plugin's bare `orca` would open the desktop app.
         cwd: dirname(process.platform === 'win32' ? aotLaunch.program : process.execPath),
         ...workerEnv.pluginWorkerLaunchOptions(aotLaunch.env, false),
         serialization: aotLaunch.serialization,
@@ -102,7 +102,7 @@ export async function startPluginWorker(
     }
   }
 
-  /** Settles when the process has exited and, where Orca ended it, its children too. */
+  /** Settles when the process has exited and, where Kairo ended it, its children too. */
   const gone = Promise.withResolvers<void>()
   let treeEnd: Promise<void> | null = null
   function killWorker(): void {
@@ -129,7 +129,7 @@ export async function startPluginWorker(
     pending: pendingCommands,
     send: sendToChild,
     nextId: () => nextId++,
-    // A connection holder that Orca ends takes nothing more, long before it has exited.
+    // A connection holder that Kairo ends takes nothing more, long before it has exited.
     isRunning: () => !exited && !disposed && !treeEnd,
     tag
   }

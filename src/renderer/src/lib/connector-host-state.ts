@@ -49,7 +49,7 @@ type Host<View> = {
   endRunningWait: (() => void) | null
 }
 
-// What each connector does when this window's Orca account changes, behind one store subscription for all.
+// What each connector does when this window's Kairo account changes, behind one store subscription for all.
 // Starts on first use, not import: importers may mock the store.
 const accountListeners = new Set<() => void>()
 let watchedAccount: { shown: string | null } | null = null

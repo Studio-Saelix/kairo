@@ -1,5 +1,5 @@
-// Which screen a setup waiting for Orca's approval gets. "You only do this once" must never be told to
-// someone who approves Orca again, a Cancel in Slack reaches Orca only as `adding`, and a second approval
+// Which screen a setup waiting for Kairo's approval gets. "You only do this once" must never be told to
+// someone who approves Kairo again, a Cancel in Slack reaches Kairo only as `adding`, and a second approval
 // at the same time ends the first one's link.
 import { expect, it } from 'vitest'
 import type { ConnectorBotSlackStateResponse } from '../connector-bot-slack-contract'
@@ -27,12 +27,12 @@ async function asked(before: ConnectorBotSlackStateResponse | null, unasked?: tr
     { before, unasked, current: () => true, onAdding: () => {} }
   )
   if (!result || !('step' in result) || result.step.kind !== 'orca') {
-    throw new Error('expected the step for Orca’s approval')
+    throw new Error('expected the step for Kairo’s approval')
   }
   return result.step
 }
 
-it('says "only once" only while Orca is in none of their workspaces', async () => {
+it('says "only once" only while Kairo is in none of their workspaces', async () => {
   const first = await asked({ state: 'not_created' })
   expect(first.screen).toBe('first')
   expect(slackOrcaShown(first, waiting)).toBe(first)

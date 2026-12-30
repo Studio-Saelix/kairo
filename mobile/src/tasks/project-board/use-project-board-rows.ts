@@ -17,7 +17,7 @@ import type { ProjectProjectionModel } from './use-mobile-tasks-project-projecti
 import type { ProjectBoardRepositories } from './use-project-board-repositories'
 import type { ProjectBoardState } from './use-project-board-state'
 
-/** The open view, and its rows as the list shows them: in Orca, sorted, grouped, with the fields not hidden. */
+/** The open view, and its rows as the list shows them: in Kairo, sorted, grouped, with the fields not hidden. */
 export function useProjectBoardRows(
   screen: Pick<ProjectProjectionModel, 'githubRepoSlugCache' | 'hostedRepos'>,
   state: ProjectBoardState,

@@ -171,7 +171,7 @@ export function decideMacUpdateReopenGuard(
   }
   if (input.currentVersion === record.targetVersion) {
     const { userDataDir } = record
-    // The installer passes no arguments; `orca open` marks its default-profile launch with one.
+    // The installer passes no arguments; `kairo open` marks its default-profile launch with one.
     return argv.length === 1 &&
       userDataDir &&
       isAbsolute(userDataDir) &&

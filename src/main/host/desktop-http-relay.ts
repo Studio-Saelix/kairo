@@ -81,7 +81,7 @@ async function waitForSavedProxyAppliedForRun(signal: AbortSignal): Promise<void
       return
     }
     if (wasRetry || didWaitOnRetry || !savedProxySettingsForRun) {
-      throw new Error('Orca could not apply the saved network proxy.')
+      throw new Error('Kairo could not apply the saved network proxy.')
     }
     // One shared retry per failed apply so transient proxy errors recover without a backend restart.
     didWaitOnRetry = true

@@ -77,7 +77,7 @@ it.skipIf(!isWindows)(
             `$env:PATH = ${quotePowerShellLiteral(`${root};`)} + $env:PATH`,
             getPowerShellEscapeNativeArgsFunction(),
             getPowerShellCodexShellLaunchPreflight(),
-            // A pinned home of the user keeps its own login store; an Orca account home reads auth.json.
+            // A pinned home of the user keeps its own login store; a Kairo account home reads auth.json.
             `$env:ORCA_CODEX_HOME = ${quotePowerShellLiteral(own)}; '' | codex own`,
             `$env:ORCA_CODEX_HOME = ${quotePowerShellLiteral(account)}; '' | codex managed`,
             '$env:ORCA_CODEX_HOME = $null',

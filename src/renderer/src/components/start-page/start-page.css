@@ -133,7 +133,7 @@
   height: 1.25rem;
 }
 
-/* The machine's old Orca: a dot on its icon, or the whole chip once the update failed. */
+/* The machine's old Kairo: a dot on its icon, or the whole chip once the update failed. */
 [data-start-page-chips][data-host-update]
   [data-run-target-combobox-root]:not(input)
   > span:first-child {

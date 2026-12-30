@@ -201,7 +201,7 @@ describe('Linkifier2', () => {
     assert.deepEqual(keptLinks(1, [[longLink], [beside, overlap]]), [[longLink], [beside]]);
   });
 
-  // Orca: wrapped links must clear when any of their rows redraws, not only when every row does.
+  // Kairo: wrapped links must clear when any of their rows redraws, not only when every row does.
   function createInteractiveLinkifier(getLinks: () => ILink[] | undefined) {
     const dom = new jsdom.JSDOM();
     const element = dom.window.document.createElement('div');

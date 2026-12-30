@@ -77,7 +77,7 @@
 
 ### 随处运行
 
-配对远程 Orca 服务器，在任意 SSH 主机上工作，或为工作树配备专属的云虚拟机。笔记本电脑休眠时，智能体仍会继续运行。
+配对远程 Kairo 服务器，在任意 SSH 主机上工作，或为工作树配备专属的云虚拟机。笔记本电脑休眠时，智能体仍会继续运行。
 
 [文档 →](https://orca.dev/docs/ways-to-run)
 
@@ -91,13 +91,13 @@
 
 ### 移动应用
 
-将 Orca 与移动应用配对。智能体需要你时，你会收到通知，可以在聊天中回复。即使离开办公桌，你也能继续推进任意一台机器上的工作。
+将 Kairo 与移动应用配对。智能体需要你时，你会收到通知，可以在聊天中回复。即使离开办公桌，你也能继续推进任意一台机器上的工作。
 
 [iOS App Store](https://apps.apple.com/us/app/orca-ide/id6766130217) · [Google Play](https://play.google.com/store/apps/details?id=dev.orca.app) · [Android APK](https://orca.dev/download/android) · [文档 →](https://orca.dev/docs/mobile)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Orca 移动应用提示 Claude 正在等待用户输入。用户打开会话并回复后，智能体创建了 PR" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="Kairo 移动应用提示 Claude 正在等待用户输入。用户打开会话并回复后，智能体创建了 PR" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -147,13 +147,13 @@
 
 ### 设计模式
 
-在 Orca 的浏览器中点击任意元素，复制它的 HTML、样式和选择器，再粘贴到智能体的聊天中。
+在 Kairo 的浏览器中点击任意元素，复制它的 HTML、样式和选择器，再粘贴到智能体的聊天中。
 
 [文档 →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="在 Orca 的浏览器中选取一个按钮并发送到智能体的聊天" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="在 Kairo 的浏览器中选取一个按钮并发送到智能体的聊天" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -181,7 +181,7 @@
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="智能体运行 orca worktree create，在新工作树中启动一个工作者" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="智能体运行 kairo worktree create，在新工作树中启动一个工作者" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -222,7 +222,7 @@
 - **[全局搜索](https://orca.dev/docs/model/quick-open)**：只需一个快捷键，就能跨仓库、跨主机跳转到任意工作区或标签页。
 - **[丰富的预览](https://orca.dev/docs/editing/viewers)**：直接在工作区中打开图片、PDF 和 Markdown，就在生成它们的智能体旁边。
 - **[手机模拟器](https://orca.dev/docs/cli/overview#mobile-emulator)**：在智能体旁边运行 iOS 模拟器或 Android 模拟器，让它自己点击、输入并检查自己的成果。
-- **[听写](https://orca.dev/docs/settings#voice)**：按下快捷键开始说话，Orca 会把你说的内容输入到智能体的提示词或终端中。
+- **[听写](https://orca.dev/docs/settings#voice)**：按下快捷键开始说话，Kairo 会把你说的内容输入到智能体的提示词或终端中。
 - **[用量与账户](https://orca.dev/docs/agents/usage-tracking)**：查看智能体限额已用多少、何时重置，无需退出登录即可切换账户。
 - **[自动化](https://orca.dev/docs/cli/automations)**：为任意仓库定时运行提示词：每晚更新依赖、每周分类处理议题、排查不稳定的测试。
 - **[计算机控制](https://orca.dev/docs/cli/computer-use)**：没有 CLI 或 API 可用时，智能体可以查看并操作桌面应用和外部浏览器。

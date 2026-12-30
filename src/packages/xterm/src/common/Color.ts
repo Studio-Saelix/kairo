@@ -323,7 +323,7 @@ export namespace rgba {
   }
 
   /**
-   * Orca: dim cells need only half the ratio, so they stay distinguishable from non-dim cells. If
+   * Kairo: dim cells need only half the ratio, so they stay distinguishable from non-dim cells. If
    * that leaves dim text on the side of the background where the full ratio is out of reach, use the
    * side non-dim text takes, at two thirds of the ratio.
    */

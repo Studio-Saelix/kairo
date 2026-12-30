@@ -53,7 +53,7 @@ declare module '@xterm/addon-serialize' {
   export interface ISerializeOptions {
     /** Kairo: saved-layout repaint offsets. Use bounded when the full cursor move could truncate history. Ignored with range. */
     onNormalBufferWrap?: (start: number, end: number, replacement: string, bounded: string) => void;
-    /** Orca: alternate-buffer offsets also refer to the full returned string. */
+    /** Kairo: alternate-buffer offsets also refer to the full returned string. */
     onAlternateBufferWrap?: ISerializeOptions['onNormalBufferWrap'];
 
     /**

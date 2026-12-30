@@ -12,7 +12,7 @@ export function applyChatWidth(width: number | null): void {
   }
 }
 
-/** Null fills the window. Orca's panes re-measure themselves, as they do when a window is resized. */
+/** Null fills the window. Kairo's panes re-measure themselves, as they do when a window is resized. */
 export function useChatWidth(): [number | null, (width: number | null) => void] {
   const [width, setWidth] = useState(labOptions.width)
   useLayoutEffect(() => applyChatWidth(width), [width])

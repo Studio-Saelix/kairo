@@ -52,7 +52,7 @@ export type AcpRegistryCatalogEntry = {
   repository?: string
   website?: string
   icon?: string
-  /** Built-in Orca agent id when Orca already ships a first-class integration for this entry. */
+  /** Built-in Kairo agent id when Kairo already ships a first-class integration for this entry. */
   builtInAgent?: TuiAgent
   binary?: AcpRegistryBinaryOption
   npx?: AcpRegistryPackageOption
@@ -69,8 +69,8 @@ export type AcpRegistryInstallResult = {
   installedPath?: string
 }
 
-/** Official ACP Registry IDs that Orca already ships as first-class built-in ACP agents.
- *  `claude-acp` and `codex-acp` are intentionally installable alongside Orca's native Claude/Codex. */
+/** Official ACP Registry IDs that Kairo already ships as first-class built-in ACP agents.
+ *  `claude-acp` and `codex-acp` are intentionally installable alongside Kairo's native Claude/Codex. */
 export const BUILT_IN_ACP_REGISTRY_AGENTS: Readonly<Record<string, TuiAgent>> = {
   'antigravity-acp': 'antigravity',
   auggie: 'aug',

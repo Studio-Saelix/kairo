@@ -199,7 +199,7 @@ describe('telegram albums', () => {
     expect(delivered).toHaveLength(3)
   })
 
-  it('keeps text sent between album photos when Orca quits before handling it', async () => {
+  it('keeps text sent between album photos when Kairo quits before handling it', async () => {
     failStarts = 1
     const album = [sendItem('a', { chat: DM })]
     send({ chat: DM, text: 'which is clearer?' })

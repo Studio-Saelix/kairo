@@ -167,7 +167,7 @@ export const customAcpAgentsSchema = lazyZodSchema(() =>
     .transform(normalizeCustomAcpAgents)
 )
 
-/** Permission modes offered for a custom ACP agent: declared mode map, or Orca-enforced Ask / Full access. */
+/** Permission modes offered for a custom ACP agent: declared mode map, or Kairo-enforced Ask / Full access. */
 export function customAcpAgentPermissionModes(
   config: Pick<CustomAcpAgentConfig, 'permissionModes'>
 ): readonly AgentChatPermissionMode[] {

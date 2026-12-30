@@ -25,7 +25,7 @@ const STOP_VIEW: NativeChatOrcaStopView = {
 
 const orcaStop = (cause: 'update' | 'crash', turnItemId: string): NativeChatTextBlock => ({
   type: 'text',
-  text: 'Orca stopped while this response was in progress.',
+  text: 'Kairo stopped while this response was in progress.',
   tone: 'error',
   presentation: AGENT_SESSION_ORCA_STOP_PRESENTATION,
   orcaStop: { cause, turnItemId }

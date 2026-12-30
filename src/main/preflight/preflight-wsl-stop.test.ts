@@ -207,7 +207,7 @@ it.each(['PATH probe', 'detection'])(
   }
 )
 
-it('sees a distro started outside Orca when agents are asked for, and starts nothing itself', async () => {
+it('sees a distro started outside Kairo when agents are asked for, and starts nothing itself', async () => {
   let detect: IpcHandleListener = () => 'never registered'
   registerPreflightHandlers(undefined, {
     handle: (channel, listener) => {

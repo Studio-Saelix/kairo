@@ -1,6 +1,6 @@
 ---
 name: review-and-submit
-description: Review an Orca branch for regressions, iterate on fixes and CodeRabbit feedback, and follow its pull request through authorized submission and merge. Use for end-to-end branch delivery.
+description: Review a Kairo branch for regressions, iterate on fixes and CodeRabbit feedback, and follow its pull request through authorized submission and merge. Use for end-to-end branch delivery.
 ---
 
 # Review and submit

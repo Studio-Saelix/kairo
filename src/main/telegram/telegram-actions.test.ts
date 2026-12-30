@@ -479,7 +479,7 @@ describe('orca telegram actions via connector.act', () => {
     expect(await find(bot, undefined, 'launch', noSlack)).toEqual(place)
     expect(await find(bot, asks(SAM), ref, noSlack)).toEqual(place)
 
-    const refusal = "Orca can't tell that whoever asks for this is in that place in Telegram"
+    const refusal = "Kairo can't tell that whoever asks for this is in that place in Telegram"
     await expect(find(bot, asks(UNSEEN_MEMBER), ref, noSlack)).rejects.toThrow(refusal)
     await expect(find(bot, [{ kind: 'unknown' }], ref, noSlack)).rejects.toThrow(refusal)
     await expect(find(bot, [...asks(SAM), { kind: 'unknown' }], ref, noSlack)).rejects.toThrow(
@@ -519,7 +519,7 @@ describe('orca telegram actions via connector.act', () => {
     const find = (written: string, inSlack: () => Promise<never>) =>
       lookup(bot, undefined, written, inSlack)
     const offline = async () => {
-      throw new Error('Orca Cloud is not connected')
+      throw new Error('Kairo Cloud is not connected')
     }
     await expect(find('launch', offline)).rejects.toThrow(ref)
     expect(await find(ref, offline)).toEqual(place)
@@ -532,7 +532,7 @@ describe('orca telegram actions via connector.act', () => {
     await expect(find('launch', missing)).rejects.toThrow("Telegram didn't answer")
   })
 
-  it('says what Orca Cloud lacks for Discord, and asks Slack nothing for a bot that is not there', async () => {
+  it('says what Kairo Cloud lacks for Discord, and asks Slack nothing for a bot that is not there', async () => {
     const ref = 'discord:7:8'
     const inDiscord: Bot = {
       ...bot,
@@ -590,7 +590,7 @@ describe('orca telegram actions via connector.act', () => {
     await expect(edit(SAM)).resolves.toBeUndefined()
     const relabelled = { bot: { ...target, resultsTo: { channel: ref, ref, label: 'Another' } } }
     for (const more of [{}, relabelled]) {
-      await expect(edit(UNSEEN_MEMBER, more)).rejects.toThrow("Orca can't tell that whoever asks")
+      await expect(edit(UNSEEN_MEMBER, more)).rejects.toThrow("Kairo can't tell that whoever asks")
     }
     // The owner gives it to another bot, which must be in that group itself.
     const other = { ...bot, id: 'bot-relay', name: 'Relay' }

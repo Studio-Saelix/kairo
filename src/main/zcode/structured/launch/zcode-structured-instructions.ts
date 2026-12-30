@@ -80,7 +80,7 @@ export async function prepareZcodeInstructions(cwd: string, text: string | null)
     )
   }
 
-  // Older Orca builds left ZCode's managed block in the shared workspace.
+  // Older Kairo builds left ZCode's managed block in the shared workspace.
   await removeFolderContextFile(cwd, 'AGENTS.md', 'ZCode')
   return text ? `<orca_context>\n${text}\n</orca_context>\n\n` : undefined
 }

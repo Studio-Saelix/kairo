@@ -11,8 +11,8 @@ import {
 type SlackOrcaWorkspace = NonNullable<ConnectorBotSlackStateResponse['viaOrca']>[number]
 
 /**
- * What a setup waiting for Orca's approval says:
- * - first: nobody approved Orca yet, and Slack's page is still to open.
+ * What a setup waiting for Kairo's approval says:
+ * - first: nobody approved Kairo yet, and Slack's page is still to open.
  * - already: someone of theirs allowed it, and this person hasn't been sent to Slack.
  * - waiting: Slack's page was opened.
  * - declined: it ended without an approval.
@@ -56,7 +56,7 @@ const ADDING_POLL_MS = 3_000
 const ADDING_POLL_FOR_MS = 5 * 60_000
 const NO_ANSWER = 'slack_unavailable'
 
-/** "Only once" holds while Orca is in none of their workspaces, but for this one's open link. */
+/** "Only once" holds while Kairo is in none of their workspaces, but for this one's open link. */
 const screenNow = (
   screen: SlackOrcaScreen,
   state: ConnectorBotSlackStateResponse,
@@ -135,7 +135,7 @@ export function slackOrcaStart(
   return { kind: 'orca', teamId: id, teamName, screen, link: null }
 }
 
-/** Slack's answer to a setup was a page to approve Orca on: what to say before it opens. */
+/** Slack's answer to a setup was a page to approve Kairo on: what to say before it opens. */
 function slackOrcaLinkScreen(
   teamId: string,
   { before, orca, unasked }: Pick<SettleOptions, 'before' | 'orca' | 'unasked'>
@@ -145,7 +145,7 @@ function slackOrcaLinkScreen(
   }
   const place = before.viaOrca?.find((entry) => entry.teamId === teamId)?.step
   if (unasked) {
-    // The cloud says a cancelled approval as `adding`, so that Orca asks again.
+    // The cloud says a cancelled approval as `adding`, so that Kairo asks again.
     return place === 'adding' ? 'declined' : 'unopened'
   }
   return place === undefined && slackTeamState(before, teamId).state === 'not_created'

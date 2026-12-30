@@ -191,7 +191,7 @@ export function createNativeChatPromptInput({
         syncSideChatPill(editor, sideChatEnabled(editor))
         resyncSourcePill(editor)
         applyPosition(previousRange)
-        // Orca empties the box for a send or a command it took: Undo must not refill it.
+        // Kairo empties the box for a send or a command it took: Undo must not refill it.
         if (!value) {
           resetUndoHistory()
         }

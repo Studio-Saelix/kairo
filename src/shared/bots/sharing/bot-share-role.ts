@@ -27,7 +27,7 @@ export const BotTeamSchema = lazyZodSchema(() =>
         /** Absent when it is none a share could hold. */
         email: z.string().optional(),
         name: z.string().optional(),
-        // A role this Orca doesn't know allows the least.
+        // A role this Kairo doesn't know allows the least.
         role: z.enum(TEAM_ROLES).catch('member')
       })
     )

@@ -77,7 +77,7 @@ Slack, Linear, GitHub에서 봇에게 버그 수정을 맡기면, 돌아왔을 �
 
 ### 어디서나 실행
 
-원격 Orca 서버를 페어링하거나, 원하는 SSH 호스트에서 작업하거나, 워크트리마다 전용 클라우드 VM을 사용하세요. 노트북이 절전 모드에 들어가도 에이전트는 계속 실행됩니다.
+원격 Kairo 서버를 페어링하거나, 원하는 SSH 호스트에서 작업하거나, 워크트리마다 전용 클라우드 VM을 사용하세요. 노트북이 절전 모드에 들어가도 에이전트는 계속 실행됩니다.
 
 [문서 →](https://orca.dev/docs/ways-to-run)
 
@@ -91,7 +91,7 @@ Slack, Linear, GitHub에서 봇에게 버그 수정을 맡기면, 돌아왔을 �
 
 ### 모바일 앱
 
-Orca를 모바일 앱과 페어링하면 에이전트에 사용자 확인이 필요할 때 알림을 받고 채팅으로 답할 수 있습니다. 자리를 비워도 어느 컴퓨터에서 하던 작업이든 휴대폰으로 이어 갈 수 있습니다.
+Kairo를 모바일 앱과 페어링하면 에이전트에 사용자 확인이 필요할 때 알림을 받고 채팅으로 답할 수 있습니다. 자리를 비워도 어느 컴퓨터에서 하던 작업이든 휴대폰으로 이어 갈 수 있습니다.
 
 </td>
 <td width="50%">
@@ -145,13 +145,13 @@ diff를 바탕으로 커밋 메시지와 PR 초안을 만들고, 실패한 체�
 
 ### 디자인 모드
 
-Orca 브라우저에서 원하는 요소를 클릭해 HTML, 스타일, 선택자를 복사하고 에이전트 채팅에 붙여 넣으세요.
+Kairo 브라우저에서 원하는 요소를 클릭해 HTML, 스타일, 선택자를 복사하고 에이전트 채팅에 붙여 넣으세요.
 
 [문서 →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Orca 브라우저에서 버튼을 골라 에이전트 채팅으로 보내는 모습" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Kairo 브라우저에서 버튼을 골라 에이전트 채팅으로 보내는 모습" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -165,7 +165,7 @@ GitHub, Linear, Jira 작업을 한곳에서 확인하고, 구현할 준비가 �
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Orca에 표시된 GitHub 및 Linear 이슈와 Linear 이슈에서 시작한 워크스페이스" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Kairo에 표시된 GitHub 및 Linear 이슈와 Linear 이슈에서 시작한 워크스페이스" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -173,13 +173,13 @@ GitHub, Linear, Jira 작업을 한곳에서 확인하고, 구현할 준비가 �
 
 ### Kairo CLI
 
-Orca에서 할 수 있는 일은 에이전트도 모두 할 수 있습니다. 워크트리를 만들고, 워커를 시작하고, 브라우저와 데스크톱 앱을 조작하고, 자동화를 예약하는 일까지 모두 명령줄에서 할 수 있습니다.
+Kairo에서 할 수 있는 일은 에이전트도 모두 할 수 있습니다. 워크트리를 만들고, 워커를 시작하고, 브라우저와 데스크톱 앱을 조작하고, 자동화를 예약하는 일까지 모두 명령줄에서 할 수 있습니다.
 
 [문서 →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="에이전트가 orca worktree create를 실행해 새 워크트리에서 워커를 시작하는 모습" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="에이전트가 kairo worktree create를 실행해 새 워크트리에서 워커를 시작하는 모습" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ Orca에서 할 수 있는 일은 에이전트도 모두 할 수 있습니다. �
 - **[어디로든 이동](https://orca.dev/docs/model/quick-open)**: 단축키 하나로 모든 저장소와 호스트의 워크스페이스와 탭으로 이동하세요.
 - **[다양한 파일 미리보기](https://orca.dev/docs/editing/viewers)**: 이미지, PDF, Markdown을 해당 파일을 만든 에이전트와 같은 워크스페이스에서 나란히 열어 보세요.
 - **[모바일 에뮬레이터](https://orca.dev/docs/cli/overview#mobile-emulator)**: iOS 시뮬레이터나 Android 에뮬레이터를 에이전트 옆에서 실행하고, 에이전트가 직접 탭하고 입력하며 자신의 작업을 확인하게 하세요.
-- **[받아쓰기](https://orca.dev/docs/settings#voice)**: 단축키를 누르고 말하세요. Orca가 말한 내용을 에이전트 프롬프트나 터미널에 입력합니다.
+- **[받아쓰기](https://orca.dev/docs/settings#voice)**: 단축키를 누르고 말하세요. Kairo가 말한 내용을 에이전트 프롬프트나 터미널에 입력합니다.
 - **[사용량 및 계정](https://orca.dev/docs/agents/usage-tracking)**: 에이전트 사용 한도를 얼마나 썼고 언제 초기화되는지 확인하고, 로그아웃하지 않고 계정을 전환하세요.
 - **[자동화](https://orca.dev/docs/cli/automations)**: 어떤 저장소에서든 프롬프트를 예약 실행하세요. 매일 밤 의존성 업데이트, 매주 이슈 분류, 불안정한 테스트 점검에 쓸 수 있습니다.
 - **[컴퓨터 사용](https://orca.dev/docs/cli/computer-use)**: CLI나 API가 없을 때 에이전트가 데스크톱 앱과 외부 브라우저 화면을 보고 조작할 수 있습니다.

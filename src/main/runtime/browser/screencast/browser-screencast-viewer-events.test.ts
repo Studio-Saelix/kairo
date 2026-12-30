@@ -91,7 +91,7 @@ describe('screencast viewer download events', () => {
       await finishClaimed()
       expect(viewer.events[3]).toMatchObject({
         type: 'downloadFinished',
-        download: { claimLabel: 'Google setup in Orca' }
+        download: { claimLabel: 'Google setup in Kairo' }
       })
       expect(viewer.events[3]).not.toHaveProperty('copyId')
     } finally {

@@ -106,7 +106,7 @@ it('keeps the hook path when an ID-only launch arrives late', async () => {
   expect(savedPath()).toBe(b)
 })
 
-it('keeps the launch account through system hooks and an Orca restart', async () => {
+it('keeps the launch account through system hooks and a Kairo restart', async () => {
   const { system, b } = sharedRollout()
   relaunch(1, b)
   await hook('UserPromptSubmit', { prompt: 'hello', transcript_path: system })

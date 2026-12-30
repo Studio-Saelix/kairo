@@ -147,7 +147,7 @@ export function bundledSkillReplaceConfirmation(
   return {
     title: t(
       'auto.components.settings.AgentSkillSetupPanel.replaceWithOrcaCopy',
-      'Replace with Orca’s'
+      'Replace with Kairo’s'
     ),
     description: moves.join('\n\n'),
     descriptionClassName: 'wrap-anywhere',

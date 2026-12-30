@@ -99,7 +99,7 @@ export function refuseTerminalInStoppedDistro(
     if ('worktree' in target) {
       return target.worktree ? workspacePlaces(runtime, target.worktree) : []
     }
-    // A handle Orca doesn't know is the split's to refuse.
+    // A handle Kairo doesn't know is the split's to refuse.
     const worktreeId = runtime.parts.records.handles.get(target.split)?.worktreeId
     return worktreeId ? workspacePlaces(runtime, `id:${physicalWorkspaceOf(worktreeId)}`) : []
   })

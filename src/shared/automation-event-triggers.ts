@@ -41,7 +41,7 @@ export const AUTOMATION_EVENT_KINDS = {
     'workflow_finished'
   ],
   linear: ['assigned', 'mentioned', 'issue_created', 'issue_moved'],
-  // Only where the host's Orca Cloud lists `triggers.teams`.
+  // Only where the host's Kairo Cloud lists `triggers.teams`.
   teams: ['mentioned', 'message'],
   // Heard and matched on the host that holds the app's connection; never sent to Kairo Cloud.
   lark: ['message'],

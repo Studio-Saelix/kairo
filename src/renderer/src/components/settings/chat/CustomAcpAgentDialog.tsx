@@ -309,7 +309,7 @@ export function CustomAcpAgentForm({
             <DialogDescription>
               {t(
                 'settings.chat.customAcp.dialogDescription',
-                'Connect any stdio Agent Client Protocol (ACP) server to Orca Chat UI.'
+                'Connect any stdio Agent Client Protocol (ACP) server to Kairo Chat UI.'
               )}
             </DialogDescription>
           </DialogHeader>

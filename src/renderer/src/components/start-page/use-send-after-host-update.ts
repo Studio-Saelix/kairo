@@ -127,7 +127,7 @@ export function useSendAfterHostUpdate({
     toast.warning(
       t(
         'startPage.hostUpdate.notSent',
-        "Orca on {{host}} is updated, but your task wasn't sent. Check the choices under it, then send it.",
+        "Kairo on {{host}} is updated, but your task wasn't sent. Check the choices under it, then send it.",
         { host: request.hostName }
       )
     )

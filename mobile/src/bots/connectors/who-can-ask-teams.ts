@@ -21,7 +21,7 @@ import type { WhoCanAskConnector } from './who-can-ask-connectors'
 export type TeamsReads = {
   /** The bot's computer finds people in Teams for a phone (BOTS_TEAMS_PEOPLE_RUNTIME_CAPABILITY). */
   canFind: boolean
-  /** Its Orca account doesn't have Teams. A company stays saved when Teams is switched off: its people
+  /** Its Kairo account doesn't have Teams. A company stays saved when Teams is switched off: its people
    *  can then only be seen and removed. */
   off: boolean
 }

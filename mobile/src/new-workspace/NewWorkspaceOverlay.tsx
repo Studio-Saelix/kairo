@@ -206,7 +206,7 @@ export function NewWorkspaceOverlay({
                     <MobileStateView
                       title={t(
                         'webShell.pageRouteUnavailable.updateMessage',
-                        'This screen needs a newer Orca on your phone or on {{host}}.',
+                        'This screen needs a newer Kairo on your phone or on {{host}}.',
                         { host: label }
                       )}
                       action={{

@@ -1,5 +1,5 @@
 #!/bin/sh
-# User-level standalone Linux server installer for Orca (POSIX sh, no sudo/bash/python3).
+# User-level standalone Linux server installer for Kairo (POSIX sh, no sudo/bash/python3).
 #   curl -fsSL https://github.com/stablyai/orca/releases/latest/download/install-orca-server.sh | sh
 set -eu
 
@@ -34,7 +34,7 @@ while [ "$#" -gt 0 ]; do
   esac
 done
 
-[ "$(id -u)" -ne 0 ] || fail "Refusing to run as root. Run as the non-root user that will run Orca Server."
+[ "$(id -u)" -ne 0 ] || fail "Refusing to run as root. Run as the non-root user that will run Kairo Server."
 [ -n "${HOME:-}" ] || fail "HOME must be set."
 
 normalize_dir() {
@@ -86,15 +86,15 @@ case "$raw_arch" in
 esac
 
 if [ -e /etc/NIXOS ] || grep -Eq '^ID="?nixos"?$' /etc/os-release 2>/dev/null; then
-  fail "NixOS is not directly supported by the standalone tarball. Run Orca Server inside a glibc FHS environment (such as nix-ld or buildFHSEnv) or a Linux container."
+  fail "NixOS is not directly supported by the standalone tarball. Run Kairo Server inside a glibc FHS environment (such as nix-ld or buildFHSEnv) or a Linux container."
 fi
-[ ! -f /etc/alpine-release ] || fail "Alpine Linux (musl libc) is not supported. Orca Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
+[ ! -f /etc/alpine-release ] || fail "Alpine Linux (musl libc) is not supported. Kairo Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
 
 ldd_out=""
 if command -v ldd >/dev/null 2>&1; then
   ldd_out="$(ldd --version 2>&1 || true)"
   if printf '%s\n' "$ldd_out" | grep -qi 'musl'; then
-    fail "musl libc is not supported. Orca Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
+    fail "musl libc is not supported. Kairo Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
   fi
 fi
 
@@ -109,7 +109,7 @@ if [ -n "$glibc_ver" ]; then
   glibc_major="${glibc_ver%%.*}"
   glibc_minor="${glibc_ver#*.}"
   if [ "$glibc_major" -lt 2 ] || { [ "$glibc_major" -eq 2 ] && [ "$glibc_minor" -lt 28 ]; }; then
-    fail "glibc ${glibc_ver} is too old. Orca Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
+    fail "glibc ${glibc_ver} is too old. Kairo Server requires glibc 2.28 or newer (Ubuntu 20.04+, Debian 10+, RHEL/AlmaLinux 8+)."
   fi
 fi
 
@@ -141,7 +141,7 @@ else
       nested_bin_top="${nested_bin_rel%%/*}"
       case "$nested_bin_top" in
         versions | current | .current-*)
-          fail "Refusing --bin-dir inside managed Orca Server path: ${bin_dir}"
+          fail "Refusing --bin-dir inside managed Kairo Server path: ${bin_dir}"
           ;;
       esac
       ;;
@@ -149,7 +149,7 @@ else
 fi
 nl='
 '
-wrapper_head="#!/bin/sh${nl}# Managed by Orca server installer${nl}exec '"
+wrapper_head="#!/bin/sh${nl}# Managed by Kairo server installer${nl}exec '"
 wrapper_tail="' \"\$@\"${nl}"
 
 shell_quote() {
@@ -238,7 +238,7 @@ validate_nested_bin_dir() {
           bbase="${bentry##*/}"
           if [ "$bbase" = "orca-ide" ]; then
             is_owned_wrapper "$bentry" \
-              || fail "Refusing to overwrite ${bentry}; it is not managed by Orca Server. Remove it or pass --bin-dir."
+              || fail "Refusing to overwrite ${bentry}; it is not managed by Kairo Server. Remove it or pass --bin-dir."
           else
             fail "Refusing to use ${install_root}: nested bin directory '${target_bin}' contains unrecognized entry '${bbase}'."
           fi
@@ -279,11 +279,11 @@ validate_install_root() {
       *)
         if [ "$nested_bin_rel" = "." ] && [ "$base" = "orca-ide" ]; then
           is_owned_wrapper "$entry" \
-            || fail "Refusing to overwrite ${entry}; it is not managed by Orca Server. Remove it or pass --bin-dir."
+            || fail "Refusing to overwrite ${entry}; it is not managed by Kairo Server. Remove it or pass --bin-dir."
         elif [ -n "$nested_bin_top" ] && [ "$base" = "$nested_bin_top" ]; then
           validate_nested_bin_dir
         else
-          fail "Refusing to use ${install_root}: contains unrecognized entry '${base}'. Use an empty or dedicated Orca Server directory."
+          fail "Refusing to use ${install_root}: contains unrecognized entry '${base}'. Use an empty or dedicated Kairo Server directory."
         fi
         ;;
     esac
@@ -296,7 +296,7 @@ validate_install_root() {
       case "$vbase" in
         .staging-*) ;;
         *)
-          is_recognized_version_dir "$ventry" || fail "Refusing to use ${install_root}: 'versions/${vbase}' is not a recognized Orca Server installation."
+          is_recognized_version_dir "$ventry" || fail "Refusing to use ${install_root}: 'versions/${vbase}' is not a recognized Kairo Server installation."
           ;;
       esac
     done
@@ -317,7 +317,7 @@ ensure_owned_dir() {
 
 validate_install_root
 if [ -e "$wrapper_path" ] || [ -L "$wrapper_path" ]; then
-  is_owned_wrapper "$wrapper_path" || fail "Refusing to overwrite ${wrapper_path}; it is not managed by Orca Server. Remove it or pass --bin-dir."
+  is_owned_wrapper "$wrapper_path" || fail "Refusing to overwrite ${wrapper_path}; it is not managed by Kairo Server. Remove it or pass --bin-dir."
 fi
 
 resolve_redirect_url() {
@@ -511,14 +511,14 @@ fi
 
 if [ -n "$slot_name" ]; then
   target_dir="${versions_dir}/${slot_name}"
-  printf 'Orca Server %s is already installed at %s.\n' "$version" "$target_dir" >&2
+  printf 'Kairo Server %s is already installed at %s.\n' "$version" "$target_dir" >&2
 else
   download_tmp="$(mktemp -d)"
   chmod 700 "$download_tmp"
   sums_url="${releases_base}/download/${tag}/orca-server-sha256sums.txt"
   archive_url="${releases_base}/download/${tag}/${archive}"
 
-  printf 'Installing Orca Server %s (%s)...\n' "$version" "$arch" >&2
+  printf 'Installing Kairo Server %s (%s)...\n' "$version" "$arch" >&2
   fetch_status=0; fetch_file "$sums_url" "${download_tmp}/orca-server-sha256sums.txt" || fetch_status=$?
   [ "$fetch_status" -ne 44 ] || fail "Release ${tag} does not have Linux server artifacts published yet (HTTP 404)."
   [ "$fetch_status" -eq 0 ] || fail "Could not download ${sums_url}."
@@ -578,7 +578,7 @@ mkdir -p "$bin_dir"
 slot_empty=true
 if [ -e "$wrapper_path" ] || [ -L "$wrapper_path" ]; then
   slot_empty=false
-  is_owned_wrapper "$wrapper_path" || fail "Refusing to overwrite ${wrapper_path}; it is not managed by Orca Server. Remove it or pass --bin-dir."
+  is_owned_wrapper "$wrapper_path" || fail "Refusing to overwrite ${wrapper_path}; it is not managed by Kairo Server. Remove it or pass --bin-dir."
 fi
 launcher_tmp="$(mktemp "${bin_dir}/.orca-ide.XXXXXX")"
 render_wrapper "${current_link}/bin/orca-ide" > "$launcher_tmp"
@@ -601,7 +601,7 @@ mv -Tf "${current_tmp_dir}/current" "$current_link" || fail "Could not atomicall
 rm -rf "$current_tmp_dir"
 current_tmp_dir=""
 
-printf '\nInstalled Orca Server %s to %s\nLauncher: %s\n' "$version" "$target_dir" "$wrapper_path"
+printf '\nInstalled Kairo Server %s to %s\nLauncher: %s\n' "$version" "$target_dir" "$wrapper_path"
 case ":${PATH:-}:" in
   *":${bin_dir}:"* | *":${bin_dir}/:"*) ;;
   *)

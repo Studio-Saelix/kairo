@@ -241,7 +241,7 @@ export function codexAccountOfLaunchHome(args: {
   }
   const selected = selectedCodexAccountId(args.settings, args.target)
   const steadySelection = args.selectedBefore === selected ? selected : undefined
-  // Orca's shared home holds the System default login.
+  // Kairo's shared home holds the System default login.
   const unclaimedHomeAccountId = codexHomePathsEqual(
     args.launchCodexHomePath,
     resolveOrcaManagedCodexHomePath()

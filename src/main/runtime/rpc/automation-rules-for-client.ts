@@ -47,7 +47,7 @@ export function rulesFromClient(
     (bot && bot.botId !== automation.bot?.botId)
   ) {
     throw new Error(
-      "This automation uses features your version of Orca doesn't support. Update Orca to edit it."
+      "This automation uses features your version of Kairo doesn't support. Update Kairo to edit it."
     )
   }
   return undefined

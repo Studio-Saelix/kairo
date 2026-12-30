@@ -136,7 +136,7 @@ export const botsListRead = bindDeferredRpcOperation(
           connectorStatus: z.enum(CONNECTOR_CLOUD_STATUSES).optional().catch(undefined),
           // Whether its Kairo Cloud answers an event in its own thread; older hosts don't say.
           threadReplies: z.boolean().optional().catch(undefined),
-          // Whether its Orca account has Microsoft Teams; not said where the host doesn't know, or is older.
+          // Whether its Kairo account has Microsoft Teams; not said where the host doesn't know, or is older.
           teams: z.boolean().optional().catch(undefined)
         })
         // Off, the host's own sidebar lists its bot homes as ordinary folders, so the phone does too.

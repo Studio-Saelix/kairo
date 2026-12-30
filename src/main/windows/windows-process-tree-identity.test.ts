@@ -165,7 +165,7 @@ it('leaves shared servers, their children and the updater alive alongside a term
     child(13, 12, 'node.exe shared.js'),
     child(14, 11, 'codex.exe app-server daemon pid-update-loop'),
     child(15, 14, 'node.exe update.js'),
-    child(16, 11, 'Orca.exe --orca-background-open'),
+    child(16, 11, 'Kairo.exe --orca-background-open'),
     child(17, 16, 'node.exe daemon.js'),
     child(18, 11, 'node.exe server.js'),
     child(19, 16, 'setup.exe --updated'),

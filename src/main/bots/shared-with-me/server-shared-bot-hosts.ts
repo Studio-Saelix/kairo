@@ -1,4 +1,4 @@
-// The agents shared with a server's own Orca account (`orca serve` and orcad), kept as on a desktop.
+// The agents shared with a server's own Kairo account (`kairo serve` and orcad), kept as on a desktop.
 // No window asks for an Accept here, so a server only takes up what its account accepted elsewhere.
 import { getActiveOrcaProfileAccount } from '../../orca-profiles/cloud-auth/active-team-capabilities'
 import type { OrcaRuntimeService } from '../../runtime/orca-runtime'

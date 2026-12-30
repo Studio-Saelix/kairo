@@ -160,7 +160,7 @@ export async function listPluginWorkspaces(
       own.worktreesTruncated ||
       onWsl.hosts.some(({ listing }) => listing.worktreesTruncated) ||
       workspaces.length < candidates.length,
-    // A WSL host's rows never carry a status, so only this Orca's rows count.
+    // A WSL host's rows never carry a status, so only this Kairo's rows count.
     ...(statuses
       ? {
           statusTruncated:

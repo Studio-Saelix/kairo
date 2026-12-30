@@ -24,7 +24,7 @@ export const BOT_WORK_SWITCHES: readonly BotWorkSwitch[] = [
   }
 ]
 
-/** How the bot works now, from what its host answered; null from a host whose Orca keeps neither choice. */
+/** How the bot works now, from what its host answered; null from a host whose Kairo keeps neither choice. */
 export function listedBotWorkChoices(
   bot: Partial<BotWorkChoices> & { workChoiceDefaults?: BotWorkChoices }
 ): BotWorkChoices | null {

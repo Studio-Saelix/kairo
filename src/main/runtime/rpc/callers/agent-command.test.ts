@@ -36,7 +36,7 @@ it.each([
   expect(await runsAgent({ ...terminal, launchAgent: null })).toBe(false)
 })
 
-it('knows an agent Orca launched or whose hooks reported it, until it exits', async () => {
+it('knows an agent Kairo launched or whose hooks reported it, until it exits', async () => {
   const title = 'repo'
   expect(await runsAgent({ title, launchAgent: 'codex' })).toBe(true)
   const reported = async () => 'live' as const

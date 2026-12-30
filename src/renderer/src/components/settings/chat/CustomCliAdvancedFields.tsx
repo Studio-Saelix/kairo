@@ -25,7 +25,7 @@ export function CustomCliAdvancedFields({
     form.hookPreset === 'osc-7501'
       ? t(
           'settings.chat.customCli.hookHintOsc',
-          'Emit OSC 7501 with app={{id}} to report live working/idle status to Orca.',
+          'Emit OSC 7501 with app={{id}} to report live working/idle status to Kairo.',
           { id: derivedId || 'my-agent' }
         )
       : form.hookPreset === 'http-status'
@@ -36,13 +36,13 @@ export function CustomCliAdvancedFields({
         : form.hookPreset === 'claude-hooks'
           ? t(
               'settings.chat.customCli.hookHintClaude',
-              'Orca injects its Claude-compatible hook plugin and routes /hook/custom/claude/{{id}}.',
+              'Kairo injects its Claude-compatible hook plugin and routes /hook/custom/claude/{{id}}.',
               { id: derivedId || 'my-agent' }
             )
           : form.hookPreset === 'pi-extension'
             ? t(
                 'settings.chat.customCli.hookHintPi',
-                'Orca installs its Pi status extension into PI_CODING_AGENT_DIR and routes /hook/custom/pi/{{id}}.',
+                'Kairo installs its Pi status extension into PI_CODING_AGENT_DIR and routes /hook/custom/pi/{{id}}.',
                 { id: derivedId || 'my-agent' }
               )
             : null

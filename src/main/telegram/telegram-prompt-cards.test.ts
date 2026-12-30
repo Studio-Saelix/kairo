@@ -430,7 +430,7 @@ it("keeps an ended turn's late Stop from the next one while its status waits for
     outcome: 'success',
     answers: ['tg:100001001:-700:3000']
   })
-  // Started in Orca meanwhile, so no message here names it.
+  // Started in Kairo meanwhile, so no message here names it.
   h.emit(topic, { kind: 'turn-started', at: 2 })
   h.fake.injectNextError(TOKEN, 'answerCallbackQuery', TOO_OLD)
   await h.tap('', { data: first })

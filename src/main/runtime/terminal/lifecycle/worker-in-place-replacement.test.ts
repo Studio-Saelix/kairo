@@ -399,7 +399,7 @@ describe('terminal worker Dispatch across in-place pane replacement', () => {
     },
     { offline: 'only a command mark ends', hooks: ['prompt'], status: 'dispatched' }
   ])(
-    'leaves a worker $status after a restart when $offline while Orca is down',
+    'leaves a worker $status after a restart when $offline while Kairo is down',
     async ({ hooks, status }) => {
       const db = new OrchestrationDb(':memory:')
       const userDataPath = mkdtempSync(join(tmpdir(), 'orca-unheard-exit-'))

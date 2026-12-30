@@ -37,7 +37,7 @@ export type ZcodeStructuredResolvedLaunch = {
   args: string[]
   runtimeKind: ZcodeRuntimeKind
   account?: ZcodeAccount
-  /** Preferences this build refuses, so Orca must not send them. */
+  /** Preferences this build refuses, so Kairo must not send them. */
   unknownPreferences?: readonly ZcodeNewerPreference[]
   instructions?: string
   cwd: string

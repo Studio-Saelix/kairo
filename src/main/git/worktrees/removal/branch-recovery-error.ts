@@ -13,7 +13,7 @@ export function branchRecoveryWarning({
   if (status === 'missing') {
     return `Local branch "${branchName}" is missing after deletion. Its last known tip was ${head}.`
   }
-  return `Orca couldn't confirm the restoration of "${branchName}" at ${head}. Check the branch in Git.`
+  return `Kairo couldn't confirm the restoration of "${branchName}" at ${head}. Check the branch in Git.`
 }
 
 // The original ref was deleted. A cleanup request for it must never apply to a replacement.

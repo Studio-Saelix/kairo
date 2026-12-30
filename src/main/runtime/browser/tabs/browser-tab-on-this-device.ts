@@ -27,13 +27,13 @@ export function assertOpensOnThisDevice(
   if (isPairedOrRemoteCaller || remoteCliBrowserScopeWorkspaceId() !== undefined) {
     throw new BrowserError(
       'invalid_argument',
-      '--on-this-device works only from the computer whose Orca desktop shows the tab.'
+      '--on-this-device works only from the computer whose Kairo desktop shows the tab.'
     )
   }
   if (host.getAvailableAuthoritativeWindowId() === null) {
     throw new BrowserError(
       'invalid_argument',
-      '--on-this-device needs an Orca desktop window on this computer.'
+      '--on-this-device needs a Kairo desktop window on this computer.'
     )
   }
 }

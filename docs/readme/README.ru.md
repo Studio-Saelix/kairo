@@ -77,7 +77,7 @@
 
 ### Работа где угодно
 
-Подключите удалённый сервер Orca, работайте на любом SSH-хосте или выделите рабочему дереву собственную облачную ВМ. Агенты продолжают работать, даже когда ноутбук спит.
+Подключите удалённый сервер Kairo, работайте на любом SSH-хосте или выделите рабочему дереву собственную облачную ВМ. Агенты продолжают работать, даже когда ноутбук спит.
 
 [Документация →](https://orca.dev/docs/ways-to-run)
 
@@ -91,7 +91,7 @@
 
 ### Мобильное приложение
 
-Подключите к Orca мобильное приложение, чтобы получать уведомления, когда вы нужны агенту, отвечать в чате и продолжать работу на любой из своих машин вдали от рабочего стола.
+Подключите к Kairo мобильное приложение, чтобы получать уведомления, когда вы нужны агенту, отвечать в чате и продолжать работу на любой из своих машин вдали от рабочего стола.
 
 </td>
 <td width="50%">
@@ -145,13 +145,13 @@
 
 ### Режим дизайна
 
-Нажмите на любой элемент в браузере Orca, чтобы скопировать его HTML, стили и селектор, а затем вставьте их в чат агента.
+Нажмите на любой элемент в браузере Kairo, чтобы скопировать его HTML, стили и селектор, а затем вставьте их в чат агента.
 
 [Документация →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Выбор кнопки в браузере Orca и отправка данных о ней в чат агента" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Выбор кнопки в браузере Kairo и отправка данных о ней в чат агента" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -179,7 +179,7 @@
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Агент выполняет orca worktree create, чтобы запустить исполнителя в новом рабочем дереве" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Агент выполняет kairo worktree create, чтобы запустить исполнителя в новом рабочем дереве" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@
 - **[Искать везде](https://orca.dev/docs/model/quick-open)**: одним сочетанием клавиш переходите к любому рабочему пространству или вкладке в любом репозитории на любом хосте.
 - **[Удобный предпросмотр](https://orca.dev/docs/editing/viewers)**: открывайте изображения, PDF и Markdown прямо в рабочем пространстве, рядом с агентом, который их создал.
 - **[Мобильный эмулятор](https://orca.dev/docs/cli/overview#mobile-emulator)**: запустите симулятор iOS или эмулятор Android рядом с агентом, и он сам будет нажимать, вводить текст и проверять свою работу.
-- **[Диктовка](https://orca.dev/docs/settings#voice)**: нажмите сочетание клавиш и говорите. Orca введёт сказанное в запрос агента или в терминал.
+- **[Диктовка](https://orca.dev/docs/settings#voice)**: нажмите сочетание клавиш и говорите. Kairo введёт сказанное в запрос агента или в терминал.
 - **[Использование и учётные записи](https://orca.dev/docs/agents/usage-tracking)**: смотрите, какая часть лимитов агентов уже израсходована и когда лимиты сбросятся, и переключайтесь между учётными записями без выхода из системы.
 - **[Автоматизации](https://orca.dev/docs/cli/automations)**: планируйте выполнение запросов в любом репозитории, чтобы обновлять зависимости по ночам, разбирать задачи раз в неделю или искать нестабильные тесты.
 - **[Управление компьютером](https://orca.dev/docs/cli/computer-use)**: когда нет ни CLI, ни API, агенты могут видеть настольные приложения и внешние браузеры и управлять ими.

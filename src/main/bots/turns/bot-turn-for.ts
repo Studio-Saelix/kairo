@@ -72,7 +72,7 @@ export function peopleTurnIsFor(turn: BotActingTurn): BotRequestAsker[] {
 }
 
 /** The one a list of people comes to: the owner, a teammate with full access counting as them; the one
- *  person who may only ask; or someone Orca can't name. */
+ *  person who may only ask; or someone Kairo can't name. */
 export function whomPeopleAreFor(
   people: readonly BotRequestAsker[],
   hasFullAccess: (accountId: string) => boolean

@@ -49,7 +49,7 @@ export function buildSshArgs(target: SshTarget, options?: SystemSshBuildArgsOpti
     args.push('-o', 'GSSAPIAuthentication=yes')
     args.push('-o', 'PreferredAuthentications=gssapi-with-mic')
   }
-  // OpenSSH rejects Orca's command if ssh_config also supplies a RemoteCommand.
+  // OpenSSH rejects Kairo's command if ssh_config also supplies a RemoteCommand.
   args.push('-T', '-o', 'RemoteCommand=none')
 
   // Reuse one SSH connection across execs to avoid a fresh handshake per command.

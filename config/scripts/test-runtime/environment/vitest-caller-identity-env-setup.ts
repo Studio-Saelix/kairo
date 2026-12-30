@@ -1,4 +1,4 @@
-// Workers clear the launching terminal's Orca identity too, for runs that skip run-vitest.mjs.
+// Workers clear the launching terminal's Kairo identity too, for runs that skip run-vitest.mjs.
 import './remove-live-orca-env.mjs'
 
 // macOS /etc/zshrc and /etc/bashrc source /etc/{zsh,bash}rc_$TERM_PROGRAM.

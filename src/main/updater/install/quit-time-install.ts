@@ -25,7 +25,7 @@ export class QuitTimeInstall {
     }
   ) {}
 
-  // The NSIS installer removes Orca.exe and the CLI for 10-30s, so only an explicit restart may run it.
+  // The NSIS installer removes Kairo.exe and the CLI for 10-30s, so only an explicit restart may run it.
   private get waitsForRestart(): boolean {
     return process.platform === 'win32'
   }

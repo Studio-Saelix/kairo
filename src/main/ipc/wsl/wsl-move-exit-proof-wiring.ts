@@ -65,7 +65,7 @@ async function initializeDeferredDaemon(): Promise<void> {
 
 /**
  * Running sessions minted for the workspaces or shown in their tabs; null when a daemon did not answer.
- * Without a daemon a pause alone goes by Orca's own terminals; a move's exit proof would refuse anyway.
+ * Without a daemon a pause alone goes by Kairo's own terminals; a move's exit proof would refuse anyway.
  */
 export async function listWslMoveLiveSessions(
   session: WorkspaceSessionState,

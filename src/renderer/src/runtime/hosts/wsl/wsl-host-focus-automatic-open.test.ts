@@ -130,7 +130,7 @@ it("reports a deletion's successor as automatic, and an unmarked open as the use
   expect(reports.slice(1)).toEqual([{ environmentId: 'wsl:qarun', automatic: true }])
 })
 
-it("counts no click made before Orca's own switch as one on the stopped host it lands on", async () => {
+it("counts no click made before Kairo's own switch as one on the stopped host it lands on", async () => {
   vi.stubGlobal('navigator', { userAgent: 'test', userActivation: { isActive: true } })
   unsubs.push(installFocusedHostGestureWake())
   const wakes = async (): Promise<boolean> => {

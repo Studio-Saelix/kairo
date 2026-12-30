@@ -170,7 +170,7 @@ export const createRuntimeStatusSlice: (
     // Prune removed environments’ agent/command caches; partial test stores may omit these slices.
     get().retainRuntimeDetectedAgents?.(environments.map((environment) => environment.id))
     get().retainRuntimeTerminalQuickCommands?.(environments.map((environment) => environment.id))
-    // In Orca Web the "local" lists are the paired server's own.
+    // In Kairo Web the "local" lists are the paired server's own.
     if (
       isPairedWebClientWindow() &&
       hadCatalog &&

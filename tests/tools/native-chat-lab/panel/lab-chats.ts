@@ -46,7 +46,7 @@ async function sendUserMessage({ chatId, text, images }: LabSendRequest): Promis
     params
   )
   if (!answer.ok) {
-    throw new Error(`Orca refused the message: ${JSON.stringify(answer.refusal)}`)
+    throw new Error(`Kairo refused the message: ${JSON.stringify(answer.refusal)}`)
   }
 }
 
@@ -91,7 +91,7 @@ let project: Promise<string> | null = null
 
 type Opening = Pick<LabSendRequest, 'text' | 'images'>
 
-/** Plays a scenario only as far as its first message. Orca starts the agent with that message. */
+/** Plays a scenario only as far as its first message. Kairo starts the agent with that message. */
 function openingOf(scenario: LabScenario, agent: LabAgentId): Promise<Opening | null> {
   return new Promise((resolve) => {
     const never = new Promise<never>(() => {})
@@ -158,7 +158,7 @@ async function openChat(agent: LabAgentId, scenarioId: string): Promise<void> {
     })
   )
   if (settlement.kind !== 'structured') {
-    throw new Error(`Orca did not open the chat (${settlement.kind}).`)
+    throw new Error(`Kairo did not open the chat (${settlement.kind}).`)
   }
   handOverControls(settlement.sessionId)
   before.forEach((tabId) => useAppStore.getState().closeUnifiedTab(tabId))
@@ -190,7 +190,7 @@ export function reportLabError(error: unknown): void {
   toast.error(`Chat lab: ${error instanceof Error ? error.message : String(error)}`)
 }
 
-/** After a page reload Orca restores the open chat, so the launch scenario only plays once. */
+/** After a page reload Kairo restores the open chat, so the launch scenario only plays once. */
 export async function startLab(): Promise<void> {
   connectToHub((request) => void sendUserMessage(request).catch(reportLabError))
   try {

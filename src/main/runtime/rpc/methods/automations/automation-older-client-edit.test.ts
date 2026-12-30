@@ -47,7 +47,7 @@ async function edit(updates: object, of: object = {}, clientCapabilities: readon
   return refused ?? save.mock.calls[0]?.[1]
 }
 const REFUSED =
-  "This automation uses features your version of Orca doesn't support. Update Orca to edit it."
+  "This automation uses features your version of Kairo doesn't support. Update Kairo to edit it."
 const today = DESKTOP_RENDERER_RUNTIME_CLIENT_CAPABILITIES
 
 // What a rename sends, by the code at each tag; the zone is that computer's own.

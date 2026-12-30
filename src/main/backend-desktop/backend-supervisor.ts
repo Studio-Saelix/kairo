@@ -349,7 +349,7 @@ export class BackendSupervisor {
       return this.ensureReady(true)
     }
     if (demand && !this.desiredRunning) {
-      throw new Error('Orca is shutting down.')
+      throw new Error('Kairo is shutting down.')
     }
     if (demand && !this.ready) {
       throw new Error(backendRoleMessages(this.role).disconnected)

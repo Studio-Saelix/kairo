@@ -117,7 +117,7 @@ export class DispatchBriefStore extends OrchestrationStore {
     return this.readText('acts_for', worker, root)
   }
 
-  /** The Dispatch Orca recorded a mail from. */
+  /** The Dispatch Kairo recorded a mail from. */
   dispatchThatMailed(messageId: string): string | null {
     const recorded = 'SELECT dispatch_id FROM message_dispatch_provenance WHERE message_id = ?1'
     return this.readText('id', `id = (${recorded})`, messageId)

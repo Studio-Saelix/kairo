@@ -19,7 +19,7 @@ export type BotRequestPerson = {
   viaAccount?: string
 }
 
-/** `notOwner`: Orca can't name them, but knows they aren't the owner. */
+/** `notOwner`: Kairo can't name them, but knows they aren't the owner. */
 export type BotRequestAsker =
   | { kind: 'owner' }
   | BotRequestPerson

@@ -242,7 +242,7 @@ describe('kairo bot chats close', () => {
     expect(await close([TASK_CHAT])).toEqual(['It has work to continue after a restart.'])
     holds.mockRejectedValueOnce(new Error('unreadable'))
     expect(await close([TASK_CHAT, HOME])).toEqual([
-      'Orca cannot tell yet whether it is working. Try again.',
+      'Kairo cannot tell yet whether it is working. Try again.',
       'It is a Home Chat.'
     ])
     let late: Awaited<ReturnType<typeof r.workingSend>> | undefined
@@ -255,7 +255,7 @@ describe('kairo bot chats close', () => {
     ])
     await r.settleAccepted(late!, 'done')
     pinned.add(TASK_CHAT)
-    expect(await close([TASK_CHAT])).toEqual(['Its tab is pinned. Unpin it in Orca first.'])
+    expect(await close([TASK_CHAT])).toEqual(['Its tab is pinned. Unpin it in Kairo first.'])
     pinned.clear()
     expect(place(TASK_CHAT)).toBe('tab')
 
@@ -273,7 +273,7 @@ describe('kairo bot chats close', () => {
       ownerObservation: { ...settled.ownerObservation, claimStatus: 'live' }
     })
     expect(await close([TASK_CHAT])).toEqual([
-      'Orca cannot tell yet whether it is working. Try again.'
+      'Kairo cannot tell yet whether it is working. Try again.'
     ])
     expect(place(TASK_CHAT)).toBe('tab')
   })

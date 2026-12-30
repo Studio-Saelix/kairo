@@ -616,7 +616,7 @@ describe('non-blocking async question state rule', () => {
       'answered_here'
     ])
     expect(await closedAs(lark, viaLark('Blue'))).toEqual(['answered_here'])
-    // Orca couldn't read what the bundle holds.
+    // Kairo couldn't read what the bundle holds.
     expect(await closedAs(lark, viaLark('Merged and Forwarded Message', 'merge_forward'))).toEqual([
       'closed'
     ])
@@ -696,7 +696,7 @@ describe('non-blocking async question state rule', () => {
     ],
     ['Skip', 'slack', (r) => r.skip('ask-1')],
     ['/clear', 'slack', (r) => r.clearChat()],
-    ['any message in Orca', 'slack', (r) => r.deliverHumanMessage('Blue')]
+    ['any message in Kairo', 'slack', (r) => r.deliverHumanMessage('Blue')]
   ])('tells the cloud that %s closed the question', async (_, source, close) => {
     const conversation = { ...THREAD, source }
     const r = (active = createRig({ conversation }))

@@ -110,7 +110,7 @@ function runInWslAsRoot(distro: string, script: string, timeout = WSL_ANSWER_TIM
   }
 }
 
-/** The distro Orca will list first, read without Orca; none on a computer without WSL. */
+/** The distro Kairo will list first, read without Kairo; none on a computer without WSL. */
 function readFirstWslDistro(): string | undefined {
   try {
     const list = execFileSync('wsl.exe', ['--list', '--quiet'], {

@@ -215,7 +215,7 @@ class WslHostSetupFailures {
     }
   }
 
-  /** Orca no longer tries this distro, so nothing would end the hold later. */
+  /** Kairo no longer tries this distro, so nothing would end the hold later. */
   async endWithRun(distro: string): Promise<void> {
     await this.loaded
     const moveHold = reasonsOf(this.failed.get(moveKey(distro)))
@@ -402,7 +402,7 @@ export async function noteWslMoveFinished(distro: string, whole = true): Promise
   await failures?.noteKnown(distro)
 }
 
-/** Until the move finishes. `thisRun`: until Orca restarts, for a distro it doesn't try itself. */
+/** Until the move finishes. `thisRun`: until Kairo restarts, for a distro it doesn't try itself. */
 export async function noteWslMoveOpenWork(
   distro: string,
   reasons: readonly WslMoveStoppedReason[],
@@ -417,12 +417,12 @@ export async function noteWslMoveOpenWorkGone(distro: string): Promise<void> {
   await failures?.drop([openWorkKey(distro)])
 }
 
-/** Orca waits for the user with this distro: what only kept its own move waiting ends with the run. */
+/** Kairo waits for the user with this distro: what only kept its own move waiting ends with the run. */
 export async function noteWslMoveLeftToUser(distro: string): Promise<void> {
   await failures?.endWithRun(distro)
 }
 
-/** The bridge is back only until Orca restarts. */
+/** The bridge is back only until Kairo restarts. */
 export async function wslBridgeHeldThisRunOnly(): Promise<boolean> {
   return wslBridgeOfflineState() === 'setup_hold' && ((await failures?.holdsThisRunOnly()) ?? false)
 }

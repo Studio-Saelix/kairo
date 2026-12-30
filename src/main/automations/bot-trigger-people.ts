@@ -100,7 +100,7 @@ const needsProject = (rule: AutomationEventTrigger) =>
   isCloudEventTrigger(rule) && (rule.project?.length ?? 0) > 0
 
 export const TEAMS_TRIGGERS_UNSUPPORTED =
-  "This computer's Orca Cloud doesn't send events of Microsoft Teams. Nothing was saved."
+  "This computer's Kairo Cloud doesn't send events of Microsoft Teams. Nothing was saved."
 
 export const EXCEPT_TRIGGERS_UNSUPPORTED =
   "This computer's Kairo Cloud doesn't take except= yet: leave it out, or try again after it updates."
@@ -283,7 +283,7 @@ export function cloudTriggerPeopleSearch(
   bot: Pick<Bot, 'id' | 'slack' | 'slackApps' | 'linear' | 'linearWorkspaces' | 'members'>
 ): TriggerPeopleSearch {
   return async (source, query) => {
-    // Orca Cloud keeps no names of Teams: only who is on Who can ask has one, on this computer.
+    // Kairo Cloud keeps no names of Teams: only who is on Who can ask has one, on this computer.
     if (source === 'teams') {
       return botMembersFrom(bot.members ?? [], 'teams').map(({ id, name }) => ({ id, name }))
     }

@@ -75,10 +75,10 @@ export function scopeCloudResponse(
   }
 }
 
-/** The chat Orca verified the action came from, and its running turn when already read. */
+/** The chat Kairo verified the action came from, and its running turn when already read. */
 type LocalCaller = { verifiedSessionId: string | undefined; turn?: BotActingTurn }
 
-/** Whom a local read is for, as Orca Cloud decides for the apps it serves. */
+/** Whom a local read is for, as Kairo Cloud decides for the apps it serves. */
 async function localReadIsFor(
   runtime: OrcaRuntimeService,
   { bot, sessionId }: { bot: Bot; sessionId: string },

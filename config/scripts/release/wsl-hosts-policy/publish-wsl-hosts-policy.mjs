@@ -140,7 +140,7 @@ export function publishWslHostsPolicy({
         '--title',
         title,
         '--notes',
-        'WSL hosts policy for Orca on Windows. Running apps download this file; it is not an app release.'
+        'WSL hosts policy for Kairo on Windows. Running apps download this file; it is not an app release.'
       ])
     } else {
       ghOrThrow(gh, ['release', 'edit', tag, '--repo', repo, '--title', title])

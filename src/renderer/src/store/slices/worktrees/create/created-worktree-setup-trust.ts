@@ -62,7 +62,7 @@ export function warnSetupNotChecked(
           )
         : translate(
             'worktree.setupTrust.checkFailed',
-            "Setup didn't run: Orca couldn't check the setup for {{repo}}.",
+            "Setup didn't run: Kairo couldn't check the setup for {{repo}}.",
             { repo }
           )
   })

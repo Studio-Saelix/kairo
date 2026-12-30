@@ -32,7 +32,7 @@ export class OscLinkProvider implements ILinkProvider {
     const lineLength = line.getTrimmedLength();
     let currentLinkId = 0;
     let currentStart = 0;
-    // Orca: finish the last run even when a link starts in the final column.
+    // Kairo: finish the last run even when a link starts in the final column.
     for (let x = 0; x <= lineLength; x++) {
       if (!currentLinkId && (x === lineLength || !line.hasContent(x))) {
         continue;

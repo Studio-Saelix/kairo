@@ -12,7 +12,7 @@ export type BotResultPlace = {
 }
 
 export type BotResultPlaces = {
-  /** Null: this host's Orca Cloud can't list its apps' channels, so one is typed or pasted. */
+  /** Null: this host's Kairo Cloud can't list its apps' channels, so one is typed or pasted. */
   places: BotResultPlace[] | null
   /** Apps that couldn't list all they were asked for. */
   failed?: ChatAppSource[]

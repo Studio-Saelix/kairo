@@ -100,7 +100,7 @@ function wslHostNotRunningError(): Error {
   return new Error(
     translate(
       'browser.request.wslHostNotRunning',
-      "This workspace's WSL host is not running. Open the workspace in Orca to start it."
+      "This workspace's WSL host is not running. Open the workspace in Kairo to start it."
     )
   )
 }
@@ -163,7 +163,7 @@ export function thisDeviceTargetForWslFolder(
     throw new Error('selector_ambiguous')
   }
   const [match] = matches.values()
-  // A host that has not connected since Orca started can have workspaces not listed yet.
+  // A host that has not connected since Kairo started can have workspaces not listed yet.
   if (!match && !hostsReady) {
     throw wslHostNotRunningError()
   }
@@ -171,7 +171,7 @@ export function thisDeviceTargetForWslFolder(
     throw new Error(
       translate(
         'browser.request.noWorkspaceForWslFolder',
-        'Orca lists no workspace that contains {{folder}}. Pass --worktree to name one.',
+        'Kairo lists no workspace that contains {{folder}}. Pass --worktree to name one.',
         { folder: wslFolder }
       )
     )
@@ -210,7 +210,7 @@ export function assertThisDeviceTarget(
   const isWslHost = state.runtimeEnvironments.some(
     (entry) => entry.id === environmentId && isWslHostRuntimeEnvironment(entry)
   )
-  // No status yet means it has not connected since Orca started.
+  // No status yet means it has not connected since Kairo started.
   if (isWslHost && state.wslHostStatuses[environmentId]?.state !== 'ready') {
     throw wslHostNotRunningError()
   }

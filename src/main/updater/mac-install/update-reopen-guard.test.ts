@@ -67,14 +67,14 @@ type Fixture = {
   input: (overrides?: Partial<MacUpdateReopenGuardInput>) => MacUpdateReopenGuardInput
 }
 
-function createFixture(bundleName = 'Orca.app'): Fixture {
+function createFixture(bundleName = 'Kairo.app'): Fixture {
   const root = mkdtempSync(join(tmpdir(), 'orca-reopen-guard-'))
   const homeDir = join(root, 'home')
   const macUserDataRoot = macCoordinationRoot(homeDir)
   const bundlePath = join(root, bundleName)
   const macOsDir = join(bundlePath, 'Contents', 'MacOS')
   const resourcesPath = join(bundlePath, 'Contents', 'Resources')
-  const execPath = join(macOsDir, 'Orca')
+  const execPath = join(macOsDir, 'Kairo')
   mkdirSync(macOsDir, { recursive: true })
   mkdirSync(resourcesPath, { recursive: true })
   writeFileSync(execPath, '')
@@ -310,9 +310,9 @@ describe('decideMacUpdateReopenGuard', () => {
   it.skipIf(process.platform === 'win32')(
     'matches symlinked and percent-encoded targetBundleURL paths',
     () => {
-      const spaced = createFixture('Orca Beta.app')
+      const spaced = createFixture('Kairo Beta.app')
       try {
-        const linkPath = join(spaced.root, 'Orca Link.app')
+        const linkPath = join(spaced.root, 'Kairo Link.app')
         symlinkSync(spaced.bundlePath, linkPath)
         spaced.writeShipIt({
           targetBundleURL: `${pathToFileURL(linkPath).href}/`,

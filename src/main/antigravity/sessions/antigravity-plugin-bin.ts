@@ -12,7 +12,7 @@ import { linkAntigravityFolder } from '../chat/antigravity-chat-user-skills'
 import { isDefinitiveAbsence } from '#shared/errors/definitive-filesystem-absence'
 import { hasErrorCode } from '#shared/errors/errno-code'
 
-// Each folder's place in Orca's data while agy has no app data folder of its own.
+// Each folder's place in Kairo's data while agy has no app data folder of its own.
 const ORCA_FALLBACK_DIRS = { bin: 'agy-bin', plugin_bin: 'agy-plugin-bin' } as const
 type AntigravityBinDir = keyof typeof ORCA_FALLBACK_DIRS
 export const ANTIGRAVITY_BIN_DIRS = ['bin', 'plugin_bin'] as const satisfies AntigravityBinDir[]
@@ -115,7 +115,7 @@ export async function linkAntigravitySlotPluginBin(input: {
         statSafe(fs.realpath(path))
       )
     )
-    // Already shared, or a link Orca did not make.
+    // Already shared, or a link Kairo did not make.
     if (real && (real === targetReal || !shared.includes(real))) {
       return
     }

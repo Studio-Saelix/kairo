@@ -17,7 +17,7 @@ const SETTLE_MS = 3_000
 const AGAIN_MS = 30_000
 const MAX_AGAIN = 3
 
-// The connection each computer last answered over: updating Orca there always makes a new one.
+// The connection each computer last answered over: updating Kairo there always makes a new one.
 const askedOver = new WeakMap<RpcClient, string>()
 
 function settling(run: () => void): { settle: (after?: number) => void; stop: () => void } {

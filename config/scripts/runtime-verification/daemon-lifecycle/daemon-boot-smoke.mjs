@@ -137,7 +137,7 @@ async function runPtySpawnHealthCheck(socketPath, tokenPath, protocolVersion) {
 }
 
 async function main() {
-  // Resolve the same dependencies Orca Agents must ship, including lazy imports.
+  // Resolve the same dependencies Kairo Agents must ship, including lazy imports.
   const require = createRequire(entryPath)
   for (const specifier of daemonBareRequires(join(projectDir, 'out', 'main'))) {
     require.resolve(specifier)

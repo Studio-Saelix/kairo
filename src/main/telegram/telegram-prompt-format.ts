@@ -135,11 +135,11 @@ export async function putTelegramItemCard(
   const asked = `${title}\n\n${body}`
   const status = {
     answeredHere: answerLine('Answered here', closed?.label),
-    answeredInOrca: answerLine('Answered in Orca', closed?.label),
+    answeredInOrca: answerLine('Answered in Kairo', closed?.label),
     answered: answerLine('Answered'),
     noLongerWaiting: 'No longer waiting for an answer.',
-    answerInOrca: 'Answer in Orca to continue.',
-    answerHereOrInOrca: 'Answer here or in Orca.',
+    answerInOrca: 'Answer in Kairo to continue.',
+    answerHereOrInOrca: 'Answer here or in Kairo.',
     open: null
   }[closed?.how ?? (options.length > 0 ? 'open' : 'answerHereOrInOrca')]
   const message = {

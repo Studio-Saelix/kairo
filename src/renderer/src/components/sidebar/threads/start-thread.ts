@@ -160,7 +160,7 @@ export async function startThread(
   if (!pairing.matches) {
     throw new Error(
       pairing.pending
-        ? translate('threads.hostPending', 'Wait for Orca to verify this host, then try again.')
+        ? translate('threads.hostPending', 'Wait for Kairo to verify this host, then try again.')
         : translate(
             'startPage.hostChanged',
             'This host changed. Choose a host again before sending.'

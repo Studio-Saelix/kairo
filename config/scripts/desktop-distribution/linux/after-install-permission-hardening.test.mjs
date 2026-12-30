@@ -162,7 +162,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     expect(read(r, DEB_KEY)).toBe('GPG-KEY-V1')
     expect(modes(r, [DEB_KEY, DEB_SRC])).toEqual([0o644, 0o644])
     const src = read(r, DEB_SRC)
-    hasLines(src, ['# Managed by Orca', 'Types: deb', `URIs: ${APT_URL}`, 'Suites: stable'])
+    hasLines(src, ['# Managed by Kairo', 'Types: deb', `URIs: ${APT_URL}`, 'Suites: stable'])
     hasLines(src, ['Components: main', 'Architectures: amd64', `Signed-By: ${join(r, DEB_KEY)}`])
     put(r, DEB_SRC, `${src}Enabled: no\n`)
     put(r, PKG_GPG, 'GPG-KEY-V2')
@@ -180,7 +180,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     expect(modes(yum, [RPM_KEY, YUM_REPO])).toEqual([0o644, 0o644])
     const txt = read(yum, YUM_REPO)
     const gpg = `gpgkey=file://${join(yum, RPM_KEY)}`
-    hasLines(txt, ['# Managed by Orca', `baseurl=${RPM_URL}`, 'gpgcheck=1', gpg])
+    hasLines(txt, ['# Managed by Kairo', `baseurl=${RPM_URL}`, 'gpgcheck=1', gpg])
     put(yum, YUM_REPO, txt.replace('enabled=1', 'enabled=0'))
     put(yum, PKG_ASC, PGP('V2'))
     install(yum, ['2'])
@@ -249,7 +249,7 @@ describe.skipIf(process.platform === 'win32')('repo registration & cleanup lifec
     const dual = mkRoot('rpm', { zypper: true, dirs: [ZYPP_D, YUM_D] })
     put(dual, YUM_REPO, '[orca-admin]\nbaseurl=https://m.ex/rpm\n')
     install(dual, ['1'])
-    hasLines(read(dual, ZYPP_REPO), ['# Managed by Orca', 'type=rpm-md', 'autorefresh=1'])
+    hasLines(read(dual, ZYPP_REPO), ['# Managed by Kairo', 'type=rpm-md', 'autorefresh=1'])
     remove(dual, ['0'])
     expect(hasAll(dual, [ZYPP_REPO, YUM_REPO, RPM_KEY])).toEqual([false, true, false])
 

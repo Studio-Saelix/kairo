@@ -45,7 +45,7 @@ async function promptByReadingFolder(path: string): Promise<boolean> {
   }
 }
 
-/** Runs the Orca-attributed TCC reset and folder prompt on Electron main. */
+/** Runs the Kairo-attributed TCC reset and folder prompt on Electron main. */
 export async function resetAndPromptMacFolderAccess(
   cwdClass: MacTccFolderClass,
   canonicalPath: string,

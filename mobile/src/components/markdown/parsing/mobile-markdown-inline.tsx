@@ -28,7 +28,7 @@ export type MarkdownInlineContext = {
   onOpenFile?: (pathText: string, anchor?: string) => void
   // `item:<n>` links call this in a bot's chat; omit to keep them words.
   onOpenItem?: (number: number) => void
-  // Orca's own link to the chat's bot's settings calls this; omit to keep it words.
+  // Kairo's own link to the chat's bot's settings calls this; omit to keep it words.
   onOpenBotSettings?: (topic: BotWorkTopic) => void
   // Web links other than mail go here; the screen decides where they open.
   onOpenLink: (url: string) => void

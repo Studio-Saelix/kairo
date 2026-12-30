@@ -68,7 +68,7 @@
       "companyRule": "Não é possível abrir {{name}}",
       "companyRuleDetail": "Sua empresa não permite abri-lo em um celular.",
       "online": "Online",
-      "updateNeeded": "Falta um computador? \nAtualize o Orca nele."
+      "updateNeeded": "Falta um computador? \nAtualize o Kairo nele."
     }
   },
   "accounts": {
@@ -272,7 +272,7 @@
       "pasteCodeMessage": "Copie o código que aparece abaixo do QR no seu computador.",
       "pasteCodePlaceholder": "orca://pair?code=... ou cole o código",
       "pasteCodeTitle": "Colar código de pareamento",
-      "runtimeAccessLink": "Este link é para outro app do Orca. Escaneie o código em Configurações → Celular no seu computador ou execute kairo pair --mobile no seu servidor.",
+      "runtimeAccessLink": "Este link é para outro app do Kairo. Escaneie o código em Configurações → Celular no seu computador ou execute kairo pair --mobile no seu servidor.",
       "couldNotPair": "Não foi possível parear",
       "pasteCode": "Colar código",
       "retry": "Tentar novamente",
@@ -360,7 +360,7 @@
       "keepThisVersionNote": "Você vai ficar sem as correções de segurança. Vamos lembrar você em uma semana."
     },
     "pairTitle": "Pareie com o seu computador",
-    "pairDescription": "No Orca do seu computador, vá em Configurações → Celular e escaneie o código.",
+    "pairDescription": "No Kairo do seu computador, vá em Configurações → Celular e escaneie o código.",
     "deleteTitle": "Exclua este app",
     "deleteDescription": "Assim que o novo app mostrar seus agentes. Até lá, continue usando este.",
     "dataKept": "Seus agentes, chats e workspaces ficam salvos no seu computador, então você verá tudo no novo app.",
@@ -1285,7 +1285,7 @@
       "folderChanged": "O Kairo não consegue confirmar se este caminho ainda leva à pasta onde o snapshot foi feito. Nada foi alterado.",
       "unavailableFolderUnverified": "O Kairo não conseguiu verificar para onde esta unidade leva. Tente novamente. Se isso continuar acontecendo, reinicie ou atualize o Kairo.",
       "unavailableFolderChanged": "O Kairo não consegue confirmar se este caminho ainda leva à pasta onde o snapshot foi feito.",
-      "filesKeptAfterRewind": "Alguns arquivos foram mantidos porque o Orca não conseguiu determinar se eles já existiam antes desta mensagem.",
+      "filesKeptAfterRewind": "Alguns arquivos foram mantidos porque o Kairo não conseguiu determinar se eles já existiam antes desta mensagem.",
       "filesPartlyRestored": "O chat foi revertido, mas os arquivos em {{folder}} podem ter sido restaurados apenas parcialmente. Um backup dos seus arquivos anteriores foi mantido em {{backupDir}}."
     },
     "urlRequest": {
@@ -2059,7 +2059,7 @@
       "repair": "Parear novamente"
     },
     "desktopLinkPairing": {
-      "message": "Este telefone foi pareado com um link para outro app do Orca, por isso os chats estão ocultos. Pareie novamente com o código em Configurações → Celular no seu computador ou execute kairo pair --mobile no seu servidor.",
+      "message": "Este telefone foi pareado com um link para outro app do Kairo, por isso os chats estão ocultos. Pareie novamente com o código em Configurações → Celular no seu computador ou execute kairo pair --mobile no seu servidor.",
       "repair": "Parear novamente",
       "title": "Os chats estão ocultos neste telefone"
     },
@@ -3179,7 +3179,7 @@
       "share": "Compartilhar",
       "shareFailed": "Não foi possível compartilhar {{name}}",
       "shareTooLarge": "Arquivos maiores que 256 MB não podem ser compartilhados pelo celular",
-      "shareHostOutdated": "Atualize o Orca onde este espaço de trabalho é executado para compartilhar arquivos",
+      "shareHostOutdated": "Atualize o Kairo onde este espaço de trabalho é executado para compartilhar arquivos",
       "uploadHere": "Enviar para cá",
       "uploadFiles": "Enviar arquivos",
       "noFreeCopyName": "Nenhum nome livre para uma cópia de {{name}}"
@@ -3351,7 +3351,7 @@
     },
     "emptyState": {
       "connectComputer": "Conecte seu computador",
-      "openSettingsMobile": "Abra o Orca no seu computador e vá em Configurações → Celular."
+      "openSettingsMobile": "Abra o Kairo no seu computador e vá em Configurações → Celular."
     },
     "automationsTab": {
       "connectDesktop": "Conecte {{desktop}} para ver e executar automações.",
@@ -3880,10 +3880,10 @@
     },
     "launcher": {
       "draftLoadFailed": "Não foi possível carregar seu rascunho",
-      "taskUnconfirmed": "O Orca não conseguiu confirmar o envio da tarefa. Verifique o espaço de trabalho antes de enviá-la novamente.",
+      "taskUnconfirmed": "O Kairo não conseguiu confirmar o envio da tarefa. Verifique o espaço de trabalho antes de enviá-la novamente.",
       "draftSaveFailed": "Não foi possível salvar as alterações no rascunho. Confira o espaço de trabalho antes de reenviar.",
       "draftKept": "Abra “Novo espaço de trabalho” novamente para encontrar seu rascunho.",
-      "promptNeedsUpdate": "Atualize o Orca nesse computador para enviar uma tarefa ao iniciar.",
+      "promptNeedsUpdate": "Atualize o Kairo nesse computador para enviar uma tarefa ao iniciar.",
       "taskNotSent": "A tarefa não foi enviada. Abra “Novo espaço de trabalho” novamente para encontrar seu rascunho.",
       "newWorkspace": "Novo espaço de trabalho",
       "messageBot": "Envie mensagem para {{name}}",
@@ -3929,9 +3929,9 @@
       "start": "Iniciar",
       "noProject": "Sem projeto",
       "noProjectNeedsNewerOrca": "Para começar sem projeto, é necessária uma versão mais recente.",
-      "noProjectNeedsUpdate": "Atualize o Orca",
+      "noProjectNeedsUpdate": "Atualize o Kairo",
       "startWithoutProject": "Começar sem projeto",
-      "updateForNoProject": "Atualize o Orca nesse computador para começar sem projeto."
+      "updateForNoProject": "Atualize o Kairo nesse computador para começar sem projeto."
     }
   },
   "notifications": {
@@ -4535,7 +4535,7 @@
       "forkOriginalLatestOnly": "{{agent}} só consegue fazer fork da resposta mais recente no chat original. Abra esse chat e faça o fork da resposta mais recente quando ela terminar.",
       "forkOriginalLatestOnlyNamed": "{{agent}} só consegue fazer fork da resposta mais recente em \"{{detail}}\". Abra esse chat e faça o fork da resposta mais recente quando ela terminar.",
       "accountSwitchInProgress": "A configuração de {{agent}} está sendo alterada neste host. Tente novamente quando terminar.",
-      "agentCommandNotRunnable": "O Comando do {{agent}} em Configurações → Agentes deve começar com um programa que o Orca consiga encontrar. Variáveis, pipes e outras sintaxes de shell não são compatíveis; use a configuração Ambiente para variáveis. Altere ou redefina o comando.",
+      "agentCommandNotRunnable": "O Comando do {{agent}} em Configurações → Agentes deve começar com um programa que o Kairo consiga encontrar. Variáveis, pipes e outras sintaxes de shell não são compatíveis; use a configuração Ambiente para variáveis. Altere ou redefina o comando.",
       "agentCommandFailed": "O Comando do {{agent}} em Configurações → Agentes não iniciou o {{agent}}: {{detail}}. Altere ou redefina o comando.",
       "antigravityAccountTypeUnsupported": "O Antigravity não oferece suporte ao tipo de conta selecionado. Atualize o Antigravity ou altere o tipo de conta em Configurações.",
       "antigravityCloudProjectMissing": "O Google Agent Platform precisa de um projeto do Google Cloud. Execute `gcloud config set project <id>` ou informe um projeto em Configurações.",
@@ -4689,17 +4689,17 @@
       "agentSwitchFailed": "Não foi possível trocar de agente, então este chat continua com {{agent}}.",
       "startProgramMissing": "Um programa necessário não foi encontrado no computador que executa este chat.",
       "startProgramMissingStep": "Verifique se {{agent}} inicia em um terminal nele e envie sua mensagem novamente.",
-      "startNotAllowed": "O Orca não teve permissão para executar um programa ou usar uma pasta no computador que executa este chat.",
+      "startNotAllowed": "O Kairo não teve permissão para executar um programa ou usar uma pasta no computador que executa este chat.",
       "startNotAllowedStep": "Verifique as permissões nele e envie sua mensagem novamente.",
-      "startStorageFull": "O Orca está sem espaço de armazenamento no computador que executa este chat.",
+      "startStorageFull": "O Kairo está sem espaço de armazenamento no computador que executa este chat.",
       "startStorageFullStep": "Libere espaço e envie sua mensagem novamente.",
-      "startFolderNotPrivate": "A pasta {{folder}} na pasta de dados do Orca não é privada.",
-      "startFolderNotPrivateStep": "Deixe que somente o usuário que executa o Orca seja o dono e possa abri-la e envie sua mensagem novamente.",
+      "startFolderNotPrivate": "A pasta {{folder}} na pasta de dados do Kairo não é privada.",
+      "startFolderNotPrivateStep": "Deixe que somente o usuário que executa o Kairo seja o dono e possa abri-la e envie sua mensagem novamente.",
       "startNoAnswer": "O computador que executa este chat demorou demais.",
       "startNoAnswerStep": "Verifique se ele está sobrecarregado e envie sua mensagem novamente.",
       "startNoAnswerHint": "No Linux, o serviço de usuário (systemd) pode não estar respondendo.",
-      "startServiceRestarted": "O serviço em segundo plano do Orca reiniciou enquanto este chat iniciava.",
-      "startServerLog": "O log do servidor tem mais detalhes: logs/orcad.trace.ndjson na pasta de dados do Orca nesse computador.",
+      "startServiceRestarted": "O serviço em segundo plano do Kairo reiniciou enquanto este chat iniciava.",
+      "startServerLog": "O log do servidor tem mais detalhes: logs/orcad.trace.ndjson na pasta de dados do Kairo nesse computador.",
       "mcpServerFailed": "O servidor MCP {{server}} falhou ao conectar. Reconecte-o ou remova-o.",
       "codexSystemHomeMissing": "A pasta padrão do sistema do Codex estava ausente quando este chat tentou iniciar. No computador que executa este chat, use um terminal com o mesmo HOME deste chat e execute `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` com a mesma instalação compatível do Codex. Quando o Codex tiver criado ~/.codex, pare esse comando e tente o chat novamente.",
       "conversationOpenElsewhere": "Outra janela, terminal ou chat do Codex está com esta conversa aberta. Feche-a lá e tente novamente.",
@@ -7290,7 +7290,7 @@
       "botFolderMissing": "A pasta do bot não está mais disponível.",
       "botPaused": "{{bot}} está pausado, então o Orca pulou esta execução.",
       "earlierRunQueued": "Uma execução agendada anterior ainda aguardava para iniciar, então o Orca pulou esta.",
-      "mailSenderNotConfirmed": "Um novo e-mail correspondeu a esta regra, mas o Orca não conseguiu confirmar o remetente pelas verificações do Gmail, então ele foi pulado.",
+      "mailSenderNotConfirmed": "Um novo e-mail correspondeu a esta regra, mas o Kairo não conseguiu confirmar o remetente pelas verificações do Gmail, então ele foi pulado.",
       "sessionBusy": "Sessão ocupada",
       "precheckDidNotExit": "A pré-verificação não terminou em {{seconds}} s.",
       "newWorkspaceDidNotStart": "O novo espaço de trabalho e seu agente não iniciaram em {{seconds}} s.",
@@ -10092,9 +10092,9 @@
       "orca": {
         "only": "Conectar apenas {{name}}",
         "already": "{{workspace}} já tem o Kairo no Slack. Clique em Permitir no Slack para adicionar {{name}}.",
-        "first": "Aprove o Orca no Slack para adicionar {{name}}. Você só precisa fazer isso uma vez.",
-        "unopened": "Aprove o Orca no Slack para adicionar {{name}}.",
-        "declined": "O Orca não foi aprovado no Slack.",
+        "first": "Aprove o Kairo no Slack para adicionar {{name}}. Você só precisa fazer isso uma vez.",
+        "unopened": "Aprove o Kairo no Slack para adicionar {{name}}.",
+        "declined": "O Kairo não foi aprovado no Slack.",
         "waitingDetail": "Conclua no Slack. Se um admin precisar aprovar o Kairo, volte aqui depois da aprovação.",
         "continue": "Continuar no Slack",
         "adding": "Adicionando {{name}} ao Slack…",

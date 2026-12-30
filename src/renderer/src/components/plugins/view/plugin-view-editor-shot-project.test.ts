@@ -45,7 +45,7 @@ const repo = (id: string, addedAt: number): Repo => ({
 const workspace = (id: string) =>
   makeWorktree({ id: `${id}::/${id}`, repoId: id, path: `/${id}`, hostId: 'local' })
 
-/** The projects main has saved: what `orca repo list` prints. */
+/** The projects main has saved: what `kairo repo list` prints. */
 let saved: Repo[]
 let saysExisted: boolean
 let tabs: TabsDrawnFromMain

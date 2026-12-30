@@ -48,7 +48,7 @@ export const teamsOwnerCounts = (
   ['installed', 'review', 'upload', 'published'].includes(state) ||
   (state === 'consent' && shareViewer !== undefined)
 
-/** Who ends the state, so an open setup keeps looking: Orca itself, somebody at the company, or
+/** Who ends the state, so an open setup keeps looking: Kairo itself, somebody at the company, or
  *  the bot's owner. */
 export const teamsStateMoves = ({
   state,

@@ -68,7 +68,7 @@ export type BotRequestRecord = BotRequestCommandOrigin & {
   /** The sending chat, when the turn that sent it was its conversation's: answers to it go there. */
   askedInConversation?: string
   /** Sent to a paired computer: the peer-mail conversation it went out on, the only one its answer
-   *  may come back on. Absent on a request to a bot of this Orca. */
+   *  may come back on. Absent on a request to a bot of this Kairo. */
   peerConversation?: string
   /** The request from another chat the sending turn was answering: what comes back goes on there. */
   answersRequest?: string

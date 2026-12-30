@@ -184,7 +184,7 @@ function sharedGoogleStatus(
   return { bot, view: (view) => (bot ? botShareGoogleStatus(view, bot) : view) }
 }
 
-/** Each must be passed on, even when the status lacks it: a teammate's Orca checks them. */
+/** Each must be passed on, even when the status lacks it: a teammate's Kairo checks them. */
 type CheckedByTeammate =
   | 'appVersion'
   | 'capabilities'

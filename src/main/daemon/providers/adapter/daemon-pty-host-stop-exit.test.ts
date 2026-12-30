@@ -144,7 +144,7 @@ describe('terminals ending as their host goes down', () => {
     expect(exits[0]).toMatchObject({ code: -1, hostLost: true, hostStopping: true })
   })
 
-  // Windows ends the terminals seconds before it tells Orca that the session ends.
+  // Windows ends the terminals seconds before it tells Kairo that the session ends.
   it.each([
     ['a Windows shell', undefined],
     ['a WSL shell, its distro still listed', 'Ubuntu']

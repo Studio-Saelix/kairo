@@ -58,8 +58,8 @@ export function answersConversationAsk(
   )
 }
 
-/** Mail from another computer answers only what this Orca sent on that same conversation. Mail that
- *  crossed from none is this Orca's own: a local answer, or its notice that a pairing ended. */
+/** Mail from another computer answers only what this Kairo sent on that same conversation. Mail that
+ *  crossed from none is this Kairo's own: a local answer, or its notice that a pairing ended. */
 function cameFromAsked(
   db: OrchestrationDb,
   messageId: string,

@@ -177,13 +177,13 @@ function senderLine(check: GmailSenderCheck | null | undefined): string[] {
   if (!check) {
     return check === null
       ? [
-          "[Orca: could not confirm the sender from Gmail's checks; the From address may not be who wrote this]"
+          "[Kairo: could not confirm the sender from Gmail's checks; the From address may not be who wrote this]"
         ]
       : []
   }
   const how = check.by === 'dmarc' ? 'it passed DMARC' : 'it carries that domain’s DKIM signature'
   return [
-    `[Orca: Gmail confirmed the sender’s domain, ${inlineUntrusted(check.domain, 120)}: ${how}]`
+    `[Kairo: Gmail confirmed the sender’s domain, ${inlineUntrusted(check.domain, 120)}: ${how}]`
   ]
 }
 

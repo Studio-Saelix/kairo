@@ -466,7 +466,7 @@ describe('a team Member', () => {
     expect(await read('../note.txt')).toMatchObject({ ok: false })
   })
 
-  it('is refused in the same way by a host whose caller runs an Orca without the workspace view', async () => {
+  it('is refused in the same way by a host whose caller runs a Kairo without the workspace view', async () => {
     const r = await rig()
     await saveTeam(r, team('member'))
     const old = await matesComputer(r, { worksInWorkspaces: false })

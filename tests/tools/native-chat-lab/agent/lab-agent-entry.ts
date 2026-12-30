@@ -62,7 +62,7 @@ const openChat: LabProgram['openChat'] = (createWire) => {
 
 const run = programFor(agent)
 if (!run) {
-  // Orca also runs its agents for one-off facts, such as an update check. None apply here.
+  // Kairo also runs its agents for one-off facts, such as an update check. None apply here.
   process.exit(1)
 }
 run({ args, workspace, scratch: `${workspace}-scratch`, openChat })

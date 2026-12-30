@@ -42,7 +42,7 @@ export type BotConnectors = Pick<Bot, 'name'> &
     githubWorkflows?: boolean
     /** Its host's Kairo Cloud sends github.ci_finished (`triggers.ci_finished`). */
     githubCiFinished?: boolean
-    /** Its host's Orca Cloud sends events of Teams (`triggers.teams`); absent where nobody asked. */
+    /** Its host's Kairo Cloud sends events of Teams (`triggers.teams`); absent where nobody asked. */
     teamsEvents?: boolean
   }
 

@@ -75,7 +75,7 @@ import type { SlackMirrorStatus } from '#shared/connectors/connector-slack-mirro
 export type ConnectorReplyAnswer = {
   status: 'posted' | 'queued'
   messageId?: string
-  /** Why the reply can't wake an Orca bot it mentions. */
+  /** Why the reply can't wake a Kairo bot it mentions. */
   notices?: string[]
   place?: string
   /** Queued on this host for a Telegram, Feishu / Lark or iMessage chat. */

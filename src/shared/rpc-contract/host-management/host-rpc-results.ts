@@ -3,7 +3,7 @@ import type { MemorySnapshot, StatsSummary } from '../../diagnostics/process-sta
 import type { ServerUnsavedFilesResult } from '../../remote-runtime/host-catalog/server-unsaved-files'
 import type { MayLack } from '../older-host-reply'
 
-/** What the machine that runs Orca, and its own window, answer about themselves. */
+/** What the machine that runs Kairo, and its own window, answer about themselves. */
 export type HostRpcResults = {
   'desktop.openMobilePairing': { opened: boolean; host: string }
   'desktop.openWindowInBackground': { requested: boolean }

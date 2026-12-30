@@ -112,7 +112,7 @@ function verifyPackagedPluginResources(resourcesDir) {
   )
 }
 
-/** Every author typing in the checkout must ship, or `orca plugin types` fails with ENOENT; what is
+/** Every author typing in the checkout must ship, or `kairo plugin types` fails with ENOENT; what is
  *  unreleased must not, in either copy of the folder. */
 function verifyPackagedPluginTypings(resourcesDir) {
   for (const dir of ['declarative', 'types']) {

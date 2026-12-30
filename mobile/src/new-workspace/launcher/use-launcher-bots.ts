@@ -424,7 +424,7 @@ async function sendFirstMessage(
     if (outcome === 'unknown') {
       return translate(
         'session.writeNotice.sendOutcomeLost',
-        "Orca couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
+        "Kairo couldn't confirm your message reached the agent. Check the chat, then send it again if needed."
       )
     }
     return outcome === 'rejected' ? problem : null

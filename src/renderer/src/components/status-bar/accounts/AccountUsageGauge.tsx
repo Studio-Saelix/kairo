@@ -54,7 +54,7 @@ export function AccountUsageReading(): React.JSX.Element {
 /** Muted state for an account whose read ended without a reading; the reason is a tooltip. */
 export function AccountUsageUnavailable({ reason }: { reason?: string }): React.JSX.Element {
   const t = useTranslate()
-  const why = reason ?? t('accounts.usageRead.failed', "Orca couldn't read this account's usage")
+  const why = reason ?? t('accounts.usageRead.failed', "Kairo couldn't read this account's usage")
   const line = (
     <span
       data-usage-unavailable

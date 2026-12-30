@@ -11,7 +11,7 @@ export type LabSpeed = number | 'instant'
 
 export type LabState = {
   agent: LabAgentId
-  /** Orca's id for the chat this simulated agent serves. */
+  /** Kairo's id for the chat this simulated agent serves. */
   chatId: string
   status: 'idle' | 'working'
   items: LabItem[]
@@ -27,7 +27,7 @@ export type LabState = {
 }
 
 export type LabCommand =
-  /** `openingSent`: the panel already sent the first message, because Orca starts the agent with it. */
+  /** `openingSent`: the panel already sent the first message, because Kairo starts the agent with it. */
   | { kind: 'scenario'; id: string; openingSent: boolean }
   | { kind: 'action'; id: string; openingSent: boolean }
   | { kind: 'settle'; itemId: string; outcome: 'done' | 'failed' }
@@ -39,7 +39,7 @@ export type LabCommand =
   | { kind: 'reply-with'; actionId: string }
   | { kind: 'end-turn'; outcome: 'completed' | 'failed' | 'interrupted' }
 
-/** A user message the script wants, which the panel sends through Orca like the composer does. */
+/** A user message the script wants, which the panel sends through Kairo like the composer does. */
 /** `images` are paths inside the demo repository. */
 export type LabSendRequest = { chatId: string; text: string; images: string[] }
 

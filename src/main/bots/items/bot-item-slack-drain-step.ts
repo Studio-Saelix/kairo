@@ -75,7 +75,7 @@ async function sendFailed(
       num,
       perm
         ? (res.error ?? `${rt.deps.local?.name ?? 'Slack'} refused it`)
-        : `${rt.deps.local?.name ?? 'Orca Cloud'} couldn't post it`
+        : `${rt.deps.local?.name ?? 'Kairo Cloud'} couldn't post it`
     )
   }
   const r = bo.slackPostFailureReasonForHttpStatus(res.status)
@@ -208,7 +208,7 @@ export async function executeOpenIntent(ctx: DrainPassCtx, i: Intent): Promise<b
         rt,
         i,
         card.item.number,
-        'redacting local paths made choices indistinguishable — answer it in Orca'
+        'redacting local paths made choices indistinguishable — answer it in Kairo'
       )
     }
     ctx.postPass?.failIf(true, rKey, why)

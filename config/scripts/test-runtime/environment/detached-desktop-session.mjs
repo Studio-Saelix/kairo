@@ -46,7 +46,7 @@ function desktopWaylandSocket(env) {
   if (display !== undefined) {
     return display && path.resolve(runtimeDir, display)
   }
-  // Only in a Wayland session: Orca takes a set WAYLAND_DISPLAY for one.
+  // Only in a Wayland session: Kairo takes a set WAYLAND_DISPLAY for one.
   const isWayland = [env.XDG_SESSION_TYPE, env.ELECTRON_OZONE_PLATFORM_HINT].includes('wayland')
   const defaultSocket = path.resolve(runtimeDir, 'wayland-0')
   return isWayland && existsSync(defaultSocket) ? defaultSocket : undefined

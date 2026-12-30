@@ -42,7 +42,7 @@ export function BotProjectBindingGroup({
           return true
         }
         const hostIds = getProjectHostIds(project, projectHostSetups, repos)
-        // This computer's Orca also stores the projects on its SSH hosts.
+        // This computer's Kairo also stores the projects on its SSH hosts.
         return (
           hostIds.has(bot.hostId) ||
           (bot.hostId === LOCAL_EXECUTION_HOST_ID &&

@@ -175,8 +175,8 @@ async function readLocalChatConnectors(
         name: appName,
         actsAs: 'bot',
         available,
-        ...(available ? {} : { unavailableReason: `Orca has no connection to ${appName} now.` }),
-        tool: 'orca bot reply',
+        ...(available ? {} : { unavailableReason: `Kairo has no connection to ${appName} now.` }),
+        tool: 'kairo bot reply',
         detail: 'replies in waking chats'
       })
       workspaces.push({

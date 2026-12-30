@@ -2,7 +2,7 @@ import { sealComputerCode } from '../../../src/shared/bots/sharing/bot-team-shar
 import { MOBILE_PAIRED_E2EE_PRIMITIVES as primitives } from '../transport/encryption/mobile-paired-e2ee-primitives'
 import { pairingRelay } from './pairing-relay-fixture'
 
-// A small Orca Cloud with one account and two computers.
+// A small Kairo Cloud with one account and two computers.
 
 const keyOf = (seed: number) => primitives.encodeBase64(new Uint8Array(32).fill(seed))
 export const listed = (name: string, seed: number) => ({

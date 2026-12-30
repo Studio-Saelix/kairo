@@ -21,14 +21,14 @@ import type { RunningChatApp } from './chat-app-plugin-slot'
 
 /** At once after the first loss, then longer and longer; the last pause repeats without end. */
 const PAUSES_MS = [0, ...ALWAYS_RESTART_BACKOFF_MS]
-/** After a connect that hung until Orca had to end the plugin, and with it its other accounts. */
+/** After a connect that hung until Kairo had to end the plugin, and with it its other accounts. */
 const HANG_PAUSES_MS = [60_000, 5 * 60_000, 15 * 60_000, 60 * 60_000]
 
 export type ChatAppLineStatus = {
   state: ConnectorPluginAccountState
   /** For the owner: what the plugin said, or why it did not connect. */
   text?: string
-  /** Messages since Orca started that it could not read, and the last one of them. */
+  /** Messages since Kairo started that it could not read, and the last one of them. */
   refused?: ChatRefusal & { count: number }
 }
 
@@ -38,7 +38,7 @@ export type ChatAppRefusal = {
   text?: string
 }
 
-/** For the owner. Only what the plugin said has a message; the rest is Orca's own and has its words
+/** For the owner. Only what the plugin said has a message; the rest is Kairo's own and has its words
  *  where it is shown. */
 export function listedRefusal({ reason, text }: ChatAppRefusal): ConnectorPluginRefusal {
   const said = reason === 'signed-out' || reason === 'blocked' || reason === 'failed'
@@ -123,7 +123,7 @@ export class ChatAppLine {
     return promise
   }
 
-  /** The owner wants Orca to come back in, or not to wait for the next try. */
+  /** The owner wants Kairo to come back in, or not to wait for the next try. */
   async retry(): Promise<void> {
     // From memory: the halt may still be on its way to the file.
     if (this.halted) {
@@ -157,7 +157,7 @@ export class ChatAppLine {
     this.interrupt()
   }
 
-  /** Until the account is gone or Orca quits. */
+  /** Until the account is gone or Kairo quits. */
   async run(): Promise<void> {
     while (!this.stopped && this.record) {
       this.turn = new AbortController()
@@ -262,7 +262,7 @@ export class ChatAppLine {
     if (end.state === 'disconnected') {
       this.show({ state: 'connecting' })
     } else if (!attempt || attempt !== this.attempt) {
-      // Before closing, which takes a while: Orca may quit meanwhile.
+      // Before closing, which takes a while: Kairo may quit meanwhile.
       await this.halt(end)
     }
     if (connection && performance.now() - since >= ALWAYS_RESTART_HEALTHY_MS) {

@@ -119,7 +119,7 @@ describe('the workspace a tab on this device opens in', () => {
     expect(inFolder('\\\\wsl.localhost\\Debian\\tmp', 'id:x')).toBeUndefined()
   })
 
-  it('is refused on a WSL host that has not connected since Orca started', () => {
+  it('is refused on a WSL host that has not connected since Kairo started', () => {
     useAppStore.setState({
       worktreesByRepo: { r1: [row(UBUNTU)] },
       runtimeEnvironments: [wslHost('Ubuntu')]

@@ -179,7 +179,7 @@ export async function closeBotChatOnRequest(
               isThreadLinkedChat(runtime, chatIds) !== threadLinked
             ? CHANGED
             : threadLinked && tabPinned()
-              ? 'Its tab is pinned. Unpin it in Orca first.'
+              ? 'Its tab is pinned. Unpin it in Kairo first.'
               : keptOpenBecause()
       if (threadLinked && late.reason === null) {
         // Closed fully, it takes no mail, so its next message could not hear back from workers.

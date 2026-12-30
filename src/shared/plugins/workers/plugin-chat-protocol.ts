@@ -5,7 +5,7 @@ import { sliceAtCodeUnitLimit } from '../../text/surrogate-safe-text-slice'
 
 /**
  * `orca.chat` on the worker fork channel: requests of the shared envelope (plugin-protocol.ts).
- * Everything a chat app plugin says is read here and nowhere else. Fields Orca does not know are
+ * Everything a chat app plugin says is read here and nowhere else. Fields Kairo does not know are
  * dropped, and a word it does not know never counts as a success or as more trust.
  */
 
@@ -20,7 +20,7 @@ export const CHAT_WORKER_METHODS = {
 /** worker → host: the plugin's `Chat`. Only `orca.chat` may send them, never `orca.host.call`. */
 export const CHAT_HOST_METHODS = {
   received: 'chat.received',
-  /** A message the worker could not read, so that Orca can tell the owner. */
+  /** A message the worker could not read, so that Kairo can tell the owner. */
   refused: 'chat.refused',
   status: 'chat.status'
 } as const
@@ -36,14 +36,14 @@ export const OWNER_TEXT_MAX_LENGTH = 1_000
 export const CHAT_MESSAGE_TEXT_MAX_LENGTH = 256 * 1024
 const QUOTE_TEXT_MAX_LENGTH = 32 * 1024
 
-/** Refused, not cleaned: two ids that differ only in what Orca took out would become one. */
+/** Refused, not cleaned: two ids that differ only in what Kairo took out would become one. */
 const id = () =>
   z
     .string()
     .min(1)
     .max(ID_MAX_LENGTH)
     .refine(isSafeDisplayText, 'must not contain control or invisible characters')
-/** A name as Orca shows it anywhere: one line, with nothing that hides or turns around text. */
+/** A name as Kairo shows it anywhere: one line, with nothing that hides or turns around text. */
 const label = () =>
   z
     .string()
@@ -202,7 +202,7 @@ export function readChatSendResult(answer: unknown): ChatSendResult {
 }
 
 export type ChatOutgoing = {
-  /** A UUID, the same when Orca tries again. */
+  /** A UUID, the same when Kairo tries again. */
   id: string
   chat: string
   thread?: string

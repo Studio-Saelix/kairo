@@ -118,8 +118,8 @@ async function prepareTip(
   return { tip, take }
 }
 
-/** The running turn, if the owner asked it in their own chat in Orca: only there does the
- *  sentence's link open. Each check names what is allowed, so a place Orca can't tell is not. */
+/** The running turn, if the owner asked it in their own chat in Kairo: only there does the
+ *  sentence's link open. Each check names what is allowed, so a place Kairo can't tell is not. */
 async function ownersTurnInOrca(
   runtime: OrcaRuntimeService,
   { sessionId, actor }: BotItemWriter

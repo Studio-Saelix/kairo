@@ -1,6 +1,6 @@
 import type { RemoteServerUpdateEntry } from '#shared/remote-runtime/host-updates/remote-server-update-entry'
 
-/** What the host's Orca is too old for: starting anything, or opening a chat. */
+/** What the host's Kairo is too old for: starting anything, or opening a chat. */
 export type StartPageHostUpdateNeed = 'start' | 'chat'
 
 export type StartPageHostUpdate = {

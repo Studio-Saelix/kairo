@@ -45,7 +45,7 @@ export const TEAMS_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
         AS_BOT,
         `${CHANNEL}, never its name. A private channel must have the bot in it.`,
         'Replies under the post reach the bot.',
-        '--card-file <path|-> posts a JSON card (- reads stdin); in the thread that woke you use `orca bot reply --card-file`. It is the same card as in Slack: `orca skills get orca-cli --reference slack-cards` has its format. Teams draws an area chart as lines, and shows only PNG, JPEG or GIF pictures up to 1 MB and 1024 x 1024, at an address that does not redirect.',
+        '--card-file <path|-> posts a JSON card (- reads stdin); in the thread that woke you use `kairo bot reply --card-file`. It is the same card as in Slack: `kairo skills get orca-cli --reference slack-cards` has its format. Teams draws an area chart as lines, and shows only PNG, JPEG or GIF pictures up to 1 MB and 1024 x 1024, at an address that does not redirect.',
         `It takes no files; link to them instead. ${CHAT_WOKEN_NOTE}`,
         CHAT_TEXT_FILE_NOTE
       ]
@@ -55,8 +55,8 @@ export const TEAMS_COMMAND_SPECS: CommandSpec[] = buildChatAppCommandSpecs({
       usage: 'orca teams react <message> <emoji> [--remove] [--json]',
       notes: [
         "Run it from the bot's chat that the thread woke; messages anywhere else are refused.",
-        'A message is a ref that `orca teams read` prints. For the message that woke you, `orca bot reply --react` needs no ref.',
-        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. Orca manages 👀 there.'
+        'A message is a ref that `orca teams read` prints. For the message that woke you, `kairo bot reply --react` needs no ref.',
+        'The emoji is a common one (👍 🎉) or its :shortcode:; a refusal lists the ones Teams takes. Kairo manages 👀 there.'
       ]
     }
   }

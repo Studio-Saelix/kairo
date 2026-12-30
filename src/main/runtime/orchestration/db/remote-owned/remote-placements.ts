@@ -187,7 +187,7 @@ export function releaseRemotePlacement(
 
 /**
  * A settled or abandoned Task gives up its reservation when no start under it can have reached the
- * server: every send failed before leaving this Orca. Any other reservation may stand for a
+ * server: every send failed before leaving this Kairo. Any other reservation may stand for a
  * Dispatch the server created, so it keeps holding the Task and is returned. `retryOf` limits this
  * to a reservation that retries that Dispatch.
  */

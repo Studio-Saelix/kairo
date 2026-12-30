@@ -76,7 +76,7 @@ function wslBridgeOfflineWhy(
   if ((step === 'move' || step === 'cannotMove') && isSecondaryAppWindow()) {
     return t(
       'wslMove.offline.mainWindowWhy',
-      'Orca no longer opens WSL projects from Windows, and moves to the {{distro}} host start in the main window. Choose “{{action}}” first. Your files stay where they are.',
+      'Kairo no longer opens WSL projects from Windows, and moves to the {{distro}} host start in the main window. Choose “{{action}}” first. Your files stay where they are.',
       { distro, action: moveBackLabel }
     )
   }
@@ -84,7 +84,7 @@ function wslBridgeOfflineWhy(
     case 'notInstalled':
       return t(
         'wslMove.offline.notInstalledWhy',
-        'WSL no longer lists {{distro}} as installed, so Orca can’t open projects in it. If you install it again under the same name, choose Check again. Otherwise, you can remove this from Orca.',
+        'WSL no longer lists {{distro}} as installed, so Kairo can’t open projects in it. If you install it again under the same name, choose Check again. Otherwise, you can remove this from Kairo.',
         { distro }
       )
     case 'checking':

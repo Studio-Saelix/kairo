@@ -1,4 +1,4 @@
-// Generic ACP subagent support: Orca child-session notifications and standard Task/Agent tool calls.
+// Generic ACP subagent support: Kairo child-session notifications and standard Task/Agent tool calls.
 
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'

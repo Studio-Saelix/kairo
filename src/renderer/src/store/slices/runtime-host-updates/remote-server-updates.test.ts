@@ -241,7 +241,7 @@ it('classifies releaseNotReady and requested-version-unavailable errors with sch
       ok: false,
       error: {
         code: 'remote_update_requested_version_unavailable',
-        message: 'The requested Orca version is not available for this server.'
+        message: 'The requested Kairo version is not available for this server.'
       }
     }),
     'checking-update',

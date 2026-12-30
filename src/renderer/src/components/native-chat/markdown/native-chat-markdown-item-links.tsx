@@ -1,6 +1,6 @@
 // An agent's `[words](item:<n>)` in a chat whose home is a bot's or a group's: the words open that
 // item (botItemPanel picks the panel). In any other chat they stay plain words: no item opens there.
-// Likewise the exact links Orca gives a bot to its owner's settings (bot-work-intro.ts).
+// Likewise the exact links Kairo gives a bot to its owner's settings (bot-work-intro.ts).
 import {
   createContext,
   useContext,

@@ -110,7 +110,7 @@ export function useMobilePagePairedDevices({
     }
   }, [devices.length, showPairedDevices])
 
-  // A phone can also be removed in another window or with `orca pair revoke`.
+  // A phone can also be removed in another window or with `kairo pair revoke`.
   useEffect(() => {
     if (!loaded || error) {
       return

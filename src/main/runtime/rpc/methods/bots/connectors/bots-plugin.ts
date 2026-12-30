@@ -84,7 +84,7 @@ export const BOT_PLUGIN_METHODS = [
             return { ok: false, error: LOCAL_CONNECTOR_CREDENTIALS_UNREADABLE }
           }
           const lifecycle = ctx.runtime.parts.bots.chatAppHostLifecycle
-          // Another copy of Orca may still read the old logins, so a wrong one must not cost them.
+          // Another copy of Kairo may still read the old logins, so a wrong one must not cost them.
           const refused = running ? null : await lifecycle!.checkLogin(input, accountId)
           if (refused) {
             return { ok: true, value: refused }

@@ -33,7 +33,7 @@ export function OrcaUnreachableLine() {
   const t = useMobileTranslation()
   return (
     <QuietLine
-      text={t('account.signIn.unreachable', 'Can’t reach Orca. Check your internet connection.')}
+      text={t('account.signIn.unreachable', 'Can’t reach Kairo. Check your internet connection.')}
     />
   )
 }

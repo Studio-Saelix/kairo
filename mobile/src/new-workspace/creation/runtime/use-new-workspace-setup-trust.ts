@@ -112,7 +112,7 @@ export function useNewWorkspaceSetupTrust(args: {
           args.setError(
             translate(
               'sourceControl.reviewErrors.connectionChanged',
-              'The Orca server connection changed. Try again.'
+              'The Kairo server connection changed. Try again.'
             )
           )
         }

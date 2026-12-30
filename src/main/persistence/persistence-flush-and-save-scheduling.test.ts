@@ -145,7 +145,7 @@ describe('Store', () => {
   }
 
   it.each(['claude', 'codex'] as const)(
-    'saves the %s removal before returning even if Orca stops immediately',
+    'saves the %s removal before returning even if Kairo stops immediately',
     async (provider) => {
       const { selection, login, store } = await savedAccount(provider)
       const announced = {}

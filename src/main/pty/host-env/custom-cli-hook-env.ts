@@ -21,7 +21,7 @@ function expandLeadingTilde(value: string | undefined): string | undefined {
   return trimmed
 }
 
-/** Wires Orca hook presets (`claude-hooks`, `pi-extension`) into PTY env for custom CLI agents. */
+/** Wires Kairo hook presets (`claude-hooks`, `pi-extension`) into PTY env for custom CLI agents. */
 export function applyCustomCliHookPresetEnv(
   ptyId: string,
   baseEnv: Record<string, string>,

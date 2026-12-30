@@ -1,5 +1,5 @@
 // @protected-copy: a sign-in the person starts from Slack or Teams
-// Links the Slack or Microsoft account of whoever pressed "Link Orca account" to the Orca account here.
+// Links the Slack or Microsoft account of whoever pressed "Link Kairo account" to the Kairo account here.
 import React from 'react'
 import { CircleCheck, ExternalLink } from 'lucide-react'
 import { SlackIcon } from '@/components/icons/SlackIcon'
@@ -54,7 +54,7 @@ function useAccountLinkWords(link: AccountLink, hostEmail: string | undefined): 
       why: t('bots.teams.itsMe.why', 'so your bots know you in Teams'),
       which: t(
         'bots.teams.itsMe.which',
-        'Sign in with the account you use in Teams at the company where you pressed It’s me. It is linked to your Orca account.'
+        'Sign in with the account you use in Teams at the company where you pressed It’s me. It is linked to your Kairo account.'
       ),
       next: t('bots.teams.setup.continue', 'Continue with Microsoft'),
       waiting: t('bots.teams.setup.waiting', 'Finish signing in to Microsoft in your browser…'),
@@ -74,20 +74,20 @@ function useAccountLinkWords(link: AccountLink, hostEmail: string | undefined): 
       })
     : t(
         'bots.slack.link.which',
-        'Sign in with the account you use in the workspace where you pressed Link Orca account.'
+        'Sign in with the account you use in the workspace where you pressed Link Kairo account.'
       )
   const whose =
     link.hostId !== LOCAL_EXECUTION_HOST_ID
       ? t(
           'bots.slack.link.toHost',
-          'It will be linked to {{email}}, the Orca account {{host}} is signed in to.',
+          'It will be linked to {{email}}, the Kairo account {{host}} is signed in to.',
           { email: hostEmail ?? '…', host: hostName }
         )
       : email
-        ? t('bots.slack.link.toNamed', 'It will be linked to your Orca account {{email}}.', {
+        ? t('bots.slack.link.toNamed', 'It will be linked to your Kairo account {{email}}.', {
             email
           })
-        : t('bots.slack.link.to', 'It will be linked to your Orca account.')
+        : t('bots.slack.link.to', 'It will be linked to your Kairo account.')
   return {
     Icon: SlackIcon,
     title: t('bots.slack.link.title', 'Link your Slack account'),
@@ -98,7 +98,7 @@ function useAccountLinkWords(link: AccountLink, hostEmail: string | undefined): 
     stopped: t('bots.slack.link.stopped', 'This link is no longer valid.'),
     again: t(
       'bots.slack.link.again',
-      'Each Link Orca account button works once. Ask your bot again in Slack to get a new one.'
+      'Each Link Kairo account button works once. Ask your bot again in Slack to get a new one.'
     ),
     goBack: t('bots.slack.link.goBack', 'Go back to Slack and ask again.'),
     done: t('bots.slack.link.done', 'Your Slack account is linked'),

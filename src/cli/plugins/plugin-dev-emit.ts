@@ -24,7 +24,7 @@ function formatDelivered({ event, pluginKey, delivered }: PluginDevEmitResult): 
   if (!delivered.worker) {
     return `Sent ${event} to ${frames} of ${pluginKey}, not to a worker.`
   }
-  const worker = `Sent ${event} to ${pluginKey}'s worker; handler errors show in \`orca plugin logs ${pluginKey}\`.`
+  const worker = `Sent ${event} to ${pluginKey}'s worker; handler errors show in \`kairo plugin logs ${pluginKey}\`.`
   return delivered.panels > 0 ? `${worker}\nAlso sent to ${frames}.` : worker
 }
 

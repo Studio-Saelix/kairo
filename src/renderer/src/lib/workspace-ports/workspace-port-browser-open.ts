@@ -33,7 +33,7 @@ function getPortSystemBrowserHint(t: Translate): string {
   )
 }
 
-/** Omits the system-browser hint when that modifier click opens Orca instead. */
+/** Omits the system-browser hint when that modifier click opens Kairo instead. */
 export function usePortOpenBrowserTooltipLabel(openLabel: string): string {
   const t = useTranslate()
   const modifierOpensOrca = useAppStoreKey('settings', modifierClickOpensPortInOrca)

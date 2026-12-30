@@ -37,7 +37,7 @@ export function createTestingPanelFacades(
           typeof options === 'object' && options !== null && 'timeoutMs' in options
             ? options.timeoutMs
             : undefined
-        // Clamped like plugin-panel-shell-facades.ts, so mockHost does not refuse a timeout Orca accepts.
+        // Clamped like plugin-panel-shell-facades.ts, so mockHost does not refuse a timeout Kairo accepts.
         return call('plugin.request', {
           name,
           ...(input === undefined ? {} : { input }),

@@ -23,7 +23,7 @@ describe('a browser tab on this device', () => {
   )
   const create = (caller?: Parameters<typeof creation.browserTabCreate>[1]) =>
     creation.browserTabCreate({ worktree: 'id:w', placement: { kind: 'thisDevice' } }, caller)
-  const refused = '--on-this-device works only from the computer whose Orca desktop shows the tab.'
+  const refused = '--on-this-device works only from the computer whose Kairo desktop shows the tab.'
 
   it('is refused to a paired device', async () => {
     await expect(create({ pairedDeviceId: 'phone' })).rejects.toThrow(refused)
@@ -52,7 +52,7 @@ describe('a browser tab on this device', () => {
         { placement: { kind: 'thisDevice' }, worktree: 'id:w' },
         false
       )
-    ).rejects.toThrow('needs an Orca desktop window')
+    ).rejects.toThrow('needs a Kairo desktop window')
   })
 
   it("leaves a WSL folder's workspace reachable when the terminal's own distro is stopped", async () => {

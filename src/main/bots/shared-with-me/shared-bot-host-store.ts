@@ -62,7 +62,7 @@ export type SharedBotPhone = z.infer<typeof SharedBotPhone>
 const SharedBotHostEntry = lazyZodSchema(() =>
   z.looseObject({
     shareId: BotShareIdSchema,
-    // The Orca account it is kept for, always saved with it; absent from an older build's.
+    // The Kairo account it is kept for, always saved with it; absent from an older build's.
     account: Text.optional(),
     // The paired-server id the app routes this host's calls by; minted once, kept for the share's life.
     environmentId: Text,

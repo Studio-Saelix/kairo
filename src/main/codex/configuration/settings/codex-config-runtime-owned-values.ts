@@ -48,7 +48,7 @@ export function applyMeasuredRuntimeOwnedConfig(
   )
 }
 
-/** True when removing every Orca-owned guard line leaves no user settings behind. */
+/** True when removing every Kairo-owned guard line leaves no user settings behind. */
 export function isOnlyCodexRuntimeOwnedConfig(config: string): boolean {
   return (
     stripCodexSharedSqliteHome(

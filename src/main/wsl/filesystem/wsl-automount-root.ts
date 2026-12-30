@@ -208,7 +208,7 @@ async function coldRootReader(): Promise<WslAutomountRootReader> {
     READ_TIMEOUT_MS
   )
   if (!launch.ok) {
-    throw new Error('Orca could not prepare the WSL drive mount lookup.')
+    throw new Error('Kairo could not prepare the WSL drive mount lookup.')
   }
   const [program, cwd] = launch.value
   return (distro) => queryRoot(distro, program, cwd, COLD_READ_TIMEOUT_MS)

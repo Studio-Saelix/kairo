@@ -44,7 +44,7 @@ export type PluginWorkerChat = {
   closeAll(): Promise<void>
 }
 
-/** The worker's half of `orca.chat`: the plugin's functions stay here, Orca names a connection. */
+/** The worker's half of `orca.chat`: the plugin's functions stay here, Kairo names a connection. */
 export function createPluginWorkerChat(
   send: (message: PluginEnvelope) => void,
   hostCalls: Pick<PluginWorkerPendingHostCalls, 'call'>

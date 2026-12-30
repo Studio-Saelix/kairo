@@ -316,7 +316,7 @@ function decryptFailed(): OrcaCloudSessionReadResult {
     persistence: 'none',
     error: translate(
       'orcaProfiles.session.errors.decryptFailed',
-      'Could not decrypt saved Orca account session.'
+      'Could not decrypt saved Kairo account session.'
     )
   }
 }
@@ -328,7 +328,7 @@ function unreadableSession(): OrcaCloudSessionReadResult {
     persistence: 'none',
     error: translate(
       'orcaProfiles.session.errors.readFailed',
-      'Cannot read the saved Orca account session: the read failed.'
+      'Cannot read the saved Kairo account session: the read failed.'
     )
   }
 }

@@ -1,4 +1,4 @@
-// Import first in test and build entry points: a shell inside Orca names the running app's profile, hook server and pane.
+// Import first in test and build entry points: a shell inside Kairo names the running app's profile, hook server and pane.
 // Values a test or smoke sets for its own child are added later, so they survive. ORCA_BACKGROUND_LAUNCH must stay.
 const LIVE_ORCA_PREFIXES = [
   'ORCA_AGENT_HOOK_',
@@ -37,7 +37,7 @@ const LIVE_ORCA_VARIABLES = new Set([
   'ORCA_OPENCODE_CONFIG_DIR',
   'ORCA_MIMOCODE_CONFIG_DIR'
 ])
-// Orca aims these at its own folder, but users set them too; drop only the ones inside it.
+// Kairo aims these at its own folder, but users set them too; drop only the ones inside it.
 const SHARED_VARIABLES = [
   'CODEX_HOME',
   'OPENCODE_CONFIG_DIR',

@@ -52,7 +52,7 @@ export function otherProgramInFront(
   return platform === 'linux' && fence.platform === 'posix' ? { program: null } : null
 }
 
-/** The shell Orca started, where this computer owns the terminal; other hosts do not say. */
+/** The shell Kairo started, where this computer owns the terminal; other hosts do not say. */
 function startedShellOf(state: AppState, tab: TerminalTab, ptyId: string): string | null {
   return isForeignMachineCodexPtyId(ptyId)
     ? null

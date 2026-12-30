@@ -138,7 +138,7 @@ export const PLUGIN_WORKSPACE_ACTION_HANDLERS = {
   'workspace.open': bind(api['workspace.open'], async ({ workspaceId }, ctx) => {
     const hostWorkspaceId = await wslHostWorkspaceId(ctx, workspaceId)
     if (hostWorkspaceId) {
-      // The runtime lists none of a WSL host's workspaces; Orca's window shows them.
+      // The runtime lists none of a WSL host's workspaces; Kairo's window shows them.
       const wslHosts = await runningWslHosts(ctx.services)
       ctx.scope.assertActive()
       await renderer(ctx.services).openWslHostWorkspace(hostWorkspaceId, wslHosts)

@@ -180,7 +180,7 @@ export class SelectionService extends Disposable implements ISelectionService {
    * are enabled.
    */
   public disable(): void {
-    // Orca: a TUI can reassert mouse tracking during a modifier drag or before the user copies it.
+    // Kairo: a TUI can reassert mouse tracking during a modifier drag or before the user copies it.
     if (this._enabled) {
       this.clearSelection();
       this._enabled = false;

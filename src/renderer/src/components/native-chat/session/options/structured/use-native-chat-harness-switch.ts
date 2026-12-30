@@ -95,7 +95,7 @@ function switchFailureText(clearing: boolean, failure?: AgentSessionWriteFailure
     return failure?.kind === 'unconfirmed'
       ? translate(
           'components.native-chat.harnessSwitch.clearUnconfirmed',
-          "Orca couldn't confirm the pending agent switch was cleared. Check the chat."
+          "Kairo couldn't confirm the pending agent switch was cleared. Check the chat."
         )
       : translate(
           'components.native-chat.harnessSwitch.clearFailed',

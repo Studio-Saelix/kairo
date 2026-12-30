@@ -112,7 +112,7 @@ export function WslMoveBlockerList({
         <p className="text-xs text-muted-foreground" data-testid="wsl-move-usable-until-restart">
           {t(
             'wslMove.blockers.usableUntilRestart',
-            'You can use these projects until Orca restarts. Once this work has ended, choose Move again.'
+            'You can use these projects until Kairo restarts. Once this work has ended, choose Move again.'
           )}
         </p>
       ) : null}

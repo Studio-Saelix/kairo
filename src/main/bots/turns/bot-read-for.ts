@@ -1,4 +1,4 @@
-// Whether a bot's read is for someone who may only ask, as Orca tells the cloud. The owner's turn says
+// Whether a bot's read is for someone who may only ask, as Kairo tells the cloud. The owner's turn says
 // owner (`botTurnFor`), and a teammate with full access gets what the owner gets.
 import {
   actsForOwner,
@@ -35,7 +35,7 @@ export const whomBotTurnIsFor = (
   turn: BotActingTurn
 ): BotRequestAsker => whomByAccess(runtime, botId, peopleTurnIsFor(turn))
 
-/** For a read `botTurnFor` doesn't call the owner's. `verifiedSessionId`: the chat Orca verified the
+/** For a read `botTurnFor` doesn't call the owner's. `verifiedSessionId`: the chat Kairo verified the
  *  read came from. */
 export async function readIsForAnother(
   runtime: OrcaRuntimeService,
@@ -53,7 +53,7 @@ export async function readIsForAnother(
     if (isAnother(whom)) {
       return true
     }
-    // Only a chat from before Orca kept whom it acts for can't say: the turn's askers count its people.
+    // Only a chat from before Kairo kept whom it acts for can't say: the turn's askers count its people.
     return verifiedSessionId === undefined && turn.askers.some((asker) => asker.kind !== 'unknown')
   } catch (error) {
     console.warn('[bots] could not read whom a read is for', error)

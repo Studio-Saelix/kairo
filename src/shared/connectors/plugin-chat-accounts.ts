@@ -1,4 +1,4 @@
-// Orca never reads inside an id. It only writes the separators differently, and `:`, which ends the
+// Kairo never reads inside an id. It only writes the separators differently, and `:`, which ends the
 // account in the id of a conversation.
 export const pluginIdPart = (id: string): string => id.replace(/[%/:]/g, encodeURIComponent)
 

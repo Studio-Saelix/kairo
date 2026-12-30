@@ -511,7 +511,7 @@ export class DomRendererRowFactory {
       return false;
     }
 
-    // Orca: the key includes the overrides, so cells that have one (every dim cell does) can use the cache.
+    // Kairo: the key includes the overrides, so cells that have one (every dim cell does) can use the cache.
     const cache = this._getContrastCache(cell);
     const bgColor = bgOverride ?? bg;
     const fgColor = fgOverride ?? fg;
@@ -521,7 +521,7 @@ export class DomRendererRowFactory {
     if (adjustedColor === undefined) {
       const ratio = this._optionsService.rawOptions.minimumContrastRatio;
       const isDim = !!cell.isDim();
-      // Orca: a see-through default background isn't what's behind the text, so its side can't be trusted.
+      // Kairo: a see-through default background isn't what's behind the text, so its side can't be trusted.
       const isBgOpaque = (bg.rgba & 0xFF) === 0xFF;
       adjustedColor = color.ensureContrastRatio(bgColor, fgColor, isDim && !isBgOpaque ? ratio / 2 : ratio, isDim && isBgOpaque);
       cache.setColor(bgColor.rgba, fgColor.rgba, adjustedColor ?? null);

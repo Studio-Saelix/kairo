@@ -31,7 +31,7 @@ export type PluginWorkerAdmission = {
   spec: PluginWorkerSpawnSpec
   assertApproved: () => void
   verifyBeforeSpawn?: () => Promise<void>
-  /** Runs before a connection holder counts as running; throws when Orca refuses it. */
+  /** Runs before a connection holder counts as running; throws when Kairo refuses it. */
   checkReady?: (handle: PluginWorkerHandle) => void
 }
 

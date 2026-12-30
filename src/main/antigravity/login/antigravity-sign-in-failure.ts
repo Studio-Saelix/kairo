@@ -199,14 +199,14 @@ function agyLoginFailureInfo(output: string, options?: Options): Failure {
   if (/unified Google session is active/i.test(output)) {
     return refusal(
       'unknown',
-      'Antigravity is signed in with a unified Google session. Sign in again in Orca.'
+      'Antigravity is signed in with a unified Google session. Sign in again in Kairo.'
     )
   }
   if (/no plan found for this account/i.test(output)) {
     return { reason: 'no_plan', info: { error: 'No Antigravity plan found for this account.' } }
   }
   if (options?.plan === 'plan_multiple') {
-    return refusal('plan_multiple', "Orca can't add accounts with more than one plan yet.")
+    return refusal('plan_multiple', "Kairo can't add accounts with more than one plan yet.")
   }
   if (
     options?.plan === 'plan_unrecognized' ||

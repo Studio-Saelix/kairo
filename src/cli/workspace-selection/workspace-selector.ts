@@ -176,10 +176,10 @@ export async function getBrowserWorktreeSelector(
     // A project that moved to its WSL host is not listed here under its old folder.
     throw new RuntimeClientError(
       'selector_not_found',
-      `Orca can't tell which workspace ${cwd} belongs to, so nothing was done. Pass --worktree <selector>.`,
+      `Kairo can't tell which workspace ${cwd} belongs to, so nothing was done. Pass --worktree <selector>.`,
       {
         nextSteps: [
-          'If the project now runs on its WSL host, run the command in a terminal of that workspace in Orca.',
+          'If the project now runs on its WSL host, run the command in a terminal of that workspace in Kairo.',
           'Browser page commands also take --page <browserPageId>, and terminal commands --terminal <handle>.'
         ]
       }

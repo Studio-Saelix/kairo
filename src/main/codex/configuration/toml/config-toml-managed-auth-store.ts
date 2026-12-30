@@ -17,7 +17,7 @@ const MANAGED_HOME_STRIPPED_AUTH_KEYS = new Set([
   'forced_login_method'
 ])
 
-/** Remove Orca's line so it never reaches the user's own ~/.codex config. */
+/** Remove Kairo's line so it never reaches the user's own ~/.codex config. */
 export function stripCodexManagedAuthStore(config: string): string {
   if (!config.includes(CODEX_MANAGED_AUTH_STORE_MARKER)) {
     return config

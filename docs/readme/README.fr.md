@@ -77,7 +77,7 @@ Confiez une grosse tâche à un seul agent. Il répartit le travail, lance des a
 
 ### Exécuter partout
 
-Appairez un serveur Orca distant, travaillez sur n'importe quel hôte SSH ou donnez à un worktree sa propre VM cloud. Vos agents continuent de tourner quand votre portable est en veille.
+Appairez un serveur Kairo distant, travaillez sur n'importe quel hôte SSH ou donnez à un worktree sa propre VM cloud. Vos agents continuent de tourner quand votre portable est en veille.
 
 [Docs →](https://orca.dev/docs/ways-to-run)
 
@@ -91,7 +91,7 @@ Appairez un serveur Orca distant, travaillez sur n'importe quel hôte SSH ou don
 
 ### Application mobile
 
-Appairez Orca avec l'application mobile pour être prévenu quand un agent a besoin de vous, répondre dans le chat et faire avancer le travail sur n'importe laquelle de vos machines quand vous n'êtes pas à votre bureau.
+Appairez Kairo avec l'application mobile pour être prévenu quand un agent a besoin de vous, répondre dans le chat et faire avancer le travail sur n'importe laquelle de vos machines quand vous n'êtes pas à votre bureau.
 
 </td>
 <td width="50%">
@@ -145,13 +145,13 @@ Répartissez rapidement les tâches dans des environnements isolés, pour que pl
 
 ### Mode Design
 
-Cliquez sur n'importe quel élément dans le navigateur d'Orca pour copier son HTML, ses styles et son sélecteur, puis collez-les dans le chat de votre agent.
+Cliquez sur n'importe quel élément dans le navigateur d'Kairo pour copier son HTML, ses styles et son sélecteur, puis collez-les dans le chat de votre agent.
 
 [Docs →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Sélection d'un bouton dans le navigateur d'Orca, puis envoi de ses informations dans le chat de l'agent" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Sélection d'un bouton dans le navigateur d'Kairo, puis envoi de ses informations dans le chat de l'agent" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -179,7 +179,7 @@ Tout ce que vous pouvez faire dans Kairo, vos agents le peuvent aussi : créer d
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Un agent qui exécute orca worktree create pour lancer un worker dans un nouveau worktree" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Un agent qui exécute kairo worktree create pour lancer un worker dans un nouveau worktree" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ Placez agents, terminaux, navigateurs et diffs côte à côte dans des volets ad
 - **[Tout rechercher](https://orca.dev/docs/model/quick-open)** : un seul raccourci mène à n'importe quel espace de travail ou onglet, dans tous les dépôts et sur tous les hôtes.
 - **[Aperçus enrichis](https://orca.dev/docs/editing/viewers)** : ouvrez des images, des PDF et du Markdown directement dans l'espace de travail, à côté de l'agent qui les a créés.
 - **[Émulateur mobile](https://orca.dev/docs/cli/overview#mobile-emulator)** : lancez un simulateur iOS ou un émulateur Android à côté de votre agent, et laissez-le toucher l'écran, saisir du texte et vérifier son propre travail.
-- **[Dictée](https://orca.dev/docs/settings#voice)** : appuyez sur un raccourci et parlez. Orca saisit ce que vous dites dans le prompt de l'agent ou dans le terminal.
+- **[Dictée](https://orca.dev/docs/settings#voice)** : appuyez sur un raccourci et parlez. Kairo saisit ce que vous dites dans le prompt de l'agent ou dans le terminal.
 - **[Utilisation &amp; comptes](https://orca.dev/docs/agents/usage-tracking)** : vérifiez où vous en êtes par rapport aux limites d'utilisation de vos agents et quand elles se réinitialisent, et changez de compte sans vous déconnecter.
 - **[Automatisations](https://orca.dev/docs/cli/automations)** : planifiez l'exécution de prompts sur n'importe quel dépôt : mises à jour nocturnes des dépendances, tri hebdomadaire, chasse aux tests instables.
 - **[Computer Use](https://orca.dev/docs/cli/computer-use)** : quand il n'y a ni CLI ni API, les agents peuvent voir et piloter des applications de bureau et des navigateurs externes.

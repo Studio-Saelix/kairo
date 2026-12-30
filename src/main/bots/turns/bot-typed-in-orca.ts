@@ -56,11 +56,11 @@ function isPersonSend(sent: AgentJournalSubmission): boolean {
   )
 }
 
-/** Orca's own message, such as a continue after a restart, goes on for whoever wrote before it. */
+/** Kairo's own message, such as a continue after a restart, goes on for whoever wrote before it. */
 export function isOrcasOwnMessage(body: AgentJournalItemBody): boolean {
   return (
     body.kind === 'message' &&
-    // A connector's message without an asker is from a person Orca can't name.
+    // A connector's message without an asker is from a person Kairo can't name.
     body.origin !== 'connector' &&
     !(body.typedBy ?? body.asker ?? body.from ?? body.automationRun ?? body.memorySource)
   )

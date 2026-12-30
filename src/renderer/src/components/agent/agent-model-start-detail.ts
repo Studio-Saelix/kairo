@@ -50,7 +50,7 @@ export function terminalIgnoresModel(agent: AgentPickerEntry['agent']): boolean 
   return !getAgentSessionOptionLaunchCatalog(agent)?.modelApply.launchArgs
 }
 
-/** OpenCode takes a level only through config Orca writes for a 2.x launch on the host itself. */
+/** OpenCode takes a level only through config Kairo writes for a 2.x launch on the host itself. */
 export function terminalIgnoresEffort(
   { agent, catalog, rows }: Pick<AgentPickerEntry, 'agent' | 'catalog' | 'rows'>,
   model: string | undefined

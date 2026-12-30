@@ -28,7 +28,7 @@ export function requestAskersOf(
   return turn.typedByUnnamed === true ? distinctAskers([...askers, { kind: 'unknown' }]) : askers
 }
 
-/** Who asked a request the turn sends: the turn Orca's continue goes on with, when it does. */
+/** Who asked a request the turn sends: the turn Kairo's continue goes on with, when it does. */
 export const requestAskedBy = (
   turn: Pick<BotActingTurn, 'askedBy' | 'goesOn' | 'reportFor'>
 ): BotRequestAsker[] => {

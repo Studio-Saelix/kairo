@@ -105,7 +105,7 @@ export function useThreadOpening({
         const stale = createThreadOwnerChangeCheck(saved.host)
         if (stale()) {
           toast.error(
-            t('threads.hostPending', 'Wait for Orca to verify this host, then try again.')
+            t('threads.hostPending', 'Wait for Kairo to verify this host, then try again.')
           )
           return
         }

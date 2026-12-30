@@ -170,7 +170,7 @@ const ConnectReturn = lazyZodSchema(() =>
   })
 )
 
-/** Whom a Slack sign-in may link: whom the link of "Link Orca account" was made for (`pressed`), or
+/** Whom a Slack sign-in may link: whom the link of "Link Kairo account" was made for (`pressed`), or
  *  anybody of one workspace. */
 const SlackPerson = lazyZodSchema(() =>
   z.union([
@@ -192,7 +192,7 @@ export const ConnectorConnectStart = lazyZodSchema(() =>
       .object({ workspace: z.string().regex(GITHUB_LOGIN_PATTERN).optional() })
       .optional(),
     slackPerson: SlackPerson.optional(),
-    /** With `slackPerson`: the Orca account the person was shown, which alone may be linked. */
+    /** With `slackPerson`: the Kairo account the person was shown, which alone may be linked. */
     expectedAccountId: Id.optional()
   })
 )
@@ -203,7 +203,7 @@ export const BotTeamsRedeem = lazyZodSchema(() =>
   BotTeamsBot.extend({ result: z.string().regex(CONNECTOR_CONNECT_CODE_PATTERN) })
 )
 export const BotTeamsWait = lazyZodSchema(() => BotTeamsBot.extend({ tripId: z.uuid() }))
-/** `pressed`: what the link of "Link Orca account" in Teams carries; the cloud checks it. */
+/** `pressed`: what the link of "Link Kairo account" in Teams carries; the cloud checks it. */
 export const BotTeamsLinkMe = lazyZodSchema(() =>
   ConnectReturn.extend({ pressed: z.string().min(1).max(1_024) })
 )

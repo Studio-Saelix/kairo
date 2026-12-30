@@ -1926,7 +1926,7 @@ describe('InputHandler', () => {
       assert.equal(inputHandler.curAttrData.bg, BgFlags.HAS_EXTENDED);
       const expectedExtended = new ExtendedAttrs();
       expectedExtended.urlId = urlId;
-      // Orca: SGR 0 must also preserve the destination after the marker expires.
+      // Kairo: SGR 0 must also preserve the destination after the marker expires.
       expectedExtended.urlData = { id: undefined, uri: 'http://example.com' };
       assert.deepEqual(inputHandler.curAttrData.extended, expectedExtended);
     });

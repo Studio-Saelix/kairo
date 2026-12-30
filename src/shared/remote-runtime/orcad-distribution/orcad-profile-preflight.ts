@@ -5,7 +5,7 @@ export const ORCAD_PROFILE_PREFLIGHT_FLAG = '--orcad-profile-state-preflight'
 export const ORCAD_STARTUP_PREFLIGHT_FLAG = '--orcad-startup-preflight'
 /** Desktops repair a host's server on these texts: a file is missing, or its content changed. */
 export const ORCAD_ARTIFACTS_ALTERED_MESSAGE =
-  'The bundled Orca artifacts are incomplete or altered'
+  'The bundled Kairo artifacts are incomplete or altered'
 export const ORCAD_ARTIFACT_IDENTITY_MESSAGE =
   'The bundled runtime returned invalid readiness identity'
 /** Thrown by the asking side when the answer names another build than the one installed. */

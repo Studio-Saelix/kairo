@@ -4,7 +4,7 @@ export const BRANCH_SWITCH_HOST_COPY = {
   branchNoLongerAvailable:
     'This branch is no longer available. Refresh the branch list and choose another branch.',
   branchRemotesUnreadable:
-    "Orca couldn't read this repository's remotes. Check its remote settings in a terminal, then try again.",
+    "Kairo couldn't read this repository's remotes. Check its remote settings in a terminal, then try again.",
   branchRemoteNotConfigured:
     'This remote is no longer configured. Fetch from a configured remote, then try again.',
   branchAlreadyExists:
@@ -12,9 +12,9 @@ export const BRANCH_SWITCH_HOST_COPY = {
   branchCheckedOutElsewhere:
     'Checked out in {{path}}. Open that workspace or switch its branch in a terminal, then try again.',
   branchTrackingNotFetched:
-    "Orca couldn't set up tracking for {{branch}} because this remote branch isn't included in the remote's fetch settings. Update that remote's fetch settings, fetch the branch, then try again.",
+    "Kairo couldn't set up tracking for {{branch}} because this remote branch isn't included in the remote's fetch settings. Update that remote's fetch settings, fetch the branch, then try again.",
   branchTrackingBusy:
-    "Orca couldn't set up tracking because another Git action is updating this repository. Wait for it to finish, then try again.",
+    "Kairo couldn't set up tracking because another Git action is updating this repository. Wait for it to finish, then try again.",
   branchSwitchFailed:
-    "Orca couldn't switch branches. Check this repository in a terminal, then try again."
+    "Kairo couldn't switch branches. Check this repository in a terminal, then try again."
 } as const

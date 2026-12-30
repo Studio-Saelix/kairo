@@ -62,7 +62,7 @@ function placeText(source: ConnectorSource, asker: ConnectorAsker): string {
   if (discordPlace) {
     return `${discordPlace} (${PLACE_KINDS[kind]})`
   }
-  // People write this name: cleaned, then quoted, so it reads as neither Orca's words nor a header.
+  // People write this name: cleaned, then quoted, so it reads as neither Kairo's words nor a header.
   if (source === 'telegram' && kind !== 'direct_message') {
     const title = OWN_HANDLE.test(id) ? null : shownName(id)
     return title === null ? PLACE_KINDS[kind] : `"${title}" (${PLACE_KINDS[kind]})`

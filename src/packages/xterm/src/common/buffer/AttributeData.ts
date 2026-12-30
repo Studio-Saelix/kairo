@@ -172,7 +172,7 @@ export class ExtendedAttrs implements IExtendedAttrs {
   }
 
   private _urlId: number = 0;
-  // Orca: a linked cell can outlive its line marker after scrolling or reflow.
+  // Kairo: a linked cell can outlive its line marker after scrolling or reflow.
   public urlData?: IOscLinkData;
   public get urlId(): number {
     return this._urlId;

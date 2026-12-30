@@ -46,7 +46,7 @@ export type PlanAntigravityReconcileResult =
         | 'unconfirmed-rewind'
     }
 
-/** The first added row follows Orca's own conversation, so a divider says it came from outside. */
+/** The first added row follows Kairo's own conversation, so a divider says it came from outside. */
 function needsContinuedOutsideDivider({
   baseline,
   matchedPrefix

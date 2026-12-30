@@ -53,7 +53,7 @@ async function quitWithDownload(platform: NodeJS.Platform) {
   }
 }
 
-// STA-40784: the silent NSIS install leaves Orca.exe and the CLI missing while it runs.
+// STA-40784: the silent NSIS install leaves Kairo.exe and the CLI missing while it runs.
 it('never installs on a plain Windows quit, and offers the download again at the next launch', async () => {
   const quit = { stage: 'install', trigger: 'quit' }
   expect(await quitWithDownload('win32')).toEqual({

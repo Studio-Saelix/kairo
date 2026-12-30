@@ -210,7 +210,7 @@ function choiceProblem(
           'automations.results.threadNeeds',
           'This works only when an event starts it, in a new conversation each time.'
         )
-      : t('automations.results.threadNeedsCloud', "Orca Cloud doesn't support this yet.")
+      : t('automations.results.threadNeedsCloud', "Kairo Cloud doesn't support this yet.")
   }
   return null
 }

@@ -11,6 +11,6 @@ export const crashNativeCode: (() => void) | null = OrcaCrashCapture
 /** Outside React, so no boundary catches it and React Native ends the process. */
 export function crashApp(): void {
   setTimeout(() => {
-    throw new Error(`Orca crash test: fatal JS error ${crashTestRun()}`)
+    throw new Error(`Kairo crash test: fatal JS error ${crashTestRun()}`)
   }, 0)
 }

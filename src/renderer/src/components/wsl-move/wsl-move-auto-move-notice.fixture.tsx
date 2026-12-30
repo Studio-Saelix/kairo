@@ -103,7 +103,7 @@ const noticeOf = (shown: Partial<WslMoveOrchestratorRecord>) =>
     }
   })
 
-/** After Orca's own move, and after the user's own, which has no other notice. */
+/** After Kairo's own move, and after the user's own, which has no other notice. */
 export const unlistedWorkspaces = noticeOf({
   unlistedWorkspaces: { names: ['checkout-fix', 'search-index', 'refunds', 'dark-mode'] }
 })

@@ -37,7 +37,7 @@ export function noteUserClosesTab(worktreeId: string | undefined): void {
 }
 
 /** Lets a gesture's wake find the focused workspace's host without rpc calls importing the store.
- *  A WSL host Orca itself switched to counts only from the user's next act: the last click was
+ *  A WSL host Kairo itself switched to counts only from the user's next act: the last click was
  *  made elsewhere, and would boot a stopped distro. */
 export function installFocusedHostGestureWake(): () => void {
   let untouchedHost: string | null = null
@@ -69,7 +69,7 @@ export function installFocusedHostGestureWake(): () => void {
     ['activeWorktreeId', 'activeWorkspaceExecutionHostId'],
     noteSwitch
   )
-  // Picking the workspace Orca opened changes no store field.
+  // Picking the workspace Kairo opened changes no store field.
   const unsubscribeActivation = onWorkspaceActivation(() => {
     if (!isAutomaticWorkspaceOpen()) {
       untouchedHost = null

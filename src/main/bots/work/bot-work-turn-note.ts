@@ -69,7 +69,7 @@ export function botWorkTurnNote(
     `\`${cliCommand} orchestration send --to dispatch:${dispatchId}\``
   if (!worker) {
     if (!SAFE_DISPATCH_ID_RE.test(row.dispatchId)) {
-      return "[Orca: this conversation's worker state can't be read now.]"
+      return "[Kairo: this conversation's worker state can't be read now.]"
     }
     return `[Kairo: this conversation's worker is dispatch:${row.dispatchId}, whose state can't be read now. ${codeWork.unreadableWorker(send(row.dispatchId))}]`
   }
@@ -87,14 +87,14 @@ export function botWorkTurnNote(
           ? worker.host
           : null
     if (!hostSelector) {
-      return `[Orca: this conversation's worker was ${who}. Its server takes no follow-ups for it.]`
+      return `[Kairo: this conversation's worker was ${who}. Its server takes no follow-ups for it.]`
     }
     const worktree = formatRemoteWorktreeArg(worker.worktreeId)
     const start = `\`${cliCommand} orchestration worker-start --on ${quotePosixDoubleQuotedUnlessPlain(hostSelector)}${worktree} --spec '...'\``
     return `[Kairo: this conversation's worker was ${who}. Its server takes no follow-ups for it. ${codeWork.finishedPairedWorker(start)}]`
   }
   if (!SAFE_DISPATCH_ID_RE.test(worker.dispatchId)) {
-    return `[Orca: this conversation's worker is ${who}.]`
+    return `[Kairo: this conversation's worker is ${who}.]`
   }
   return `[Kairo: this conversation's worker is ${who}. ${codeWork.knownWorker(send(worker.dispatchId), running)}]`
 }

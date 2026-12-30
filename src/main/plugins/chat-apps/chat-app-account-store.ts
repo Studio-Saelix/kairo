@@ -12,7 +12,7 @@ const chatAppAccountSchema = lazyZodSchema(() =>
     pluginKey: z.string().min(1),
     /** The id in the plugin's `contributes.chatApps`. */
     app: z.string().min(1),
-    /** The Orca bot that answers there. */
+    /** The Kairo bot that answers there. */
     botId: z.string().min(1),
     login: z.record(z.string(), z.string()),
     /** Who the account is in the chat app, from its first connection on. */
@@ -22,7 +22,7 @@ const chatAppAccountSchema = lazyZodSchema(() =>
     owner: z.object({ id: z.string().min(1), name: z.string().optional() }).optional(),
     /** What the app is called, also for when the plugin does not run. */
     appName: z.string().optional(),
-    /** Orca stays out until the owner acts, also after a restart. */
+    /** Kairo stays out until the owner acts, also after a restart. */
     halted: z
       .object({
         state: z.enum(['signed-out', 'blocked', 'other-bot']),
@@ -30,7 +30,7 @@ const chatAppAccountSchema = lazyZodSchema(() =>
       })
       .optional(),
     /** Not an account for the owner: its login is `unproven`, or it is `removed`. What is left of it
-     *  is deleted. Such a record is `halted` too, so that an older Orca does not connect it. */
+     *  is deleted. Such a record is `halted` too, so that an older Kairo does not connect it. */
     leaving: z.enum(['unproven', 'removed']).optional()
   })
 )

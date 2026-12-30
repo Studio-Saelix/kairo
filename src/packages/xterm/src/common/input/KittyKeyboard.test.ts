@@ -732,7 +732,7 @@ describe('KittyKeyboard', () => {
         assert.strictEqual(result.key, '\x1b[53;2;37u');
       });
 
-      // Orca: repeat events must still include :2 when associated text is reported.
+      // Kairo: repeat events must still include :2 when associated text is reported.
       it('reports an unmodified repeat with its text', () => {
         const event = createEvent({ key: 'a', code: 'KeyA' });
         assert.strictEqual(kitty.evaluate(event, 27, KittyKeyboardEventType.REPEAT).key, '\x1b[97;1:2;97u');

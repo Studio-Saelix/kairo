@@ -4,8 +4,8 @@ import type { WslMoveOrchestratorPorts } from './wsl-move-orchestrator-ports'
 export const WSL_MOVE_TURN_LIMIT_MS = 15 * 60_000
 
 /**
- * Orca's own moves run one distro at a time: each sets up a host and reloads the windows. The
- * user's click never waits, but Orca's own wait for it.
+ * Kairo's own moves run one distro at a time: each sets up a host and reloads the windows. The
+ * user's click never waits, but Kairo's own wait for it.
  */
 export class WslMoveOneAtATime {
   /** The distros whose turn it is, each with the cancel of its limit. */

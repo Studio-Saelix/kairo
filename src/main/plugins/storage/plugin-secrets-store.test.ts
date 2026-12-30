@@ -59,7 +59,7 @@ afterEach(async () => {
 })
 
 describe('PluginSecretsStore', () => {
-  it('leaves a vault written by a newer Orca in place', async () => {
+  it('leaves a vault written by a newer Kairo in place', async () => {
     const root = await tempRoot()
     const vaultDir = join(root, 'acme.demo')
     const vaultPath = join(vaultDir, 'secrets.json.enc')

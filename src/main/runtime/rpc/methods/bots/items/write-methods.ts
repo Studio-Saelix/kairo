@@ -324,10 +324,10 @@ function startersOf(
 
 /** What `item set` tells an assistant whose question belongs in the Slack thread it works in. */
 const SLACK_QUESTION_WORDS = {
-  card: "Orca posts this question in the Slack thread as a card, after your reply. Don't repeat it there.",
-  ask: 'Orca posts no card for this question: ask it in your reply there, in plain words, with its options. Slack shows file names without their folders, so tell such options apart in words.',
+  card: "Kairo posts this question in the Slack thread as a card, after your reply. Don't repeat it there.",
+  ask: 'Kairo posts no card for this question: ask it in your reply there, in plain words, with its options. Slack shows file names without their folders, so tell such options apart in words.',
   already_there:
-    'Your open question is already in the Slack thread, so Orca posts no card. If this one asks something else, ask it in your reply there, in plain words.'
+    'Your open question is already in the Slack thread, so Kairo posts no card. If this one asks something else, ask it in your reply there, in plain words.'
 } as const
 
 type ChatQuestion = {

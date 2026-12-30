@@ -136,11 +136,11 @@ async function start(connect: PluginConnect, token = 'xoxo-secret') {
 
 const settle = () => vi.advanceTimersByTimeAsync(0)
 
-describe('orca.chat between Orca and a plugin', () => {
+describe('orca.chat between Kairo and a plugin', () => {
   beforeEach(() => vi.useFakeTimers())
   afterEach(() => vi.useRealTimers())
 
-  // A post Orca wrongly believes sent is lost; one it wrongly repeats shows up twice.
+  // A post Kairo wrongly believes sent is lost; one it wrongly repeats shows up twice.
   it('never takes a doubtful answer to a post for a success', async () => {
     const answers: (() => unknown)[] = [
       () => ({ kind: 'done', id: 'p1', raw: { cancel: () => undefined } }),
@@ -217,7 +217,7 @@ describe('orca.chat between Orca and a plugin', () => {
     expect(events).toEqual(['a1', 'b1', 'a2', 'ended: a message could not be taken: disk full'])
   })
 
-  it('holds messages until Orca knows the bot, and answers a status at once', async () => {
+  it('holds messages until Kairo knows the bot, and answers a status at once', async () => {
     const { connect, events } = await start(async ({ chat }) => {
       void chat.received(message('early'))
       await chat.status({ state: 'ok' })
@@ -326,7 +326,7 @@ describe('orca.chat between Orca and a plugin', () => {
     ['hidden', 'token hidden failed', 'token [hidden] failed'],
     ['  ', 'connection refused', 'connection refused'],
     // It must not look like more than one line, or read backwards.
-    ['hidden', 'No\u202e\nhidden Orca', 'No [hidden] Orca'],
+    ['hidden', 'No\u202e\nhidden Kairo', 'No [hidden] Kairo'],
     [
       'de',
       'denied',

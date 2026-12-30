@@ -1,5 +1,5 @@
 // Where a finished worker's question goes when no one reads its old Run any more: to the chat that
-// sent the work its running turn is on. Orca's own journal names that mail, so this never guesses from the
+// sent the work its running turn is on. Kairo's own journal names that mail, so this never guesses from the
 // newest mail; a turn a person or several senders are part of names no one.
 import type { OrcaRuntimeService } from '../../../../orca-runtime'
 import type { OrchestrationDb } from '../../../../orchestration/db/orchestration-db'

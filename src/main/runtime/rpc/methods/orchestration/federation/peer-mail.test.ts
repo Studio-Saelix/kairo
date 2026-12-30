@@ -320,11 +320,11 @@ describe('agent mail between paired Kairo servers', () => {
     }
   )
 
-  it('keeps an answer in Orca when it comes from a computer that was not asked', async () => {
+  it('keeps an answer in Kairo when it comes from a computer that was not asked', async () => {
     askingTurn(true)
     await botAsksAcross(DANA_OPENER)
     const asked = mailFor(b, CHAT_ON_B)[0]!.id
-    // The same ask to a bot of this Orca.
+    // The same ask to a bot of this Kairo.
     const local = JSON.parse(a.db.botRequests.getBotRequest(asked)!.record)
     delete local.peerConversation
     a.db.botRequests.reserveBotRequest({
@@ -359,7 +359,7 @@ describe('agent mail between paired Kairo servers', () => {
   })
 
   it.each(['question', 'status'] as const)(
-    "keeps the answer to an Orca-only %s in Orca when it shares the thread ask's mail thread",
+    "keeps the answer to a Kairo-only %s in Kairo when it shares the thread ask's mail thread",
     async (followUp) => {
       const turn = askingTurn(true)
       await botAsksAcross(DANA_OPENER)

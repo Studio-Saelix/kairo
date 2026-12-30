@@ -51,17 +51,17 @@ export function grownContext(tokens: number, window: number): number {
   return Math.max(tokens, Math.min(tokens + 3500, window * 0.6))
 }
 
-/** What the engine does when Orca asks something of the agent. */
+/** What the engine does when Kairo asks something of the agent. */
 export type WireHost = {
   message: (message: IncomingMessage) => void
   interrupt: () => void
   stopTask: (id: string) => void
 }
 
-/** Encodes neutral steps as one provider's real protocol. Everything Orca sees comes from here. */
+/** Encodes neutral steps as one provider's real protocol. Everything Kairo sees comes from here. */
 export type LabWire = {
   agent: LabAgentId
-  /** Orca's id for the chat. */
+  /** Kairo's id for the chat. */
   chatId: string
   main: WireLane
   openTurn: (message: IncomingMessage | null) => void

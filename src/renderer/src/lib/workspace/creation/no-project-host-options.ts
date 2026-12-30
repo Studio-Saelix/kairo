@@ -117,7 +117,7 @@ export function buildNoProjectHostOptions(
         : checking && host.health === 'available'
           ? getExecutionHostHealthLabel('connecting', undefined, t)
           : relay?.stopped
-            ? t('hosts.relayedWsl.stopped', 'Stopped. Start it in Orca on {{machine}}', {
+            ? t('hosts.relayedWsl.stopped', 'Stopped. Start it in Kairo on {{machine}}', {
                 machine: relay.pairedName
               })
             : getExecutionHostHealthLabel(host.health, host.blockedReason, t, host.vmState)

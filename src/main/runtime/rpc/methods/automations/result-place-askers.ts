@@ -12,7 +12,7 @@ import { keepsThread } from '../../../integrations/automations/runtime-automatio
 import { callerActsIn } from '../orchestration/messaging/peer-mail-sending-askers'
 
 /** Whom the calling turn acts for when it names a channel, or a chat's thread, for results and that isn't
- *  the owner alone, so a place they may not see is refused; one Orca can't read is nobody it can name. */
+ *  the owner alone, so a place they may not see is refused; one Kairo can't read is nobody it can name. */
 export async function resultPlaceAskers(
   context: RpcContext,
   caller: string | undefined,
@@ -34,7 +34,7 @@ export async function resultPlaceAskers(
     : [{ kind: 'unknown' as const }]
   if (chatId && !(acting && (await askedInThread(context, acting, all, chatId)))) {
     throw new InvalidArgumentError(
-      "Orca can't tell that whoever asks for this is in that chat's thread, so nothing was saved. The bot's owner can choose it."
+      "Kairo can't tell that whoever asks for this is in that chat's thread, so nothing was saved. The bot's owner can choose it."
     )
   }
   return inChannel ? { askers: all } : {}

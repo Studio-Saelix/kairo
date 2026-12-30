@@ -5,7 +5,7 @@ import { lazyZodSchema } from '../../../../src/shared/schema/lazy-zod-schema'
 export const ComputerKeys = lazyZodSchema(() =>
   z.object({
     keys: z.array(z.string()),
-    /** One of them runs an Orca that sends no key yet. */
+    /** One of them runs a Kairo that sends no key yet. */
     olderComputers: z.boolean(),
     /** `off` only on the service's word: the list of computers counts as it is. */
     check: z.enum(['on', 'off'])

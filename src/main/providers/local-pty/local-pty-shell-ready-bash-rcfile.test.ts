@@ -121,7 +121,7 @@ describe.skipIf(BASHES.length === 0).each(BASH_CASES)('bash wrapper ready marker
     ).toContain(`BACK:${home}|||${join(home, 'hist')}|`)
   })
 
-  it('makes codex read auth.json only from an Orca account home, never from the home of the user', () => {
+  it('makes codex read auth.json only from a Kairo account home, never from the home of the user', () => {
     const codex = join(home, 'codex')
     writeFileSync(codex, '#!/bin/sh\n[ "$1" = --help ] || echo "ARGS:$*:"\n')
     chmodSync(codex, 0o755)

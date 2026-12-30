@@ -109,7 +109,7 @@ export class SearchResultTracker extends Disposable {
     this._onDidChangeResults.fire({
       resultIndex,
       resultCount: this._searchResults.length,
-      // Orca: the count is a lower bound once the highlight limit cut the search short.
+      // Kairo: the count is a lower bound once the highlight limit cut the search short.
       ...(this._hasMoreResults && { hasMoreResults: true })
     });
   }

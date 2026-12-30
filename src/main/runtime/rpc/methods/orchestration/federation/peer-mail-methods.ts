@@ -126,7 +126,7 @@ export const ORCHESTRATION_PEER_MAIL_METHODS = [
           NOTHING_DELIVERED
         )
       }
-      // The sending Orca forgets a request it learns never arrived, so a refusal says so.
+      // The sending Kairo forgets a request it learns never arrived, so a refusal says so.
       const refused = (error: unknown): never => {
         throw error instanceof OrchestrationError &&
           error.data === undefined &&

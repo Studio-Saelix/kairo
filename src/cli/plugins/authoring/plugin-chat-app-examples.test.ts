@@ -16,7 +16,7 @@ afterEach(async () => {
   await rm(root, { recursive: true, force: true })
 })
 
-/** Type errors of an example in a folder set up the way `orca plugin types` leaves it. */
+/** Type errors of an example in a folder set up the way `kairo plugin types` leaves it. */
 async function typeErrors(example: string): Promise<string[]> {
   const { writePluginTypeFiles } = await import('./plugin-type-files.js')
   const folder = join(root, example)

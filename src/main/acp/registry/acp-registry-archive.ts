@@ -17,7 +17,7 @@ export function acpRegistryReleaseMember(cmd: string): string | null {
     : null
 }
 
-/** Resolves an archive format supported by Orca's managed-runtime extractor. */
+/** Resolves an archive format supported by Kairo's managed-runtime extractor. */
 export function acpRegistryArchiveFormat(
   url: string,
   options?: { allowRawFile?: boolean }

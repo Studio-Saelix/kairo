@@ -13,7 +13,7 @@ import {
   type SkillInstallProviderId
 } from '../../../../shared/skills/installation/skill-install-providers'
 
-/** `exact` judges by the folders the agent loads, even when Orca cannot install to them. */
+/** `exact` judges by the folders the agent loads, even when Kairo cannot install to them. */
 export function agentReadsSkill(
   agent: TuiAgent,
   skill: DiscoveredSkill,
@@ -22,7 +22,7 @@ export function agentReadsSkill(
 ): boolean {
   const owner = optionCatalogAgent(agent)
   const profile = getNativeChatAgentProfile(owner)
-  // Otherwise only agents Orca can install to own-folder roots should fail shared-root coverage checks.
+  // Otherwise only agents Kairo can install to own-folder roots should fail shared-root coverage checks.
   const reader =
     profile &&
     (options.exact || !profile.skipsSharedSkillFolders || isSkillInstallProviderId(owner))

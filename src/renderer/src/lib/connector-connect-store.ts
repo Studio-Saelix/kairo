@@ -16,7 +16,7 @@ import type { ConnectorLinkedAccount } from '#shared/connectors/connector-connec
 /** `linked` carries what the trip linked; the account's state is refreshed before it shows. */
 export type ConnectorConnectView =
   | { status: 'idle' }
-  /** `allowUrl`: Microsoft's page where an admin allows Orca, for a person it stops. */
+  /** `allowUrl`: Microsoft's page where an admin allows Kairo, for a person it stops. */
   | { status: 'waiting'; allowUrl?: string }
   | { status: 'linked'; link: ConnectorLinkedAccount }
   | { status: 'failed'; error: string }

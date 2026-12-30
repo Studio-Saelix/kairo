@@ -48,9 +48,9 @@ const stateSchema = lazyZodSchema(() =>
 )
 type Person = ChatIncoming['sender']
 
-/** What Orca knows of one account. The key of a message is its chat and its id. */
+/** What Kairo knows of one account. The key of a message is its chat and its id. */
 class AccountState {
-  /** Messages of the last 7 days, and when Orca took them. */
+  /** Messages of the last 7 days, and when Kairo took them. */
   readonly seen: Map<string, number>
   /** Messages of a chain of replies, and its conversation. Kept for longer: people answer old posts. */
   readonly chained: Map<string, string>
@@ -96,7 +96,7 @@ function keep<T>(map: Map<string, T>, key: string, value: T, max: number): void 
   }
 }
 
-/** What Orca remembers of the chats of plugin accounts: ids and names, and what it still has to send
+/** What Kairo remembers of the chats of plugin accounts: ids and names, and what it still has to send
  *  there. Never a text that somebody wrote. */
 export class ChatAppStateStore {
   private readonly file: ConnectorStateFile
@@ -124,7 +124,7 @@ export class ChatAppStateStore {
   /** Resolves once everything so far is on the disk. */
   async saved(): Promise<void> {
     if (this.closed) {
-      throw new Error('Orca is quitting')
+      throw new Error('Kairo is quitting')
     }
     await this.file.flush({ throwOnError: true })
   }

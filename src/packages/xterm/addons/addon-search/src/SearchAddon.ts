@@ -165,7 +165,7 @@ export class SearchAddon extends Disposable implements ITerminalAddon, ISearchAp
     this.clearDecorations(true);
 
     const results: ISearchResult[] = [];
-    // Orca: remember that the limit cut the search short, so the count reads as a lower bound.
+    // Kairo: remember that the limit cut the search short, so the count reads as a lower bound.
     let hasMoreResults = false;
     let prevResult: ISearchResult | undefined = undefined;
     // Kairo: reuse a wrapped line across its hits, only for this pass.

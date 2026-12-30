@@ -132,7 +132,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(at.slice(5)).toEqual([600, 600])
   })
 
-  it('shows a message that Orca could not read until it is started again', async () => {
+  it('shows a message that Kairo could not read until it is started again', async () => {
     const { keeper } = await world.connected()
     const { listener } = world.plugin.last.input
     listener.refused({ chat: 'ops', why: 'too-long', detail: 'text: too big' })
@@ -198,7 +198,7 @@ describe('ChatAppConnectionKeeper', () => {
   })
 
   // Its text differs, so only the account it connects as tells. Two would answer everything twice.
-  // `blocked` is the app's word that Orca must stay out, whatever the reason.
+  // `blocked` is the app's word that Kairo must stay out, whatever the reason.
   it.each([
     ['disconnected', 'connected'],
     ['blocked', 'blocked']
@@ -252,7 +252,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(world.plugin.last.input.login).toEqual({ token: 'first' })
   })
 
-  it('does not connect after Orca quit, also when a retry was being saved', async () => {
+  it('does not connect after Kairo quit, also when a retry was being saved', async () => {
     const { keeper, store, account } = await world.connected()
     world.plugin.last.input.listener.status({ state: 'blocked' })
     await world.passed(0)
@@ -296,7 +296,7 @@ describe('ChatAppConnectionKeeper', () => {
     expect(Object.values(store.rows)[0]).not.toHaveProperty('halted.state')
   })
 
-  it('opens nothing when Orca quits while it starts', async () => {
+  it('opens nothing when Kairo quits while it starts', async () => {
     await world.connected()
     const { ChatAppConnectionKeeper } = await import('./chat-app-connection-keeper')
     const { ChatAppAccountStore } = await import('./chat-app-account-store')

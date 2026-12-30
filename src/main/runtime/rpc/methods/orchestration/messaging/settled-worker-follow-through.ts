@@ -165,7 +165,7 @@ async function continueUnreadMail(
   if (typeof followUpId !== 'string') {
     const dispatch = db.dispatches.getDispatchContextById(dispatchId)
     if (dispatch && !plan && !['pending', 'dispatched'].includes(dispatch.status)) {
-      const reason = 'Orca did not start it, so message its chat or terminal directly'
+      const reason = 'Kairo did not start it, so message its chat or terminal directly'
       noticeUnreadMailNotContinued(runtime, db, dispatchId, reason)
     }
     return

@@ -30,7 +30,7 @@ export function isDocumentInvokeChannel(channel: unknown): boolean {
 
 const unavailableMessages = new Set([
   ...Object.values(backendRoleMessages('runtime')),
-  'Orca disconnected. Try again after it reconnects.'
+  'Kairo disconnected. Try again after it reconnects.'
 ])
 
 export function coreIpcError(error: unknown): unknown {

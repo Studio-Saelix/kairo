@@ -67,8 +67,8 @@ export type ComposioKey = {
 }
 
 /**
- * - `none`: the project sends its events nowhere yet, or to Orca's hook before its secret is on it.
- * - `ours`: they already come to Orca's Composio events hook, signed.
+ * - `none`: the project sends its events nowhere yet, or to Kairo's hook before its secret is on it.
+ * - `ours`: they already come to Kairo's Composio events hook, signed.
  * - `other`: they go somewhere else, which setting this up replaces.
  */
 export type ComposioEventsTarget = 'none' | 'ours' | 'other'

@@ -55,15 +55,15 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
   })
 
   it('ignores shell comments while keeping subsequent lines and non-comment # tokens', () => {
-    expect(runsOrcaOrchestrationWait('orca orchestration check # --wait')).toBe(false)
-    expect(runsOrcaOrchestrationWait('# fallback; orca orchestration check --wait')).toBe(false)
-    expect(runsOrcaOrchestrationWait('orca orchestration check > # --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check # --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('# fallback; kairo orchestration check --wait')).toBe(false)
+    expect(runsOrcaOrchestrationWait('kairo orchestration check > # --wait')).toBe(false)
     expect(
       runsOrcaOrchestrationWait("# Wait for the worker's result\norca orchestration check --wait")
     ).toBe(true)
     expect(
       orcaCliInvocations(
-        'orca orchestration check # note\r\norca browser open https://example.com#section'
+        'kairo orchestration check # note\r\norca browser open https://example.com#section'
       )
     ).toEqual([
       ['orchestration', 'check'],

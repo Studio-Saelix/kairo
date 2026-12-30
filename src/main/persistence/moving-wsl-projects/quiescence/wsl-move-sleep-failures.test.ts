@@ -129,7 +129,7 @@ describe('a saved worktree Sleep cannot find', () => {
     await expect(sleep([notFound(join(root, 'deleted'))])).resolves.toEqual(PAUSED)
   })
 
-  it('refuses while Orca is creating it, before its folder is there', async () => {
+  it('refuses while Kairo is creating it, before its folder is there', async () => {
     const path = join(root, 'creating')
     const created = await holdInFlightWorktreeCreate('repo-1', path)
     await expect(sleep([notFound(path)])).resolves.toEqual(refused(path))
@@ -222,7 +222,7 @@ describe('a saved worktree Sleep cannot find', () => {
   })
 })
 
-describe('a project whose saved ids Orca no longer lists', () => {
+describe('a project whose saved ids Kairo no longer lists', () => {
   it('skips the folder around a bare store only while Git lists that store as bare', async () => {
     const path = join(root, 'around')
     mkdirSync(path)

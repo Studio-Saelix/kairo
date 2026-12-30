@@ -108,7 +108,7 @@ export function orcaCloudSignInReason(
     case 'teams':
       return translate(
         'bots.cloudSignIn.teams',
-        'Microsoft Teams connects through Orca Cloud. Sign in to Orca to continue.'
+        'Microsoft Teams connects through Kairo Cloud. Sign in to Kairo to continue.'
       )
   }
 }

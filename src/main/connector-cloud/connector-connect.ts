@@ -99,7 +99,7 @@ export function connectorTripStarters(): string[] {
   return [...running.values(), ...fallbacks.values()].map(({ startedBy }) => startedBy ?? 'owner')
 }
 
-/** Stops a trip still waiting on the browser; its listener closes and its "Open Orca" link is refused.
+/** Stops a trip still waiting on the browser; its listener closes and its "Open Kairo" link is refused.
  *  Only a trip of `startedBy` (see connectConnector). */
 export function cancelConnectorConnect(source: ConnectorConnectSource, startedBy?: string): void {
   const trip = running.get(source)

@@ -68,7 +68,7 @@
       "companyRule": "Impossible d’ouvrir {{name}}",
       "companyRuleDetail": "Votre entreprise n’autorise pas son ouverture depuis un téléphone.",
       "online": "En ligne",
-      "updateNeeded": "Ordinateur absent ? \nMettez-y Orca à jour."
+      "updateNeeded": "Ordinateur absent ? \nMettez-y Kairo à jour."
     }
   },
   "accounts": {
@@ -1270,7 +1270,7 @@
       "restoreFilesDescription": "Annule les modifications de fichiers effectuées par l’agent et manuellement depuis ce tour.",
       "checkingSnapshot": "Vérification de l’instantané des fichiers…",
       "filesRestoreFailedAfterRewind": "Le chat a été ramené en arrière, mais les fichiers de l’espace de travail n’ont pas pu être restaurés. Les modifications sur le disque ont été conservées.",
-      "filesKeptAfterRewind": "Certains fichiers ont été conservés, car Orca n’a pas pu déterminer s’ils existaient avant ce message.",
+      "filesKeptAfterRewind": "Certains fichiers ont été conservés, car Kairo n’a pas pu déterminer s’ils existaient avant ce message.",
       "filesPartlyRestored": "Le chat a été ramené en arrière, mais les fichiers de {{folder}} n’ont peut-être été restaurés que partiellement. Une sauvegarde de vos fichiers précédents a été conservée dans {{backupDir}}.",
       "filesRestorePartialAfterRewind": "Le chat a été ramené en arrière, mais la restauration et l’annulation des fichiers de l’espace de travail ne se sont pas terminées proprement. Une sauvegarde de vos fichiers précédents a été conservée sur le disque."
     },
@@ -3880,10 +3880,10 @@
     },
     "launcher": {
       "draftLoadFailed": "Impossible de charger votre brouillon",
-      "taskUnconfirmed": "Orca n’a pas pu confirmer l’envoi de la tâche. Vérifiez l’espace de travail avant de la renvoyer.",
+      "taskUnconfirmed": "Kairo n’a pas pu confirmer l’envoi de la tâche. Vérifiez l’espace de travail avant de la renvoyer.",
       "draftSaveFailed": "Impossible d’enregistrer les modifications du brouillon. Vérifiez l’espace de travail avant de renvoyer le message.",
       "draftKept": "Rouvrez « Nouvel espace de travail » pour retrouver votre brouillon.",
-      "promptNeedsUpdate": "Mettez à jour Orca sur cet ordinateur pour envoyer une tâche au démarrage.",
+      "promptNeedsUpdate": "Mettez à jour Kairo sur cet ordinateur pour envoyer une tâche au démarrage.",
       "taskNotSent": "La tâche n’a pas été envoyée. Rouvrez « Nouvel espace de travail » pour retrouver votre brouillon.",
       "newWorkspace": "Nouvel espace de travail",
       "messageBot": "Écrivez à {{name}}",
@@ -3929,9 +3929,9 @@
       "start": "Démarrer",
       "noProject": "Aucun projet",
       "noProjectNeedsNewerOrca": "Démarrer sans projet nécessite une version plus récente.",
-      "noProjectNeedsUpdate": "Mettre à jour Orca",
+      "noProjectNeedsUpdate": "Mettre à jour Kairo",
       "startWithoutProject": "Démarrer sans projet",
-      "updateForNoProject": "Mettez à jour Orca sur cet ordinateur pour démarrer sans projet."
+      "updateForNoProject": "Mettez à jour Kairo sur cet ordinateur pour démarrer sans projet."
     }
   },
   "notifications": {
@@ -4535,7 +4535,7 @@
       "forkOriginalLatestOnly": "{{agent}} ne peut créer une branche qu'à partir de la dernière réponse du chat d'origine. Ouvrez ce chat et créez une branche à partir de sa dernière réponse une fois qu'elle est terminée.",
       "forkOriginalLatestOnlyNamed": "{{agent}} ne peut créer une branche qu'à partir de la dernière réponse de « {{detail}} ». Ouvrez ce chat et créez une branche à partir de sa dernière réponse une fois qu'elle est terminée.",
       "accountSwitchInProgress": "La configuration de {{agent}} est en cours de modification sur cet hôte. Réessayez une fois l'opération terminée.",
-      "agentCommandNotRunnable": "La Commande de {{agent}} dans Paramètres → Agents doit commencer par un programme qu’Orca peut trouver. Les variables, tubes et autres syntaxes shell ne sont pas pris en charge ; utilisez le réglage Environnement pour les variables. Modifiez-la ou réinitialisez-la.",
+      "agentCommandNotRunnable": "La Commande de {{agent}} dans Paramètres → Agents doit commencer par un programme qu’Kairo peut trouver. Les variables, tubes et autres syntaxes shell ne sont pas pris en charge ; utilisez le réglage Environnement pour les variables. Modifiez-la ou réinitialisez-la.",
       "agentCommandFailed": "La Commande de {{agent}} dans Paramètres → Agents n’a pas lancé {{agent}} : {{detail}}. Modifiez-la ou réinitialisez-la.",
       "antigravityAccountTypeUnsupported": "Antigravity ne prend pas en charge le type de compte sélectionné. Mettez à jour Antigravity ou modifiez le type de compte dans Paramètres.",
       "antigravityCloudProjectMissing": "Google Agent Platform nécessite un projet Google Cloud. Exécutez `gcloud config set project <id>` ou saisissez un projet dans Paramètres.",
@@ -4690,17 +4690,17 @@
       "agentSwitchFailed": "Impossible de changer d’agent ; ce chat reste donc sur {{agent}}.",
       "startProgramMissing": "Un programme nécessaire est introuvable sur l'ordinateur qui exécute ce chat.",
       "startProgramMissingStep": "Vérifiez que {{agent}} y démarre dans un terminal, puis renvoyez votre message.",
-      "startNotAllowed": "Orca n'a pas été autorisé à exécuter un programme ou à utiliser un dossier sur l'ordinateur qui exécute ce chat.",
+      "startNotAllowed": "Kairo n'a pas été autorisé à exécuter un programme ou à utiliser un dossier sur l'ordinateur qui exécute ce chat.",
       "startNotAllowedStep": "Vérifiez-y les autorisations, puis renvoyez votre message.",
-      "startStorageFull": "Orca n'a plus d'espace de stockage sur l'ordinateur qui exécute ce chat.",
+      "startStorageFull": "Kairo n'a plus d'espace de stockage sur l'ordinateur qui exécute ce chat.",
       "startStorageFullStep": "Libérez-en, puis renvoyez votre message.",
-      "startFolderNotPrivate": "Le dossier {{folder}} du dossier de données d'Orca n'est pas privé.",
-      "startFolderNotPrivateStep": "Faites en sorte que seul l'utilisateur qui exécute Orca en soit propriétaire et puisse l'ouvrir, puis renvoyez votre message.",
+      "startFolderNotPrivate": "Le dossier {{folder}} du dossier de données d'Kairo n'est pas privé.",
+      "startFolderNotPrivateStep": "Faites en sorte que seul l'utilisateur qui exécute Kairo en soit propriétaire et puisse l'ouvrir, puis renvoyez votre message.",
       "startNoAnswer": "L'ordinateur qui exécute ce chat a mis trop de temps à répondre.",
       "startNoAnswerStep": "Vérifiez s'il est surchargé, puis renvoyez votre message.",
       "startNoAnswerHint": "Sous Linux, son service utilisateur (systemd) ne répond peut-être pas.",
-      "startServiceRestarted": "Le service d'arrière-plan d'Orca a redémarré pendant le démarrage de ce chat.",
-      "startServerLog": "Le journal du serveur en dit plus : logs/orcad.trace.ndjson dans le dossier de données d'Orca sur cet ordinateur.",
+      "startServiceRestarted": "Le service d'arrière-plan d'Kairo a redémarré pendant le démarrage de ce chat.",
+      "startServerLog": "Le journal du serveur en dit plus : logs/orcad.trace.ndjson dans le dossier de données d'Kairo sur cet ordinateur.",
       "mcpServerFailed": "Échec de connexion au serveur MCP {{server}}. Reconnectez-le ou supprimez-le.",
       "codexSystemHomeMissing": "Le dossier Valeur par défaut du système de Codex était introuvable au démarrage de ce chat. Sur l’ordinateur qui exécute ce chat, ouvrez un terminal avec le même HOME que ce chat et exécutez `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server` avec la même installation Codex prise en charge. Une fois que Codex a créé ~/.codex, arrêtez cette commande et relancez le chat.",
       "conversationOpenElsewhere": "Une autre fenêtre, un autre terminal ou un autre chat Codex maintient cette conversation ouverte. Fermez-la là-bas et réessayez.",
@@ -7291,7 +7291,7 @@
       "botFolderMissing": "Le dossier du bot n’est plus disponible.",
       "botPaused": "{{bot}} est en pause, donc Orca a ignoré cette exécution.",
       "earlierRunQueued": "Une exécution planifiée précédente attendait encore de démarrer, Orca a donc ignoré celle-ci.",
-      "mailSenderNotConfirmed": "Un nouvel e-mail correspondait à cette règle, mais Orca n'a pas pu confirmer son expéditeur à partir des vérifications de Gmail, il a donc été ignoré.",
+      "mailSenderNotConfirmed": "Un nouvel e-mail correspondait à cette règle, mais Kairo n'a pas pu confirmer son expéditeur à partir des vérifications de Gmail, il a donc été ignoré.",
       "sessionBusy": "Session occupée",
       "precheckDidNotExit": "La vérification préalable ne s'est pas terminée en {{seconds}} s.",
       "newWorkspaceDidNotStart": "Le nouvel espace de travail et son agent n'ont pas démarré en {{seconds}} s.",
@@ -10092,9 +10092,9 @@
       "orca": {
         "only": "Connecter uniquement {{name}}",
         "already": "{{workspace}} a déjà Kairo dans Slack. Cliquez sur Autoriser dans Slack pour ajouter {{name}}.",
-        "first": "Approuvez Orca dans Slack pour ajouter {{name}}. Vous ne le faites qu’une seule fois.",
-        "unopened": "Approuvez Orca dans Slack pour ajouter {{name}}.",
-        "declined": "Orca n’a pas été approuvé dans Slack.",
+        "first": "Approuvez Kairo dans Slack pour ajouter {{name}}. Vous ne le faites qu’une seule fois.",
+        "unopened": "Approuvez Kairo dans Slack pour ajouter {{name}}.",
+        "declined": "Kairo n’a pas été approuvé dans Slack.",
         "waitingDetail": "Terminez dans Slack. Si un administrateur doit approuver Kairo, revenez ici une fois que c’est fait.",
         "continue": "Continuer dans Slack",
         "adding": "Ajout de {{name}} à Slack…",

@@ -212,7 +212,7 @@ it('normalizes pre-fix >16 KiB imported user rows in-place without rewinding nat
   await indentedLive.close()
 
   const indentedTranscript = [
-    userLine(0, `[Orca: note]\n\n${indentedCode}`),
+    userLine(0, `[Kairo: note]\n\n${indentedCode}`),
     replyLine(1, 'Read it.'),
     userLine(2, 'Follow up'),
     replyLine(3, 'Done 2.'),

@@ -90,7 +90,7 @@ export function CustomAcpAdvancedFields({
         <p className="text-xs text-muted-foreground">
           {t(
             'settings.chat.customAcp.permissionModesHelp',
-            'Leave empty to let Orca handle ACP permission requests (Ask / Full access).'
+            'Leave empty to let Kairo handle ACP permission requests (Ask / Full access).'
           )}
         </p>
         <div className="grid grid-cols-2 gap-2">

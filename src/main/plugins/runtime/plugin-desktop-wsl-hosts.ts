@@ -12,7 +12,7 @@ export function createDesktopPluginWslHosts(userDataPath: string): PluginWslHost
         import('../../wsl/host-lifecycle/wsl-host-idle-stop')
       ])
       return (await listRelayableEnvironments(userDataPath)).flatMap(({ environment, reach }) =>
-        // Only this computer's WSL hosts have a reach; one Orca stopped idle reads as ready.
+        // Only this computer's WSL hosts have a reach; one Kairo stopped idle reads as ready.
         reach
           ? [
               {
@@ -31,7 +31,7 @@ export function createDesktopPluginWslHosts(userDataPath: string): PluginWslHost
       if (!isWslMoveFenceReadable() && mayBeInWsl(path)) {
         throw new PluginHostCallError(
           'action_failed',
-          'Orca cannot read whether this project moved to a WSL host, so it did not open it'
+          'Kairo cannot read whether this project moved to a WSL host, so it did not open it'
         )
       }
       const distro = wslMoveHostDistro({ repoId })?.toLowerCase()

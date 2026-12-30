@@ -110,23 +110,23 @@ function savedStateText(
   return names
     ? translate(
         'wslMove.orchestrator.autoMovedNoticeBlockedNamed',
-        '{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.',
+        '{{count}} projects stayed on this computer because Kairo can’t move some of their saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.',
         {
           count,
           names,
           distro,
           defaultValue_one:
-            '{{count}} project stayed on this computer because Orca can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.'
+            '{{count}} project stayed on this computer because Kairo can’t move some of its saved data yet: {{names}}. Move projects on the {{distro}} host in Settings says why.'
         }
       )
     : translate(
         'wslMove.orchestrator.autoMovedNoticeBlocked',
-        '{{count}} projects stayed on this computer because Orca can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.',
+        '{{count}} projects stayed on this computer because Kairo can’t move some of their saved data yet. Move projects on the {{distro}} host in Settings says why.',
         {
           count,
           distro,
           defaultValue_one:
-            '{{count}} project stayed on this computer because Orca can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.'
+            '{{count}} project stayed on this computer because Kairo can’t move some of its saved data yet. Move projects on the {{distro}} host in Settings says why.'
         }
       )
 }

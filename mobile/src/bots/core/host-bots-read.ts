@@ -74,7 +74,7 @@ export type HostBotsRead =
       connectorStatus?: ConnectorCloudStatus
       /** Its Kairo Cloud answers an event in that event's thread, for an automation's results. */
       threadReplies?: boolean
-      /** Whether its Orca account has Microsoft Teams, where the host knows. */
+      /** Whether its Kairo account has Microsoft Teams, where the host knows. */
       teams?: boolean
     }
   | { kind: 'no-capability' }

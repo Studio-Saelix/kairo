@@ -82,7 +82,7 @@ function AcpRegistryTrustNotice({
         {distribution === 'binary'
           ? t(
               'settings.chat.acpRegistry.checksumSidecarNotice',
-              'This publisher does not list an inline SHA-256 in the registry. Orca will check for a .sha256 sidecar before adding and cancel if none is published.'
+              'This publisher does not list an inline SHA-256 in the registry. Kairo will check for a .sha256 sidecar before adding and cancel if none is published.'
             )
           : t(
               'settings.chat.acpRegistry.managedPackageTrustNotice',

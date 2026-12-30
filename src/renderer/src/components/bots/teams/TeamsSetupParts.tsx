@@ -44,7 +44,7 @@ export function TeamsAdminMessage({
   )
 }
 
-/** Asks the admin to allow Orca for the company, at Microsoft's `link`. */
+/** Asks the admin to allow Kairo for the company, at Microsoft's `link`. */
 export function TeamsConsentMessage({
   name,
   link
@@ -59,7 +59,7 @@ export function TeamsConsentMessage({
       text={(shown) =>
         t(
           'bots.teams.consent.message',
-          'Orca is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Orca once for our company: {{link}}\nOrca can then set up assistants for approval, but not read messages.',
+          'Kairo is an app for AI assistants. I’d like mine, {{name}}, in our Teams.\nPlease allow Kairo once for our company: {{link}}\nOrca can then set up assistants for approval, but not read messages.',
           { name, link: shown }
         )
       }

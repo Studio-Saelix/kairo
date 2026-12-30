@@ -47,7 +47,7 @@ export function canOfferHttpLinkGroupAction(
   if (owner?.kind === 'unknown') {
     return false
   }
-  // Match openHttpLink: links that open in Orca may use a "This device" SSH host's desktop tab.
+  // Match openHttpLink: links that open in Kairo may use a "This device" SSH host's desktop tab.
   const allowSshDeviceBrowser = state.settings?.openLinksInApp === true
   if (owner?.kind === 'ssh') {
     return isExpectedSshBrowserRoute(

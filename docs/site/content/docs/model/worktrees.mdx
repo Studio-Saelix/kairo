@@ -88,7 +88,7 @@ In the workspace name field you can type Slack-style shortcodes (`:rocket:`) and
 
 By default Orca derives the new worktree's branch name from the workspace name you type, or from the linked GitHub PR, Linear/Jira issue, or GitLab MR when the workspace is created from one of those. To set an explicit branch name instead, expand the **Advanced** drawer in the Create Worktree dialog and type into the **Branch name** field (placeholder `feature/my-branch`).
 
-A workspace name you type is used for the branch even when **Automatically rename branches and worktrees** is on; automatic renaming replaces only names Orca generated.
+A workspace name you type is used for the branch even when **Automatically rename branches and worktrees** is on; automatic renaming replaces only names Kairo generated.
 
 You can also create a child worktree from an existing worktree's context menu. The same drawer lets you choose an active worktree from the same repository as the new workspace's **Parent workspace**. This only nests the workspaces in Orca's sidebar; it does not change Git history or branches. Orca excludes archived workspaces and choices that would create a cycle.
 
@@ -136,9 +136,9 @@ Use **Resource Manager → Clean up workspaces** when you need to review workspa
 
 ## Automatic workspace cleanup
 
-**Settings → Workspace Cleanup** lets you preview matching workspaces, turn on cleanup rules, run them now, and review activity. New profiles start with **Delete finished bot workspaces** on and the other rules off. Preview a rule before enabling it. Orca can delete matching workspaces within seconds. Cleanup permanently removes workspaces. Cleanup activity reports how much disk space was reclaimed.
+**Settings → Workspace Cleanup** lets you preview matching workspaces, turn on cleanup rules, run them now, and review activity. New profiles start with **Delete finished bot workspaces** on and the other rules off. Preview a rule before enabling it. Kairo can delete matching workspaces within seconds. Cleanup permanently removes workspaces. Cleanup activity reports how much disk space was reclaimed.
 
-In **Settings → Agents**, new profiles have **Delete Orca chats with workspaces** on and **Delete Claude Code and Codex chats with workspaces** off. Orca asks for confirmation when you turn either setting on. Automatic and manual cleanup can permanently delete chats from previously deleted workspaces, even with all workspace rules off. See [Agent session history](/docs/agents/session-history).
+In **Settings → Agents**, new profiles have **Delete Kairo chats with workspaces** on and **Delete Claude Code and Codex chats with workspaces** off. Kairo asks for confirmation when you turn either setting on. Automatic and manual cleanup can permanently delete chats from previously deleted workspaces, even with all workspace rules off. See [Agent session history](/docs/agents/session-history).
 
 In a project's settings, **Workspace cleanup → Cleanup rules** can use the host's global rules, turn cleanup off for that project, or use custom rules. Custom rules start from the global rules; changes can take effect within seconds and do not show the global page's deletion confirmation. Folder projects are excluded from automatic cleanup.
 

@@ -222,7 +222,7 @@ const STATIC_IMMEDIATE_HOLD_REASONS = {
   unsettled: 'it has not settled at its prompt',
   unverified: 'Kairo cannot verify that its agent is idle and taking input',
   'behind-prompt': 'it is waiting behind an open prompt',
-  distro: 'it runs in a WSL distro that Orca cannot use for agent mail right now',
+  distro: 'it runs in a WSL distro that Kairo cannot use for agent mail right now',
   detached: 'it is not attached to a live session or terminal',
   'failed-turn': 'its last turn failed or hit a usage limit'
 } as const
@@ -300,10 +300,10 @@ function mailboxOwnerRole(mailbox: string): string {
 function describeDistroHold(recipient: string, { distro, state }: BackgroundStartHold): string {
   const where = distro ? `the WSL distro ${distro}` : 'a WSL distro'
   if (state === 'offline') {
-    return `Queued. ${recipient} runs in ${where}, and its project is offline in Orca. Starting the distro does not change that; Orca delivers this once the project is back. If you need an answer sooner, tell the user.`
+    return `Queued. ${recipient} runs in ${where}, and its project is offline in Kairo. Starting the distro does not change that; Kairo delivers this once the project is back. If you need an answer sooner, tell the user.`
   }
-  const why = state === 'stopped' ? 'is not running' : 'Orca cannot confirm is running'
-  return `Queued. ${recipient} runs in ${where}, which ${why}. Orca does not start a distro for agent mail; it delivers this once the distro runs. If you need an answer sooner, ask the user to start it.`
+  const why = state === 'stopped' ? 'is not running' : 'Kairo cannot confirm is running'
+  return `Queued. ${recipient} runs in ${where}, which ${why}. Kairo does not start a distro for agent mail; it delivers this once the distro runs. If you need an answer sooner, ask the user to start it.`
 }
 
 function describeFailedTurnHold(recipient: string, limit: UsageLimitHold | undefined): string {

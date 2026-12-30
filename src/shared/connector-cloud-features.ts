@@ -110,7 +110,7 @@ export const CONNECTOR_CLOUD_BOT_SHARES_FEATURE = 'bots.shares'
  *  holds for this machine. */
 export const CONNECTOR_SHARES_HELD_FEATURE = 'shares.held'
 
-/** Listed by this Orca, which names an existing teammate share from a repeat share_resolved's `name`;
+/** Listed by this Kairo, which names an existing teammate share from a repeat share_resolved's `name`;
  *  the cloud backfills names only to a machine that lists it. Its own constant, as the cloud's
  *  contract keeps it. */
 export const CONNECTOR_SHARE_NAMES_FEATURE = 'shareNames'

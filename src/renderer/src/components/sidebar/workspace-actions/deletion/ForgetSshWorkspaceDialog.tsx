@@ -204,7 +204,7 @@ export function ForgetSshWorkspaceDialog(): React.JSX.Element | null {
               : resolution.kind === 'wsl-offline'
                 ? t(
                     'components.sidebar.ForgetSshWorkspaceDialog.wslOfflineLine',
-                    '{{name}} has files in {{distro}}, which Orca no longer opens from Windows. Orca stops its terminals and forgets it, leaving every file where it is.',
+                    '{{name}} has files in {{distro}}, which Kairo no longer opens from Windows. Kairo stops its terminals and forgets it, leaving every file where it is.',
                     { name: displayName, distro: resolution.distro }
                   )
                 : resolution.kind !== 'saved'

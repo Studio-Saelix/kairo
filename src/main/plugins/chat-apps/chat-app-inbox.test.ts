@@ -40,13 +40,13 @@ type Sent = { session: string; text: string; delivery: { account: string; delive
 
 const world = chatAppTestWorld()
 
-/** What stays on the disk of the computer when Orca quits: its chats, links and receipts. */
+/** What stays on the disk of the computer when Kairo quits: its chats, links and receipts. */
 let db: OrchestrationDb
 let chats: InstanceType<typeof Database>
 let folder: Folder
 let bot: Bot
 let taken: Sent[]
-/** What Orca still has to send. */
+/** What Kairo still has to send. */
 let owed: JournalConnectorReplyRow[]
 /** Runs when a chat is handed a message; `save` writes it into the chat. */
 let onSend: (save: () => void) => Promise<void> | void
@@ -70,7 +70,7 @@ afterEach(() => {
   db.close()
 })
 
-/** The chat takes a message as it does in Orca. */
+/** The chat takes a message as it does in Kairo. */
 function saveInChat(sessionId: string, messageId: string, body: AgentJournalMessageItem) {
   chats
     .prepare(
@@ -307,7 +307,7 @@ it('answers a message once, also when it comes again after a restart', async () 
 })
 
 it.each(['not saved', 'saved', 'saved as its first', 'saved and answered'])(
-  'takes a message once when Orca is killed and the chat has it %s',
+  'takes a message once when Kairo is killed and the chat has it %s',
   async (when) => {
     await startOrca()
     if (when !== 'saved as its first') {

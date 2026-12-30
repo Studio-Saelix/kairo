@@ -17,7 +17,7 @@ const heron = {
   teamsCompanies: [{ companyId: COMPANY, state: 'installed' as const, since: 1 }]
 }
 
-it('offers what starts an automation in Teams only where Orca Cloud sends it', () => {
+it('offers what starts an automation in Teams only where Kairo Cloud sends it', () => {
   for (const hidden of [
     formatAutomationTriggerOptions(),
     formatAutomationTriggerOptions(undefined, { ...heron, teamsEvents: false })

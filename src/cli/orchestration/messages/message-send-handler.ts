@@ -49,7 +49,7 @@ import {
 
 const WORKER_DONE_RETRY_MS = 120_000
 const DUPLICATE_WITHOUT_MESSAGE_TEXT =
-  'An identical request was already made, so nothing new was sent. Orca has no message to show for it and cannot confirm the bot received it.'
+  'An identical request was already made, so nothing new was sent. Kairo has no message to show for it and cannot confirm the bot received it.'
 // Older hosts say this even when no message was stored.
 const UNCONFIRMED_RECEIPT_NEXT = /already has this request, so no second message was sent\.$/
 

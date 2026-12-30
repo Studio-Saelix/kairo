@@ -13,7 +13,7 @@ import type { ListAndDetailEffectsModel } from '../task-list/use-mobile-tasks-li
 import type { OpenProjectRow } from './use-open-project-row'
 import type { ProjectBoard } from './use-project-board'
 
-/** Opens the create workspace form for a board row, or says that its repository is not in Orca. */
+/** Opens the create workspace form for a board row, or says that its repository is not in Kairo. */
 export function useCreateWorkspaceFromProjectRow(
   screen: Pick<
     ListAndDetailEffectsModel & ProjectBoard & OpenProjectRow,
@@ -43,7 +43,7 @@ export function useCreateWorkspaceFromProjectRow(
         setError(
           translate(
             'tasks.projectBoard.addRepoBeforeCreateWorkspace',
-            'Add the project item repository to Orca before creating a workspace.'
+            'Add the project item repository to Kairo before creating a workspace.'
           )
         )
         return

@@ -52,7 +52,7 @@ export type NewWorktreeModalProps = {
   client: RpcClient | null
   /** The desktop's servers this phone can reach now; their repos are offered and created there. */
   serverClients?: ReadonlyMap<ExecutionHostId, RpcClient>
-  /** Which Orca each server is, so one the phone also pairs with isn't listed twice. */
+  /** Which Kairo each server is, so one the phone also pairs with isn't listed twice. */
   installationByServer?: ReadonlyMap<ExecutionHostId, string>
   hostId?: string
   /** The paired computer's capabilities: whether it takes new projects from the phone, and relays them. */

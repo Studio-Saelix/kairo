@@ -99,7 +99,7 @@ export function MobileWhoCanAskOwnerRow({
 }) {
   const t = useMobileTranslation()
   const owner = t('bots.settings.owner', 'Owner')
-  // A teammate sees the owner by their Orca name.
+  // A teammate sees the owner by their Kairo name.
   const known = bot.shareViewer ? null : account
   const name =
     known?.name || (bot.shareViewer ? bot.shareViewer.ownerName : t('bots.settings.you', 'You'))

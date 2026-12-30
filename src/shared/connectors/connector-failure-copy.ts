@@ -88,7 +88,7 @@ export function connectorRefusalSentence(
   }
   switch (refused.reason) {
     case 'agent_not_reachable':
-      return `Couldn’t reach the agent in Orca on ${OWNER}’s ${machineWord(platform)}.`
+      return `Couldn’t reach the agent in Kairo on ${OWNER}’s ${machineWord(platform)}.`
     case 'disk_full':
       return `The bot’s owner’s ${machineWord(platform)} is out of disk space.`
     default:

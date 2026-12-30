@@ -29,7 +29,7 @@ export const CODEX_COMMAND_IDENTITY_ENV_KEYS = [
 const CLEAR_SSH_MARKER_ARG = "shell_environment_policy.set.SSH_CONNECTION=''"
 // Managed homes own auth.json; force file store inside the isolate gate (-c opts out of shared daemon, which reads config.toml).
 const MANAGED_HOME_FILE_AUTH_STORE_ARG = 'cli_auth_credentials_store=file'
-// The marker names an Orca account home at any path; Orca also pins homes that use the user's own login, maybe from the system keychain.
+// The marker names a Kairo account home at any path; Kairo also pins homes that use the user's own login, maybe from the system keychain.
 const ACCOUNT_HOME_MARKER = '.orca-managed-home'
 
 // Skip apostrophes: TOML literals cannot hold them and Codex parse fallback may truncate paths; missing identity is safer than wrong identity.

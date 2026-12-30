@@ -77,7 +77,7 @@ export const AUTOMATION_RUN_FAILURE_COPY = {
   earlierRunQueued:
     'An earlier scheduled run was still waiting to start, so Kairo skipped this one.',
   mailSenderNotConfirmed:
-    "A new email matched this rule, but Orca could not confirm its sender from Gmail's checks, so it was skipped.",
+    "A new email matched this rule, but Kairo could not confirm its sender from Gmail's checks, so it was skipped.",
   sessionBusy: 'Session busy',
   precheckDidNotExit: 'Precheck did not exit within {{seconds}} s.',
   newWorkspaceDidNotStart: 'The new workspace and its agent did not start within {{seconds}} s.',

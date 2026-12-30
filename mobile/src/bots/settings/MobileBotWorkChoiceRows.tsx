@@ -15,7 +15,7 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 import { useMobileColors } from '../../theme/use-mobile-color-scheme'
 import type { SheetBot } from '../core/bot-sheet-operations'
 
-/** One row per choice; none for a host whose Orca doesn't keep them. */
+/** One row per choice; none for a host whose Kairo doesn't keep them. */
 export function useBotWorkChoiceRows(
   bot: SheetBot,
   locked: boolean,

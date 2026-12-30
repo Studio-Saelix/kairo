@@ -42,8 +42,8 @@ export function leftoverFilesAdvice(reason: string, cause: unknown, os?: string)
   ]
   return !data || !slot
     ? ' If a restart does not help, connect again in 5 minutes; if the lock is still unused, this message then says how to clear it.'
-    : ' If a restart does not help, Orca cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
-        'Check all of them, also paused ones. Only if none runs Orca on this folder, run this on the host and connect again: ' +
+    : ' If a restart does not help, Kairo cannot tell whether another computer or container still uses this home folder, for example on a network drive. ' +
+        'Check all of them, also paused ones. Only if none runs Kairo on this folder, run this on the host and connect again: ' +
         `rm -f ${files.map(quotePosixShellUnlessPlain).join(' ')}`
 }
 

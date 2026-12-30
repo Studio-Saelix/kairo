@@ -144,7 +144,7 @@ export function createGrokChat(
       startedAt = Date.now()
       rpc.notify('_x.ai/queue/changed', { sessionId, entries: [], runningPromptId: current })
     },
-    // Orca cancels the prompt itself before it sends the next one.
+    // Kairo cancels the prompt itself before it sends the next one.
     steer: () => false,
     closeTurn: (end: TurnEnd) => {
       tokens = grownContext(tokens, GROK_CONTEXT_WINDOW)
@@ -391,7 +391,7 @@ export function createGrokChat(
       const id = `call-${randomUUID()}`
       const facts = { toolCallId: id, _meta: toolMeta('exit_plan_mode', 'exit_plan') }
       update({ sessionUpdate: 'tool_call', title: 'exit_plan_mode', rawInput: {}, ...facts })
-      // Orca shows the plan and always answers that Grok should wait for the next message.
+      // Kairo shows the plan and always answers that Grok should wait for the next message.
       const { outcome } = await ask('_x.ai/exit_plan_mode', {
         toolCallId: id,
         planContent: markdown
@@ -437,7 +437,7 @@ export function createGrokChat(
         elapsed_ms: 0
       })
     },
-    // Orca shows nothing while Grok retries, so no action here offers it.
+    // Kairo shows nothing while Grok retries, so no action here offers it.
     retry: () => {},
     compact: () => ({
       end: () => {

@@ -135,7 +135,7 @@ export function isOneHeldBack(shown: Shown, { list, known }: Checked): boolean {
   )
 }
 
-/** That one runs an Orca too old to be listed. Both services have to say so. */
+/** That one runs a Kairo too old to be listed. Both services have to say so. */
 export function needsUpdate(shown: Shown, read: Checked): boolean {
   return read.known?.olderComputers === true && isOneHeldBack(shown, read)
 }

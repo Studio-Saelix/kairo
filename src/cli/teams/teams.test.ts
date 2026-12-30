@@ -159,7 +159,7 @@ it('is told to an assistant in Teams and to whoever asks for it by name, and sta
   expect(buildNonSlackChatAppLines('orca', ['discord']).join('\n')).not.toMatch(/teams/i)
   expect(formatGroupHelp(TEAMS_COMMAND_SPECS, ['teams'])).toContain('Post a new message')
   // Nor does another app's command send anybody there.
-  expect(wrongSourceRefusal('slack', REF)?.message).toMatch(/Run `orca bot connectors`/)
+  expect(wrongSourceRefusal('slack', REF)?.message).toMatch(/Run `kairo bot connectors`/)
   expect(TEAMS_COMMAND_SPECS.every(({ hidden }) => hidden)).toBe(true)
 })
 

@@ -161,7 +161,7 @@ export type WslMoveRefusal = {
   /** User-facing, for `connect_failed`. */
   message?: string
   blockers?: WslMoveBlocker[]
-  /** With `blockers`: they brought offline projects back for this run, as Orca won't try the move itself. */
+  /** With `blockers`: they brought offline projects back for this run, as Kairo won't try the move itself. */
   usableUntilRestart?: true
   /** With `wsl_move_manifest_too_large`; telemetry sends only this. */
   largestPart?: WslMoveManifestPart

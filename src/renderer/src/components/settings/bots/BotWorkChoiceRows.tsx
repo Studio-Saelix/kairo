@@ -81,7 +81,7 @@ export function BotWorkChoiceDefaultRows({
   )
 }
 
-/** One bot's own answers; none on a host whose Orca doesn't keep them. */
+/** One bot's own answers; none on a host whose Kairo doesn't keep them. */
 export function BotWorkChoiceRows({
   bot,
   update

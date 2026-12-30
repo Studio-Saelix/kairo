@@ -1,6 +1,6 @@
 # Native Chat Lab
 
-A dev build of Orca with simulated agents and a panel beside the chat that puts it in any state. The chat, its host code, journal, store and rendering are the real ones, so chat edits hot-reload as in `pnpm dev`. Use it to check a native chat change, or to show the user one. To screenshot a single component, use [component fixtures](../../../docs/agents-md-refs/component-fixtures.md) instead.
+A dev build of Kairo with simulated agents and a panel beside the chat that puts it in any state. The chat, its host code, journal, store and rendering are the real ones, so chat edits hot-reload as in `pnpm dev`. Use it to check a native chat change, or to show the user one. To screenshot a single component, use [component fixtures](../../../docs/agents-md-refs/component-fixtures.md) instead.
 
 ## Check your own change
 
@@ -68,7 +68,7 @@ Wrap calls in `Promise.all` to overlap them, and in `chat.instantly` to build hi
 
 ## How it works
 
-`launch/start-lab.mjs` starts the normal dev app with a temporary home and profile, and points Orca's agent commands at `agent/lab-agent-entry.ts`. That program speaks each agent's own protocol over stdio: Claude's stream-json, Codex's app-server and Grok's ACP. A Vite plugin in `launch/` adds the panel and relays its commands to the agent.
+`launch/start-lab.mjs` starts the normal dev app with a temporary home and profile, and points Kairo's agent commands at `agent/lab-agent-entry.ts`. That program speaks each agent's own protocol over stdio: Claude's stream-json, Codex's app-server and Grok's ACP. A Vite plugin in `launch/` adds the panel and relays its commands to the agent.
 
 If the chat supports a new provider event, encode it in the matching `agent/*-wire.ts`, copying a recorded frame rather than inventing one.
 

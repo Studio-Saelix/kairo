@@ -27,7 +27,7 @@ export type UpdateGlobalSettings = {
   agentCliAutoUpdateDefault?: AgentCliAutoUpdateDefault
 }
 
-/** For installed agent CLIs; Orca's own updates use `AutomaticUpdateMode`. */
+/** For installed agent CLIs; Kairo's own updates use `AutomaticUpdateMode`. */
 export type AgentCliUpdateMode = 'off' | 'remind' | 'auto'
 
 /** 'on' once an unset mode means auto-update; until then, when a new user's quiet first day ends. */

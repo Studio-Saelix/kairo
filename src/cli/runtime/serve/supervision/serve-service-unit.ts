@@ -160,7 +160,7 @@ export function systemdQuote(value: string): string {
     : escaped
 }
 
-export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = '# Managed by Orca (orca-serve.service) sha256='
+export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = '# Managed by Kairo (orca-serve.service) sha256='
 
 export type ExpectedStockSystemdUnit = {
   userDataPath: string
@@ -297,7 +297,7 @@ function isStockLegacyExecStart(value: string): boolean {
   return i === tokens.length
 }
 
-/** True only for an unmodified unit written by `orca serve service install` for this profile. */
+/** True only for an unmodified unit written by `kairo serve service install` for this profile. */
 export function isStockOrcaSystemdUnit(
   content: string,
   expected: ExpectedStockSystemdUnit
@@ -320,7 +320,7 @@ export function isStockOrcaSystemdUnit(
   const expect = (line: string): boolean => lines[i++] === line
   if (
     !expect('[Unit]') ||
-    !expect('Description=Orca server (orca serve --supervise)') ||
+    !expect('Description=Kairo server (kairo serve --supervise)') ||
     !expect('StartLimitIntervalSec=900') ||
     !expect('StartLimitBurst=5') ||
     !expect('') ||

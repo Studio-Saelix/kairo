@@ -4,7 +4,7 @@ import { createLinearClient } from '../requests/linear-sdk'
 import { listMcpIssues } from './mcp-issue-list'
 
 vi.mock('../accounts/linear-account-client', () => {
-  const workspace = { id: 'workspace-1', organizationName: 'Orca' }
+  const workspace = { id: 'workspace-1', organizationName: 'Kairo' }
   return {
     isAuthError: () => false,
     getStatus: async () => ({ workspaces: [workspace] }),

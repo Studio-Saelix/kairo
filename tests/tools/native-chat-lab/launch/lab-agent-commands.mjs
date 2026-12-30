@@ -2,7 +2,7 @@ import { chmodSync, mkdirSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const entry = path.resolve(import.meta.dirname, '../agent/lab-agent-entry.ts')
-// Answered by the wrapper itself: Orca gives a version check about a second.
+// Answered by the wrapper itself: Kairo gives a version check about a second.
 const VERSIONS = {
   claude: '2.1.326 (Claude Code)',
   codex: 'codex-cli 0.170.0',

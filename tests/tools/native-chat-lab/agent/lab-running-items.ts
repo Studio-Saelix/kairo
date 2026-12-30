@@ -38,7 +38,7 @@ export class LabRunningItems {
     this.#items.get(id)?.settle(outcome)
   }
 
-  /** Listed until it is answered, which only Orca or the turn's end can do. */
+  /** Listed until it is answered, which only Kairo or the turn's end can do. */
   async waitingOnUser<T>(label: string, asked: Promise<T>): Promise<T> {
     const id = `prompt-${crypto.randomUUID()}`
     this.#items.set(id, { id, kind: 'prompt', label, settle: () => {}, retime: () => {} })

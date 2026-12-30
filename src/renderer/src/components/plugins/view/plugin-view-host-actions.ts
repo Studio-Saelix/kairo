@@ -143,7 +143,7 @@ export function openWslHostWorkspace(
     })
   )
   if (activated === false) {
-    return fail(requestId, 'action_failed', 'Orca cannot open that workspace.')
+    return fail(requestId, 'action_failed', 'Kairo cannot open that workspace.')
   }
   useAppStore.getState().leaveStartPage()
   return { requestId, ok: true }

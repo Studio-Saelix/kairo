@@ -55,7 +55,7 @@ export function createOpenConflictReview(
               }
             : s.trackedConflictPathsByWorktree[worktreeId]
 
-        // Why: a file resolved and staged outside Orca has no conflict metadata but is still a review row.
+        // Why: a file resolved and staged outside Kairo has no conflict metadata but is still a review row.
         if (
           !conflict &&
           (entry.status === 'deleted' ||

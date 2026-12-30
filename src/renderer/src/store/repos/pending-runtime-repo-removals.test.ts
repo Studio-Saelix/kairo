@@ -79,7 +79,7 @@ describe('replayPendingRuntimeRepoRemovals', () => {
     vi.unstubAllGlobals()
   })
 
-  // Guards against starting a WSL distro Orca stopped idle: the user's click there was for something else.
+  // Guards against starting a WSL distro Kairo stopped idle: the user's click there was for something else.
   test.each(['wsl:ubuntu', 'relayed-wsl:paired-server:wsl%3AUbuntu'])(
     'keeps an owed removal for %s without asking it to wake',
     async (environmentId) => {

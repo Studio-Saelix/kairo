@@ -69,7 +69,7 @@ async function namingEachWhenNoneMoves(
 
 /**
  * A host still coming up (or a distro slow under load) drops its first call. One retry after a pause
- * beats sending the user to "Check again", or Orca's own move to wait until the user is away again.
+ * beats sending the user to "Check again", or Kairo's own move to wait until the user is away again.
  * Settling an earlier move is safe to repeat: it goes by what the journal and the host say by then.
  */
 async function previewRetryingTransientHost(

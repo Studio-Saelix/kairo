@@ -22,7 +22,7 @@ export { parseConnectorLinkUrl, type ConnectorLinkDeepLink, type ConnectorLinkSo
 /** `orca://bot/access-request?t=<token>`, the owner's "Review in Kairo" on a request for access to a bot. */
 export type BotAccessRequestDeepLink = { token: string }
 
-/** `orca://<slack|teams>/connect?p=<sealed>`, "Link Orca account" there: whom it was made for, which only the cloud reads. */
+/** `orca://<slack|teams>/connect?p=<sealed>`, "Link Kairo account" there: whom it was made for, which only the cloud reads. */
 export type AccountLinkDeepLink = { source: 'slack' | 'teams'; pressed: string }
 
 /** A pulled bot link: main focused its terminal, the renderer opens its chat, or it is gone. */

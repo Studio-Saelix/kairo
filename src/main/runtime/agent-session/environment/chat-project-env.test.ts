@@ -73,7 +73,7 @@ function startOrca(inherited?: string) {
   defaultAgyUnifiedLogin(process.env)
 }
 
-it('lets a project override a login default inherited by a child Orca process', () => {
+it('lets a project override a login default inherited by a child Kairo process', () => {
   startOrca('1')
   const base = { AGY_UNIFIED_LOGIN: process.env.AGY_UNIFIED_LOGIN ?? '' }
   const project = { AGY_UNIFIED_LOGIN: '0' }

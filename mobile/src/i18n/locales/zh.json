@@ -349,7 +349,7 @@
       "connecting": "正在连接…",
       "certificateChallengeExpired": "此证书审批已过期，请重试该页面以请求新的审批",
       "certificateChallengeChanged": "证书请求已更改，请重试该页面并查看新的警告",
-      "certificateProceedFailed": "Orca 无法批准此证书请求，请重试该页面后再试",
+      "certificateProceedFailed": "Kairo 无法批准此证书请求，请重试该页面后再试",
       "certificateChallengeUnavailable": "此证书请求已不可用，请重试该页面以重新请求",
       "thisAddress": "此地址",
       "cantReachHost": "无法访问 {{value0}}",
@@ -1189,7 +1189,7 @@
       "restoreFilesDescription": "撤销自该回合以来智能体和你手动对文件所做的更改。",
       "checkingSnapshot": "正在检查文件快照…",
       "filesRestoreFailedAfterRewind": "聊天已回退，但无法还原工作区文件。磁盘上的文件更改已保留。",
-      "filesKeptAfterRewind": "部分文件已保留，因为 Orca 无法判断它们在这条消息之前是否已存在。",
+      "filesKeptAfterRewind": "部分文件已保留，因为 Kairo 无法判断它们在这条消息之前是否已存在。",
       "filesPartlyRestored": "聊天已回溯，但 {{folder}} 中的文件可能只还原了一部分。原文件的备份已保留在 {{backupDir}} 中",
       "filesRestorePartialAfterRewind": "聊天已回退，但工作区文件还原及随后的回滚未能全部完成。原文件的备份已保留在磁盘上。"
     },
@@ -3712,10 +3712,10 @@
     },
     "launcher": {
       "draftLoadFailed": "无法加载草稿",
-      "taskUnconfirmed": "Orca 无法确认任务是否已发送。请先检查工作区，再决定是否重新发送。",
+      "taskUnconfirmed": "Kairo 无法确认任务是否已发送。请先检查工作区，再决定是否重新发送。",
       "draftSaveFailed": "无法保存草稿更改。再次发送前请先检查工作区。",
       "draftKept": "重新打开“新建工作区”即可查看草稿。",
-      "promptNeedsUpdate": "请更新那台电脑上的 Orca，以便在启动时发送任务。",
+      "promptNeedsUpdate": "请更新那台电脑上的 Kairo，以便在启动时发送任务。",
       "taskNotSent": "任务未发送。重新打开“新建工作区”即可查看草稿。",
       "newWorkspace": "新建工作区",
       "messageBot": "给 {{name}} 发消息",
@@ -3761,9 +3761,9 @@
       "start": "开始",
       "noProject": "没有项目",
       "noProjectNeedsNewerOrca": "不选项目直接开始需要更新的版本。",
-      "noProjectNeedsUpdate": "请更新 Orca",
+      "noProjectNeedsUpdate": "请更新 Kairo",
       "startWithoutProject": "不选项目直接开始",
-      "updateForNoProject": "请更新那台电脑上的 Orca，才能不选项目直接开始。"
+      "updateForNoProject": "请更新那台电脑上的 Kairo，才能不选项目直接开始。"
     }
   },
   "notifications": {
@@ -4330,7 +4330,7 @@
     },
     "failure": {
       "accountSwitchInProgress": "正在此主机上更改 {{agent}} 的设置。请在完成后重试",
-      "agentCommandNotRunnable": "设置 → 智能体中{{agent}}的“命令”必须以 Orca 能找到的程序开头。不支持变量、管道或其他 shell 语法；请在“环境”设置中配置变量。请修改或重置命令",
+      "agentCommandNotRunnable": "设置 → 智能体中{{agent}}的“命令”必须以 Kairo 能找到的程序开头。不支持变量、管道或其他 shell 语法；请在“环境”设置中配置变量。请修改或重置命令",
       "agentCommandFailed": "设置 → 智能体中{{agent}}的“命令”未能启动 {{agent}}：{{detail}}。请修改或重置命令",
       "antigravityAccountTypeUnsupported": "Antigravity 不支持所选的账户类型。请更新 Antigravity，或在设置中更改账户类型。",
       "antigravityCloudProjectMissing": "Google Agent Platform 需要一个 Google Cloud 项目。请运行 `gcloud config set project <id>`，或在设置中输入项目。",
@@ -4491,17 +4491,17 @@
       "agentSwitchFailed": "无法切换智能体，此聊天将继续使用 {{agent}}。",
       "startProgramMissing": "在运行此聊天的计算机上找不到所需的程序。",
       "startProgramMissingStep": "请检查 {{agent}} 能否在该计算机的终端中启动，然后重新发送你的消息。",
-      "startNotAllowed": "在运行此聊天的计算机上，Orca 没有权限运行某个程序或使用某个文件夹。",
+      "startNotAllowed": "在运行此聊天的计算机上，Kairo 没有权限运行某个程序或使用某个文件夹。",
       "startNotAllowedStep": "请检查该计算机上的权限，然后重新发送你的消息。",
-      "startStorageFull": "在运行此聊天的计算机上，Orca 没有剩余的存储空间。",
+      "startStorageFull": "在运行此聊天的计算机上，Kairo 没有剩余的存储空间。",
       "startStorageFullStep": "请释放一些空间，然后重新发送你的消息。",
-      "startFolderNotPrivate": "Orca 数据文件夹中的 {{folder}} 文件夹不是私有的。",
-      "startFolderNotPrivateStep": "请设置为仅运行 Orca 的用户拥有并可打开，然后重新发送你的消息。",
+      "startFolderNotPrivate": "Kairo 数据文件夹中的 {{folder}} 文件夹不是私有的。",
+      "startFolderNotPrivateStep": "请设置为仅运行 Kairo 的用户拥有并可打开，然后重新发送你的消息。",
       "startNoAnswer": "运行此聊天的计算机响应时间过长。",
       "startNoAnswerStep": "请检查它是否负载过重，然后重新发送你的消息。",
       "startNoAnswerHint": "如果是 Linux，可能是其用户服务 (systemd) 没有响应。",
-      "startServiceRestarted": "此聊天启动时，Orca 的后台服务重启了。",
-      "startServerLog": "更多信息请查看该计算机上 Orca 数据文件夹中的服务器日志 logs/orcad.trace.ndjson。",
+      "startServiceRestarted": "此聊天启动时，Kairo 的后台服务重启了。",
+      "startServerLog": "更多信息请查看该计算机上 Kairo 数据文件夹中的服务器日志 logs/orcad.trace.ndjson。",
       "mcpServerFailed": "无法连接到 {{server}} MCP 服务器。请重新连接或将其移除。",
       "codexSystemHomeMissing": "启动此聊天时，找不到 Codex 的系统默认文件夹。请在运行此聊天的电脑上打开终端，确保 HOME 与此聊天一致，并使用同一个受支持的 Codex 安装运行 `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`。等 Codex 创建 ~/.codex 后，停止该命令并重试聊天。",
       "conversationOpenElsewhere": "另一个 Codex 窗口、终端或聊天正在打开此对话。请先在那里关闭后再重试。",
@@ -7044,7 +7044,7 @@
       "botFolderMissing": "机器人的文件夹已不可用",
       "botPaused": "{{bot}} 已暂停，因此 Orca 跳过了这次运行",
       "earlierRunQueued": "之前的计划运行仍在等待启动，因此 Orca 跳过了这次运行。",
-      "mailSenderNotConfirmed": "有新邮件符合此规则，但 Orca 无法根据 Gmail 的检查结果确认发件人，因此已跳过。",
+      "mailSenderNotConfirmed": "有新邮件符合此规则，但 Kairo 无法根据 Gmail 的检查结果确认发件人，因此已跳过。",
       "sessionBusy": "会话繁忙",
       "precheckDidNotExit": "预检未在 {{seconds}} 秒内退出。",
       "newWorkspaceDidNotStart": "新工作区及其智能体未在 {{seconds}} 秒内启动。",
@@ -9124,7 +9124,7 @@
       "errors": {
         "signedOut": "要连接 {{service}}，请先让 {{host}} 登录 Orca Cloud",
         "accountChanged": "{{host}} 的 Orca 登录已变更。请重新开始",
-        "notRouted": "{{service}} 的页面必须在 {{host}} 上的 Orca 浏览器中打开。请重新连接 {{host}}，然后重新开始",
+        "notRouted": "{{service}} 的页面必须在 {{host}} 上的 Kairo 浏览器中打开。请重新连接 {{host}}，然后重新开始",
         "updateMobile": "请更新 Kairo Mobile 以从此手机连接 {{service}}。"
       }
     },
@@ -9226,9 +9226,9 @@
       "orca": {
         "only": "仅连接 {{name}}",
         "already": "{{workspace}} 的 Slack 已有 Kairo。请在 Slack 中点击“允许”以添加 {{name}}。",
-        "first": "请在 Slack 中批准 Orca 以添加 {{name}}。只需操作一次。",
-        "unopened": "请在 Slack 中批准 Orca 以添加 {{name}}。",
-        "declined": "Orca 未在 Slack 中获得批准。",
+        "first": "请在 Slack 中批准 Kairo 以添加 {{name}}。只需操作一次。",
+        "unopened": "请在 Slack 中批准 Kairo 以添加 {{name}}。",
+        "declined": "Kairo 未在 Slack 中获得批准。",
         "waitingDetail": "请在 Slack 中完成操作。如果需要管理员批准 Kairo，请在批准后返回此处。",
         "continue": "在 Slack 中继续",
         "adding": "正在将 {{name}} 添加到 Slack…",
@@ -9869,7 +9869,7 @@
       "account": "账户",
       "linkedAs": "已关联为",
       "defaultBot": "处理我的请求的默认 bot",
-      "opensOnHost": "将在 {{host}} 上的 Orca 浏览器中打开",
+      "opensOnHost": "将在 {{host}} 上的 Kairo 浏览器中打开",
       "signedInAs": "已以 {{who}} 身份登录",
       "continueOn": "在 {{host}} 上继续",
       "openSignInPage": "打开登录页面",
@@ -10759,7 +10759,7 @@
       "companyRule": "无法打开 {{name}}",
       "companyRuleDetail": "你的公司不允许从手机打开它。",
       "online": "在线",
-      "updateNeeded": "没看到电脑？\n请更新那台电脑的 Orca。"
+      "updateNeeded": "没看到电脑？\n请更新那台电脑的 Kairo。"
     }
   },
   "github": {

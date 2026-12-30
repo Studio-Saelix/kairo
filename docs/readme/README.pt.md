@@ -77,7 +77,7 @@ Entregue uma tarefa grande a um único agente. Ele divide o trabalho, inicia age
 
 ### Rode em qualquer lugar
 
-Pareie um servidor Orca remoto, trabalhe em qualquer host SSH ou dê a uma worktree sua própria VM na nuvem. Seus agentes continuam rodando quando o notebook entra em suspensão.
+Pareie um servidor Kairo remoto, trabalhe em qualquer host SSH ou dê a uma worktree sua própria VM na nuvem. Seus agentes continuam rodando quando o notebook entra em suspensão.
 
 [Docs →](https://orca.dev/docs/ways-to-run)
 
@@ -91,11 +91,11 @@ Pareie um servidor Orca remoto, trabalhe em qualquer host SSH ou dê a uma workt
 
 ### App móvel
 
-Pareie o Orca com o app móvel para ser avisado quando um agente precisar de você, responder no chat e manter o trabalho andando em qualquer uma das suas máquinas quando estiver longe da mesa.
+Pareie o Kairo com o app móvel para ser avisado quando um agente precisar de você, responder no chat e manter o trabalho andando em qualquer uma das suas máquinas quando estiver longe da mesa.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="No app móvel do Orca, uma notificação avisa que o Claude precisa de uma resposta. A pessoa abre a sessão e responde para que o agente abra o PR." width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/mobile"><picture><source srcset="../assets/readme-features/mobile-companion.webp" type="image/webp"><img src="../assets/readme-features/mobile-companion.poster.jpg" alt="No app móvel do Kairo, uma notificação avisa que o Claude precisa de uma resposta. A pessoa abre a sessão e responde para que o agente abra o PR." width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -145,13 +145,13 @@ Divida tarefas rapidamente em ambientes isolados, para que vários agentes traba
 
 ### Modo Design
 
-Clique em qualquer elemento no navegador do Orca para copiar o HTML, os estilos e o seletor, e cole tudo no chat do seu agente.
+Clique em qualquer elemento no navegador do Kairo para copiar o HTML, os estilos e o seletor, e cole tudo no chat do seu agente.
 
 [Docs →](https://orca.dev/docs/browser/design-mode)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Seleção de um botão no navegador do Orca e envio para o chat do agente" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/browser/design-mode"><picture><source srcset="../assets/readme-features/design-mode.webp" type="image/webp"><img src="../assets/readme-features/design-mode.poster.jpg" alt="Seleção de um botão no navegador do Kairo e envio para o chat do agente" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -165,7 +165,7 @@ Veja suas tarefas do GitHub, do Linear e do Jira em um só lugar e crie um espa�
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Issues do GitHub e do Linear no Orca, com um espaço de trabalho criado a partir de uma issue do Linear" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/review/linear"><picture><source srcset="../assets/readme-features/github-linear-tasks.webp" type="image/webp"><img src="../assets/readme-features/github-linear-tasks.poster.jpg" alt="Issues do GitHub e do Linear no Kairo, com um espaço de trabalho criado a partir de uma issue do Linear" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -173,13 +173,13 @@ Veja suas tarefas do GitHub, do Linear e do Jira em um só lugar e crie um espa�
 
 ### Orca CLI
 
-Tudo o que você pode fazer no Orca, seus agentes também podem: criar worktrees, iniciar workers, controlar o navegador e apps de desktop e agendar automações, tudo pela linha de comando.
+Tudo o que você pode fazer no Kairo, seus agentes também podem: criar worktrees, iniciar workers, controlar o navegador e apps de desktop e agendar automações, tudo pela linha de comando.
 
 [Docs →](https://orca.dev/docs/cli/overview)
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Um agente executando orca worktree create para iniciar um worker em uma nova worktree" width="100%" /></picture></a>
+  <a href="https://orca.dev/docs/cli/overview"><picture><source srcset="../assets/readme-features/orca-cli.webp" type="image/webp"><img src="../assets/readme-features/orca-cli.poster.jpg" alt="Um agente executando kairo worktree create para iniciar um worker em uma nova worktree" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -193,7 +193,7 @@ Temas, editores, linguagens e painéis da comunidade, instalados com um clique.
 
 </td>
 <td width="50%">
-  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Instalação do tema Orca Midnight a partir do catálogo de plugins" width="100%" /></picture></a>
+  <a href="https://orca.dev/plugins"><picture><source srcset="../assets/readme-features/plugins.webp" type="image/webp"><img src="../assets/readme-features/plugins.poster.jpg" alt="Instalação do tema Kairo Midnight a partir do catálogo de plugins" width="100%" /></picture></a>
 </td>
 </tr>
 <tr>
@@ -220,7 +220,7 @@ Coloque agentes, terminais, navegadores e diffs lado a lado em painéis dividido
 - **[Buscar tudo](https://orca.dev/docs/model/quick-open)**: um único atalho leva a qualquer espaço de trabalho ou aba em todos os repositórios e hosts.
 - **[Prévias ricas](https://orca.dev/docs/editing/viewers)**: abra imagens, PDFs e Markdown no próprio espaço de trabalho, ao lado do agente que os criou.
 - **[Emulador mobile](https://orca.dev/docs/cli/overview#mobile-emulator)**: rode um simulador de iOS ou um emulador de Android ao lado do seu agente e deixe que ele toque na tela, digite e confira o próprio trabalho.
-- **[Ditado](https://orca.dev/docs/settings#voice)**: pressione um atalho e fale. O Orca digita o que você disser no prompt do agente ou no terminal.
+- **[Ditado](https://orca.dev/docs/settings#voice)**: pressione um atalho e fale. O Kairo digita o que você disser no prompt do agente ou no terminal.
 - **[Uso e contas](https://orca.dev/docs/agents/usage-tracking)**: veja quanto dos limites dos seus agentes você já usou e quando eles são redefinidos, e troque de conta sem sair da atual.
 - **[Automações](https://orca.dev/docs/cli/automations)**: agende prompts para rodar em qualquer repositório: atualização noturna de dependências, triagem semanal, busca por testes instáveis.
 - **[Uso do Computador](https://orca.dev/docs/cli/computer-use)**: quando não há CLI nem API, os agentes podem ver e controlar apps de desktop e navegadores externos.
@@ -312,7 +312,7 @@ Conecte ao app desktop para monitorar e conduzir seus agentes pelo celular.
 
 - **Discord:** Entre na comunidade no **[Discord](https://discord.gg/fzjDKHxv8Q)**.
 - **Twitter / X:** Siga **[@orca_build](https://x.com/orca_build)** para atualizações e anúncios.
-- **WeChat:** [Entre na comunidade do Orca no WeChat](https://orca.dev/wechat). Se o grupo estiver cheio, tente de novo em 24 horas.
+- **WeChat:** [Entre na comunidade do Kairo no WeChat](https://orca.dev/wechat). Se o grupo estiver cheio, tente de novo em 24 horas.
 - **Feedback e ideias:** Lançamos rápido. Sentiu falta de algo? [Peça um novo recurso](https://github.com/stablyai/orca/issues).
 - **Privacidade:** Veja a [documentação de privacidade e telemetria](https://orca.dev/docs/telemetry) para saber quais dados anônimos de uso o Orca coleta e como desativar.
 - **Mostre apoio:** Dê uma [estrela](https://github.com/stablyai/orca) neste repositório para acompanhar nossos lançamentos diários.

@@ -40,7 +40,7 @@ export function GitHubAccountSection({
         title={t('bots.connect.linkedAs', 'Linked as')}
         subtitle={
           notInstalled
-            ? t('settings.bots.githubStatus.notInstalled', 'Orca not installed')
+            ? t('settings.bots.githubStatus.notInstalled', 'Kairo not installed')
             : undefined
         }
         value={`@${account.login}`}

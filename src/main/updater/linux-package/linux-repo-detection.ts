@@ -290,7 +290,7 @@ export function hasActiveRpmOrcaRepo(raw: string): boolean {
   return false
 }
 
-/** Live async detection of an enabled Orca APT or RPM repo without spawning package managers. */
+/** Live async detection of an enabled Kairo APT or RPM repo without spawning package managers. */
 export async function isLinuxRepoConfigured(
   packageType: LinuxRootPackageType,
   paths: LinuxRepoDetectionPaths = {}

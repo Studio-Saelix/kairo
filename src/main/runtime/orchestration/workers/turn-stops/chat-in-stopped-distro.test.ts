@@ -201,7 +201,7 @@ it('stops naming held mail as next to a client that read while the distro was as
 
 it.each([
   { found: 'after one failed list', sessionId: UNANSWERED },
-  { found: 'started outside Orca', sessionId: OUTSIDE }
+  { found: 'started outside Kairo', sessionId: OUTSIDE }
 ])('looks again by itself for a distro $found', async ({ found, sessionId }) => {
   const distro = found.replaceAll(' ', '-')
   const current = await chatIn(distro, sessionId)

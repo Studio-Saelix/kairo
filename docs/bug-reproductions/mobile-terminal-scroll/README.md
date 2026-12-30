@@ -161,7 +161,7 @@ The largest device fixture did not complete reliably. The byte-limit check there
 
 ## Native iOS simulator
 
-Both release pages ran inside the iOS Orca web shell. The test app supplied a synthetic bridge with 320 ms replies, an 80-message transcript and a 40-message opening window. A separate strip showed the chosen build, wheel reports and history reads. Those controls are absent from the shipping page.
+Both release pages ran inside the iOS Kairo web shell. The test app supplied a synthetic bridge with 320 ms replies, an 80-message transcript and a 40-message opening window. A separate strip showed the chosen build, wheel reports and history reads. Those controls are absent from the shipping page.
 
 | Same action in both builds                                        | Before                             | After                              |
 | ----------------------------------------------------------------- | ---------------------------------- | ---------------------------------- |

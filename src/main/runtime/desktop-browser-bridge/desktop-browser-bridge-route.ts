@@ -123,7 +123,7 @@ export async function routeDesktopBrowserBridgeRpc(options: {
   ) {
     throw new BrowserError(
       'invalid_argument',
-      '--on-this-device works only from the computer whose Orca desktop shows the tab. Drop it, or open the tab on the desktop.'
+      '--on-this-device works only from the computer whose Kairo desktop shows the tab. Drop it, or open the tab on the desktop.'
     )
   }
   // Every later command goes to the desktop, so a tab in this host's own browser would be unreachable.

@@ -290,7 +290,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
 
     // handle row separator
     if (!isLastRow) {
-      // Enable BCE. Orca: the break after the last row of the first screen already scrolls a row in.
+      // Enable BCE. Kairo: the break after the last row of the first screen already scrolls a row in.
       if (row - this._firstRow >= this._terminal.rows - 1) {
         this._buffer.getLine(this._cursorStyleRow)?.getCell(this._cursorStyleCol, this._backgroundCell);
       }
@@ -356,7 +356,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
         if (!isValid) {
           // force the wrap with magic
           // insert enough character to force the wrap
-          // Orca: the first filler must advance even after a trailing joiner.
+          // Kairo: the first filler must advance even after a trailing joiner.
           if (this._afterJoiner) {
             rowSeparator = `\u001b[${this._cursorStyle.isBlink() ? 5 : 25}m`;
             this._afterJoiner = false;
@@ -511,11 +511,11 @@ class StringSerializeHandler extends BaseSerializeHandler {
     const isZeroWidthText = width === 0 && cell.getCode() !== 0;
 
     if (width === 0 && !isZeroWidthText) {
-      // Orca: a gap and erase can overwrite the new margin when a saved layout reopens narrower.
+      // Kairo: a gap and erase can overwrite the new margin when a saved layout reopens narrower.
       if (this._savingLayout || (col > 0 && (line.getWidth?.(col - 1) ?? oldCell.getWidth()) > 1)) {
         return;
       }
-      // Orca: inserting inside a wide glyph can leave its trailer without a leading cell.
+      // Kairo: inserting inside a wide glyph can leave its trailer without a leading cell.
       blankClippedWideCell(cell);
     }
 
@@ -593,7 +593,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
       // PATCH(orca): styling alone leaves restored OSC 8 links looking live but unclickable.
       const link = this._setOscLink(materializeEmptyCell ? 0 : getOscLinkId(cell), cell, row);
       this._currentRow += link;
-      // Orca: reapplying blink separates adjacent cells without changing their style.
+      // Kairo: reapplying blink separates adjacent cells without changing their style.
       if (isZeroWidthText || (this._afterJoiner && !link)) {
         this._currentRow += `\u001b[${cell.isBlink() ? 5 : 25}m`;
       }
@@ -620,7 +620,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
       if (run) {
         return run.length - 1;
       }
-      // Orca: skip a verified wide trailer without loading it into a second cell.
+      // Kairo: skip a verified wide trailer without loading it into a second cell.
       if (width === 2 && line.getWidth?.(col + 1) === 0 && line.hasContent?.(col + 1) === 0) {
         return 1;
       }
@@ -782,7 +782,7 @@ class StringSerializeHandler extends BaseSerializeHandler {
       const cursorMoved = (realCursorRow !== this._lastCursorRow || realCursorCol !== this._lastCursorCol);
 
       const wrapCell = cursorMoved ? this._loadPendingWrapCell() : undefined;
-      // Orca: reopening an anonymous link splits off its last cell. Saved-layout fit probes need the original bytes.
+      // Kairo: reopening an anonymous link splits off its last cell. Saved-layout fit probes need the original bytes.
       if (!wrapCell || onBufferWrap || this._activeLinkStartRow > realCursorRow ||
           getOscLinkId(wrapCell) !== this._activeOscLinkId) {
         content += this._setOscLink(0);

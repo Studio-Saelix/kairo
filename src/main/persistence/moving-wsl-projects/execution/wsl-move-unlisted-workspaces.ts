@@ -73,7 +73,7 @@ function movedReposWithTabs(
   { plan, exported }: Pick<WslMovePrepared, 'plan' | 'exported'>
 ): MovedRepo[] {
   const catalog = deps.readCatalog()
-  // Only tabs of workspaces the sidebar would list: not one the user hid or removed from Orca.
+  // Only tabs of workspaces the sidebar would list: not one the user hid or removed from Kairo.
   const withTabs = new Set(
     Object.values(catalog.savedTabs).flatMap((byWorkspace) =>
       Object.entries(byWorkspace ?? {}).flatMap(([key, tabs]) =>

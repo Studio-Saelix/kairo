@@ -208,7 +208,7 @@ it.each<[string, Record<string, unknown>[], refused: boolean, chat?: string]>([
   ['the owner', [typed()], false],
   ['an Admin', [typed('ben')], false],
   ['someone it was shared with by hand', [typed('ana')], false],
-  ['someone without Orca who may ask in Slack', [slack('U_DANA')], false],
+  ['someone without Kairo who may ask in Slack', [slack('U_DANA')], false],
   ['a Member in Slack, by their linked login', [slack('U_LEA', 'lea')], true],
   ['an Admin with a Member who wrote while it ran', [typed('ben'), typed('lea')], false],
   [
@@ -216,7 +216,7 @@ it.each<[string, Record<string, unknown>[], refused: boolean, chat?: string]>([
     [{ typedBy: { by: 'device', deviceId: 'd-lea', own: false } }],
     false
   ],
-  ['a continue Orca sent for a Member', [{ origin: 'restart-continuation' }], false, RANGER_CHAT],
+  ['a continue Kairo sent for a Member', [{ origin: 'restart-continuation' }], false, RANGER_CHAT],
   ['a Member’s own automation', [{ automationRun: { home: 'lea' }, memorySource: 'x' }], true],
   ['an Admin in a Member’s chat', [typed('ben')], false, RANGER_CHAT],
   ['the owner in a Member’s chat', [typed()], false, RANGER_CHAT]
@@ -311,8 +311,8 @@ it('saves a Member’s automation as theirs in anyone’s chat, and leaves them 
 
 it.each<[string, Record<string, unknown>[], joined?: Record<string, unknown>]>([
   ['a Member joined the owner’s turn', [typed()], typed('lea')],
-  ['Orca continued a Member’s turn', [typed('lea'), { origin: 'restart-continuation' }]],
-  ['Orca continued it twice, and an Admin joined', [typed('lea'), {}, {}], typed('ben')]
+  ['Kairo continued a Member’s turn', [typed('lea'), { origin: 'restart-continuation' }]],
+  ['Kairo continued it twice, and an Admin joined', [typed('lea'), {}, {}], typed('ben')]
 ])('saves an automation as the Member’s when %s', async (_when, openers, joined) => {
   const turns = openers.flatMap((body, index) => [
     message(`u${index}`, body),
@@ -366,7 +366,7 @@ it('refuses two Members in one turn what it refuses one, and saves no automation
   expect((await withHome(RANGER_THREAD)).home).toBe('ben')
 })
 
-it('still asks who wants it after Orca continued a turn of somebody it can’t name twice', async () => {
+it('still asks who wants it after Kairo continued a turn of somebody it can’t name twice', async () => {
   journals[RANGER_THREAD] = [
     message('m1', { typedBy: { by: 'device', deviceId: 'd-x', own: false } }),
     message('m2', { origin: 'restart-continuation' })
@@ -376,7 +376,7 @@ it('still asks who wants it after Orca continued a turn of somebody it can’t n
   expect(said?.text).toContain('first ask who wants it')
 })
 
-it('keeps a Member’s rule when an Admin joins the turn Orca continued', async () => {
+it('keeps a Member’s rule when an Admin joins the turn Kairo continued', async () => {
   journals[RANGER_THREAD] = [message('m1', typed('lea'))]
   const goesOn = message('m2', { origin: 'restart-continuation' })
   const again = await lines.line(RANGER_THREAD, asMessage(goesOn.body), false)
@@ -408,7 +408,7 @@ it('tells the bot who writes once, holds a turn a Member joins to their rule, an
   expect(await says({ from: { agent: 'claude', orchestration: { message: 'other' } } })).toBeNull()
   expect(await says(typed())).toContain('from your owner')
   expect(await says(typed())).toBeNull()
-  // Outside Orca nobody but the writer is named.
+  // Outside Kairo nobody but the writer is named.
   const outside = await says(slack('U_LEA', 'lea'))
   expect(outside).toContain('a Member writes here')
   expect(outside).not.toContain('Ben')

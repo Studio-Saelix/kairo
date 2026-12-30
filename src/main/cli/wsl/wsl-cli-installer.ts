@@ -157,7 +157,7 @@ export class WslCliInstaller {
         : bridgeConflict
           ? `${ready.bridgePath} exists but is not managed by Kairo.`
           : currentTarget === ready.launcherPath
-            ? `${ready.commandPath} needs an update to work with this version of Orca.`
+            ? `${ready.commandPath} needs an update to work with this version of Kairo.`
             : `${ready.commandPath} points to a different Kairo launcher.`
     })
   }

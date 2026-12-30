@@ -96,7 +96,7 @@ async function rejoin(
   ) {
     return
   }
-  // An older Orca opened a second tab in the new workspace instead of moving this one.
+  // An older Kairo opened a second tab in the new workspace instead of moving this one.
   const opened = host.savedTabs()[recordIn]?.some((tab) => savedSessionId(tab) === sessionId)
   // Closing here would leave the chat only where no tab can go.
   if (opened && !host.takesTabs(recordIn)) {

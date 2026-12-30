@@ -94,7 +94,7 @@ function wslMoveChatBlockerTitle(
     : t('wslMove.blocker.chatWorking', 'A chat is working or waiting for an answer')
 }
 
-/** Waiting helps only while no terminal is one that Orca can never check. */
+/** Waiting helps only while no terminal is one that Kairo can never check. */
 function unverifiableHint(blocker: WslMoveBlocker, t: Translate): string {
   const toClose = wslMovePanesToClose(blocker).length
   // Resource Manager also lists other projects' terminals, so the text names whose to end.

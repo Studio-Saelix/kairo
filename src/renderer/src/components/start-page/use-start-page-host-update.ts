@@ -48,7 +48,7 @@ function refusesAsTooOld(entry: RuntimeEnvironmentStatus | undefined): boolean {
   return snapshot?.verification === 'blocked' && snapshot.blockedReason === 'incompatible'
 }
 
-/** A chat was asked for, and only the age of the host's Orca turns it into a terminal. */
+/** A chat was asked for, and only the age of the host's Kairo turns it into a terminal. */
 function tooOldForChat({
   agent,
   wantsChat,
@@ -81,7 +81,7 @@ type StartPageHostUpdateArgs = {
   hostCapabilities: readonly string[] | null | undefined
 }
 
-/** Says when the picked machine's Orca is too old for what the page would start, and updates it. */
+/** Says when the picked machine's Kairo is too old for what the page would start, and updates it. */
 export function useStartPageHostUpdate(args: StartPageHostUpdateArgs): StartPageHostUpdate | null {
   const { enabled, hostId } = args
   const host = enabled && hostId ? parseExecutionHostId(hostId) : null
@@ -169,7 +169,7 @@ async function runHostUpdate(
     )
   } catch {
     toast.error(
-      translate('startPage.hostUpdate.failed', "Couldn't update Orca on {{host}}", {
+      translate('startPage.hostUpdate.failed', "Couldn't update Kairo on {{host}}", {
         host: hostName
       })
     )

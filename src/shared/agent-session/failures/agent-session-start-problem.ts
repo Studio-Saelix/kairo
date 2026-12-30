@@ -11,16 +11,16 @@ const REASONS = [
 
 type AgentSessionStartProblemReason = (typeof REASONS)[number]
 
-/** Why Orca's background service started no agent. */
+/** Why Kairo's background service started no agent. */
 export type AgentSessionStartProblem = {
   reason: AgentSessionStartProblemReason
-  /** On `folderNotPrivate`: the folder, inside Orca's data folder. */
+  /** On `folderNotPrivate`: the folder, inside Kairo's data folder. */
   folder?: string
   /** The host is a server, whose log file holds more. */
   serverLog?: true
 }
 
-/** Only Orca's own folder names, so no path of the host's reaches a chat. */
+/** Only Kairo's own folder names, so no path of the host's reaches a chat. */
 export const START_PROBLEM_FOLDER = /^daemon\/(?:relay\/)?chat-relay(?:\/provider-processes)?$/
 
 /** `value` as a reader meets it; undefined when its reason is newer than this build. */

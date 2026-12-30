@@ -32,12 +32,12 @@ const enum Constants {
   MERGE_RETRY_LIMIT = 32
 }
 
-// Orca: a phrase is one Indic word with its punctuation and the space after it. Symbols such as | keep their cells.
+// Kairo: a phrase is one Indic word with its punctuation and the space after it. Symbols such as | keep their cells.
 const PHRASE_PUNCTUATION = /^[\p{P} ]/u;
-// Orca: blinking and concealed text get their own phrase, as a hidden glyph has no width to fit.
+// Kairo: blinking and concealed text get their own phrase, as a hidden glyph has no width to fit.
 const PHRASE_BLINK = 0x4000000;
 const PHRASE_CONCEALED = 0x10000000;
-// Orca: a default color means the theme background, or the theme foreground when inverse.
+// Kairo: a default color means the theme background, or the theme foreground when inverse.
 const PHRASE_INVERSE = 0x8000000;
 const PHRASE_COLOR_MASK = Attributes.CM_MASK | Attributes.RGB_MASK;
 
@@ -614,7 +614,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
           lineLength = x + 1;
         }
 
-        // Orca: an Indic phrase is placed cell by cell and then fitted to its cells as a whole. It ends
+        // Kairo: an Indic phrase is placed cell by cell and then fitted to its cells as a whole. It ends
         // after a space, so words stay on the cells that clicks and selections use. Other text, a new
         // background (also from a selection or search match), blinking or concealed text and the cursor
         // end it too.
@@ -651,7 +651,7 @@ export class WebglRenderer extends Disposable implements IRenderer {
           code |= COMBINED_CHAR_BIT_MASK;
         }
 
-        // Cache the results in the model. Orca: the bit mask keeps a moved glyph from being reused.
+        // Cache the results in the model. Kairo: the bit mask keeps a moved glyph from being reused.
         this._model.cells[i] = inPhrase ? code | COMBINED_CHAR_BIT_MASK : code;
         this._model.cells[i + RenderModelConstants.BG_OFFSET] = this._cellColorResolver.result.bg;
         this._model.cells[i + RenderModelConstants.FG_OFFSET] = this._cellColorResolver.result.fg;

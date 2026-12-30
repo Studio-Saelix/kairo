@@ -154,7 +154,7 @@ export async function installCustomAcpRegistryAgent(input: {
 }): Promise<AcpRegistryInstallResult> {
   const { registryId, distribution, dataDirectory, existingAgents, env } = input
   if (BUILT_IN_ACP_REGISTRY_AGENTS[registryId]) {
-    throw new Error(`${registryId} is already built in to Orca.`)
+    throw new Error(`${registryId} is already built in to Kairo.`)
   }
   const timeout = AbortSignal.timeout(INSTALL_TIMEOUT_MS)
   const signal = input.signal ? AbortSignal.any([input.signal, timeout]) : timeout
@@ -214,7 +214,7 @@ export async function installCustomAcpRegistryAgent(input: {
   const format = acpRegistryArchiveFormat(target.archive, { allowRawFile: true })
   if (!format) {
     throw new Error(
-      `${listing.name ?? registryId} uses an archive format Orca cannot unpack automatically. Install it directly and add it as a custom agent.`
+      `${listing.name ?? registryId} uses an archive format Kairo cannot unpack automatically. Install it directly and add it as a custom agent.`
     )
   }
   const label = listing.name?.trim() || registryId
@@ -225,7 +225,7 @@ export async function installCustomAcpRegistryAgent(input: {
   ])
   if (!sha256) {
     throw new Error(
-      `${label} ${listing.version} publishes no SHA-256 checksum, so Orca will not install it automatically.`
+      `${label} ${listing.version} publishes no SHA-256 checksum, so Kairo will not install it automatically.`
     )
   }
   const pin: ManagedRuntimePin = {
@@ -258,7 +258,7 @@ export async function installCustomAcpRegistryAgent(input: {
   return { agent, installedPath: installedExecutable }
 }
 
-/** Removes any Orca-managed binary files for a registry custom agent. */
+/** Removes any Kairo-managed binary files for a registry custom agent. */
 export async function removeCustomAcpRegistryRuntime(
   dataDirectory: string,
   registryId: string

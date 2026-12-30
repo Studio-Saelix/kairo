@@ -1,4 +1,4 @@
-// The one handoff a worker is started for, only when Orca's records make it certain: the item it is
+// The one handoff a worker is started for, only when Kairo's records make it certain: the item it is
 // started on or, for a start that names nothing, the turn that makes it. Anything else has no link, and
 // is not counted.
 import type { OrchestrationDb } from '../../../../../orchestration/db/orchestration-db'

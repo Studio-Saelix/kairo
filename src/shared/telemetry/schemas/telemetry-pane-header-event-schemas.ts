@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { lazyZodSchema } from '../../schema/lazy-zod-schema'
 import { HIDEABLE_PANE_HEADER_BUTTONS } from '../../workspace-layout/pane-header-buttons'
 
-/** What the pane was showing: the agent's terminal UI, or Orca's chat UI. */
+/** What the pane was showing: the agent's terminal UI, or Kairo's chat UI. */
 const surfaceSchema = lazyZodSchema(() => z.enum(['terminal', 'chat']))
 
 export const paneHeaderEventSchemas = {

@@ -14,7 +14,7 @@ function writeVersionIfRequested(argv: readonly string[]): boolean {
   }
   const version = readOrcaCliVersion()
   if (!version) {
-    process.stderr.write('Could not determine the Orca version for this build.\n')
+    process.stderr.write('Could not determine the Kairo version for this build.\n')
     process.exitCode = 1
     return true
   }

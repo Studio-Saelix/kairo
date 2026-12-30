@@ -49,7 +49,7 @@ export function categoryDescription(
         ? t('browser.import.cookiesHost', 'Imports into {{host}}', { host })
         : t('browser.import.cookieDescription', 'Site sign-ins and preferences')
     case 'history':
-      return t('browser.import.historyShared', 'Shared by all your Orca browser profiles')
+      return t('browser.import.historyShared', 'Shared by all your Kairo browser profiles')
     case 'extensions':
       return complete
         ? t('browser.import.extensions.fromStore', 'From the Chrome Web Store')

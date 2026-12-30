@@ -54,7 +54,7 @@ function capabilitiesIn(root, release, capabilities) {
   return capabilities.filter((_, index) => found.has(quoted[index]))
 }
 
-/** The release from which the oldest protocol still in use is accepted by the desktop app, Orca Web and the CLI. */
+/** The release from which the oldest protocol still in use is accepted by the desktop app, Kairo Web and the CLI. */
 function oldestAcceptedHost(root, constants, phoneConstants) {
   const protocol = Math.min(
     constants.MIN_COMPATIBLE_RUNTIME_SERVER_VERSION,
@@ -82,7 +82,7 @@ async function main(root, [requested]) {
     throw new Error(`No tag ${release} here. Fetch it: git fetch origin tag ${release} --no-tags`)
   }
   console.log(
-    `The oldest host the desktop app, Orca Web and the CLI accept today is ${oldest.release} (protocol ${oldest.protocol}). Phones have their own limit: mobile/src/transport/web-bundle/mobile-web-bundle-compat.ts.${requested ? ` If it were ${requested}:` : ''}`
+    `The oldest host the desktop app, Kairo Web and the CLI accept today is ${oldest.release} (protocol ${oldest.protocol}). Phones have their own limit: mobile/src/transport/web-bundle/mobile-web-bundle-compat.ts.${requested ? ` If it were ${requested}:` : ''}`
   )
 
   const all = [...constants.RUNTIME_CAPABILITIES]

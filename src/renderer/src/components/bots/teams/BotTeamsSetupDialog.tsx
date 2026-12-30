@@ -196,7 +196,7 @@ function TeamsSetupFlow({
   const tryAgain = t('bots.teams.setup.retry', 'Try again')
   const workAccount = t(
     'bots.teams.problem.signInNext',
-    'Use your work account. If you did, your admin may have limited Orca to certain people: ask them to add you.'
+    'Use your work account. If you did, your admin may have limited Kairo to certain people: ask them to add you.'
   )
 
   const saved = botTeamsCompanies(bot).find((entry) => entry.companyId === companyId)
@@ -361,7 +361,7 @@ export function BotTeamsSetupDialog({
   const aside = useSetupStepAside()
   const { hostId } = bot
   const waiting = useConnectorConnect(hostId, 'teams', TRIP).status === 'waiting'
-  // An "Open Orca" return lands here.
+  // An "Open Kairo" return lands here.
   useConnectorSetupOpen('teams', true)
   // Closed or replaced by another assistant's, it stops listening for a sign-in still in the browser.
   useEffect(() => () => cancelConnectorConnect(hostId, 'teams', TRIP), [hostId])

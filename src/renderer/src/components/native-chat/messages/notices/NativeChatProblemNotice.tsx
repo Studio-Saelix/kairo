@@ -24,7 +24,7 @@ type ProblemNoticeProps = {
   plain: React.ReactNode
 }
 
-/** A notice that leads with the plain cause when Orca knows it; the raw report then moves to Details. */
+/** A notice that leads with the plain cause when Kairo knows it; the raw report then moves to Details. */
 export function NativeChatProblemNotice({
   block,
   agentName,

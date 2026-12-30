@@ -143,7 +143,7 @@ describe('SelectionModel', () => {
       model.selectionStartLength = 160;
       assert.deepEqual(model.finalSelectionEnd, [80, 1]);
     });
-    // Orca: triple-clicking a wrapped line and dragging slightly on its first row must not add a trailing EOL.
+    // Kairo: triple-clicking a wrapped line and dragging slightly on its first row must not add a trailing EOL.
     it('keeps a wrapped line at the right edge after a triple-click drag', () => {
       model.selectionStart = [0, 0];
       model.selectionStartLength = 160;

@@ -103,7 +103,7 @@ describe('PluginWorkerManager', () => {
   })
 
   // Changed files must stay visible as an error, not loop behind "Restarting".
-  it('stops at once and keeps the reason when Orca refuses the files of a connection holder', async () => {
+  it('stops at once and keeps the reason when Kairo refuses the files of a connection holder', async () => {
     const { manager, started } = createManager()
     const verifyBeforeSpawn = vi.fn(async () => {
       throw new PluginWorkerRefusedError('failed integrity verification')

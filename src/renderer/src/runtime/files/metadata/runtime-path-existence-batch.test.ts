@@ -45,7 +45,7 @@ it('keeps interleaved workspace and scratch results when scratch roots fail', as
           ok: false,
           error: {
             code: 'runtime_timeout',
-            message: 'Timed out waiting for the remote Orca runtime to respond.'
+            message: 'Timed out waiting for the remote Kairo runtime to respond.'
           },
           _meta
         }

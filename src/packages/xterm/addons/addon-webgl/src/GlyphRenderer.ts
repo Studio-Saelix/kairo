@@ -137,7 +137,7 @@ export class GlyphRenderer extends Disposable {
   private _gapEnd = 0;
   private _uploadedLength = 0;
   #staging = new UploadStaging(0);
-  // Orca: vertex index, room, advance and room if a space of each glyph in the current Indic phrase.
+  // Kairo: vertex index, room, advance and room if a space of each glyph in the current Indic phrase.
   private readonly _phrase: number[] = [];
   private readonly _vertices: IVertices = {
     count: 0,
@@ -305,13 +305,13 @@ export class GlyphRenderer extends Disposable {
     this._updateCell(this._vertices.attributes, x, y, code, bg, fg, ext, chars, width, lastBg);
   }
 
-  // Orca: add the glyph that updateCell just placed to the current Indic phrase.
+  // Kairo: add the glyph that updateCell just placed to the current Indic phrase.
   public addToPhrase(x: number, y: number, width: number, isSpace: boolean): void {
     const room = width * this._dimensions.device.cell.width;
     this._phrase.push((y * this._terminal.cols + x) * Constants.INDICES_PER_CELL, room, $glyph?.advance ?? room, isSpace ? room : 0);
   }
 
-  // Orca: set the phrase's glyphs side by side. One that needs more than its cells is narrowed
+  // Kairo: set the phrase's glyphs side by side. One that needs more than its cells is narrowed
   // evenly, and one that needs less leaves the rest to its space, or empty at its end if it has none.
   public fitPhrase(): void {
     const phrase = this._phrase;
@@ -395,7 +395,7 @@ export class GlyphRenderer extends Disposable {
     // a_cellpos only changes on resize
 
     // Reduce scale horizontally for wide glyphs printed in cells that would overlap with the
-    // following cell (ie. the width is not 2). Orca: fitPhrase narrows Indic glyphs instead.
+    // following cell (ie. the width is not 2). Kairo: fitPhrase narrows Indic glyphs instead.
     if ($glyph.advance === undefined && this._optionsService.rawOptions.rescaleOverlappingGlyphs) {
       if (allowRescaling(code, width, $glyph.size.x, this._dimensions.device.cell.width, this._dimensions.device.char.left - $glyph.offset.x)) {
         array[$i + 2] = (this._dimensions.device.cell.width - 1) / this._dimensions.device.canvas.width; // - 1 to improve readability

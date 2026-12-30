@@ -120,7 +120,7 @@ const EXECUTION_DESCRIPTIONS: Record<PluginExecutionProfile, string> = {
 
 // Why it names files and logins: a person reads this before a plugin gets their chat account.
 const CHAT_APP_DESCRIPTION =
-  'It can read your files, use your saved logins, SSH keys and the network, run other programs, and control Orca, including your terminals and agents. Can read and write in your chat app as you, and give your bots orders and approvals in your name.'
+  'It can read your files, use your saved logins, SSH keys and the network, run other programs, and control Kairo, including your terminals and agents. Can read and write in your chat app as you, and give your bots orders and approvals in your name.'
 
 /** Content-only plugins never need the flag; main decides this from the verified manifest. */
 export function pluginNeedsCliApproval(manifest: PluginManifest): boolean {

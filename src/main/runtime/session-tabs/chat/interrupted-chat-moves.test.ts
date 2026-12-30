@@ -173,7 +173,7 @@ describe('a chat move that stops partway', () => {
     expect(placesOf(rig).record).toBe('to')
   })
 
-  it('closes the tab left behind when an older Orca opened a second one', async () => {
+  it('closes the tab left behind when an older Kairo opened a second one', async () => {
     const rig = await chatRig({ record: 'to', tabs: { from: OTHER_TAB, to: TAB } })
     expect(placesOf(rig).tabs).toEqual(['from', 'to'])
 

@@ -139,10 +139,10 @@ export function resultPlaceLookup(
   }
 }
 
-/** What the list needs of Orca Cloud. */
+/** What the list needs of Kairo Cloud. */
 export type ResultPlacesCloud = Pick<ConnectorCloud, 'call' | 'cloudFeatures' | 'withConnection'>
 
-/** Where a bot's results can go, for its owner to pick from. With `query`, only what Orca Cloud finds by it:
+/** Where a bot's results can go, for its owner to pick from. With `query`, only what Kairo Cloud finds by it:
  *  the whole list has every other app's. Whether the saved place still works is asked by itself. */
 export async function botResultPlaces(
   runtime: LocalChatActionRuntime,
@@ -151,7 +151,7 @@ export async function botResultPlaces(
   { query, saved }: { query?: string; saved?: string }
 ): Promise<BotResultPlaces> {
   const connected = botResultApps(bot)
-  // Orca Cloud lists no Teams channels yet.
+  // Kairo Cloud lists no Teams channels yet.
   const apps = connected.filter((app) => app !== 'teams')
   const inCloud = apps.filter((app) => !isLocalChatAppSource(app))
   const savedApp = saved ? resultRefSource(saved) : null
@@ -274,16 +274,16 @@ function notAPlaceOf(bot: Bot, source: keyof typeof CONNECTOR_SOURCE_NAMES): str
 function assertAskersMayChoose(app: ChatAppSource, askers: PlaceAskers | undefined, seen: boolean) {
   if (askers && !seen) {
     throw new Error(
-      `Orca can't tell that whoever asks for this is in that place in ${CONNECTOR_SOURCE_NAMES[app]}, so nothing was saved. The bot's owner can choose it.`
+      `Kairo can't tell that whoever asks for this is in that place in ${CONNECTOR_SOURCE_NAMES[app]}, so nothing was saved. The bot's owner can choose it.`
     )
   }
 }
 
-/** Why Orca Cloud can't post results in this app, once it has said what it takes. */
+/** Why Kairo Cloud can't post results in this app, once it has said what it takes. */
 function notTakenByCloud(app: ChatAppSource, features: ReadonlySet<string>): string | null {
   const { label, resultsFeature } = CHAT_APPS[app]
   return resultsFeature && !features.has(resultsFeature)
-    ? `Results can't go to a channel in ${label} yet: this computer's Orca Cloud doesn't support it.`
+    ? `Results can't go to a channel in ${label} yet: this computer's Kairo Cloud doesn't support it.`
     : null
 }
 
@@ -301,7 +301,7 @@ async function cloudPlace(
   }
   if (!features || !resolve) {
     throw new Error(
-      "This computer's Orca Cloud can't look that up now. Try again once it's connected."
+      "This computer's Kairo Cloud can't look that up now. Try again once it's connected."
     )
   }
   assertAskersMayChoose(app, askers, false)
@@ -336,13 +336,13 @@ async function localPlace(
 }
 
 /** Posts a run's result in an app on this computer, through the saved outbox: one postId posts once, also
- *  when a restart delivers the run again. Null: Orca Cloud posts it, or says itself why not. */
+ *  when a restart delivers the run again. Null: Kairo Cloud posts it, or says itself why not. */
 export async function postToLocalResultPlace(
   runtime: PostToOwnerRuntime,
   bot: Bot,
   place: ChannelResult,
   post: { postId: string; text: string; sessionId: string },
-  /** What Orca Cloud takes, once it has said so: null when it doesn't, undefined when signed out. */
+  /** What Kairo Cloud takes, once it has said so: null when it doesn't, undefined when signed out. */
   cloudTakes: () => Promise<ReadonlySet<string> | null | undefined>
 ): Promise<{ error?: string } | null> {
   const app = resultPlaceApp(place)

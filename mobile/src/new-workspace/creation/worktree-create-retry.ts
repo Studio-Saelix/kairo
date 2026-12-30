@@ -319,7 +319,7 @@ function readCreateResult(
     unconfirmed &&
       translate(
         'newWorkspace.launcher.taskUnconfirmed',
-        'Orca couldn’t confirm the task was sent. Check the workspace before sending it again.'
+        'Kairo couldn’t confirm the task was sent. Check the workspace before sending it again.'
       ),
     notice
   ]

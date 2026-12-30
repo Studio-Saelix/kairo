@@ -1189,7 +1189,7 @@
       "restoreFilesDescription": "復原自此回合起的所有檔案變更，包括代理程式和你手動所做的編輯。",
       "checkingSnapshot": "正在檢查檔案快照...",
       "filesRestoreFailedAfterRewind": "聊天已回溯，但無法還原工作區檔案。磁碟上的檔案變更已保留。",
-      "filesKeptAfterRewind": "部分檔案已保留，因為 Orca 無法判斷它們在這則訊息之前是否已存在。",
+      "filesKeptAfterRewind": "部分檔案已保留，因為 Kairo 無法判斷它們在這則訊息之前是否已存在。",
       "filesPartlyRestored": "聊天已回溯，但 {{folder}} 中的檔案可能只還原了一部分。回溯前的檔案已備份在 {{backupDir}}。",
       "filesRestorePartialAfterRewind": "聊天已回溯，但工作區檔案未能完整還原，也未能完全回到回溯前的狀態。磁碟上已保留回溯前的檔案備份。"
     },
@@ -3712,10 +3712,10 @@
     },
     "launcher": {
       "draftLoadFailed": "無法載入草稿",
-      "taskUnconfirmed": "Orca 無法確認任務是否已傳送。請先檢查工作區，再決定是否重新傳送。",
+      "taskUnconfirmed": "Kairo 無法確認任務是否已傳送。請先檢查工作區，再決定是否重新傳送。",
       "draftSaveFailed": "無法儲存草稿變更。再次傳送前請先檢查工作區。",
       "draftKept": "重新開啟「新工作區」即可查看草稿。",
-      "promptNeedsUpdate": "請更新該電腦上的 Orca，以便在啟動時傳送任務。",
+      "promptNeedsUpdate": "請更新該電腦上的 Kairo，以便在啟動時傳送任務。",
       "taskNotSent": "任務未傳送。重新開啟「新工作區」即可查看草稿。",
       "newWorkspace": "新工作區",
       "messageBot": "傳訊息給 {{name}}",
@@ -3761,9 +3761,9 @@
       "start": "開始",
       "noProject": "沒有專案",
       "noProjectNeedsNewerOrca": "不選專案直接開始需要較新的版本。",
-      "noProjectNeedsUpdate": "請更新 Orca",
+      "noProjectNeedsUpdate": "請更新 Kairo",
       "startWithoutProject": "不選專案直接開始",
-      "updateForNoProject": "請更新那台電腦上的 Orca，才能不選專案直接開始。"
+      "updateForNoProject": "請更新那台電腦上的 Kairo，才能不選專案直接開始。"
     }
   },
   "notifications": {
@@ -4336,7 +4336,7 @@
       "forkOriginalLatestOnly": "{{agent}} 只能從原始聊天的最新回覆建立分支。請開啟該聊天，待最新回覆完成後再從中建立分支。",
       "forkOriginalLatestOnlyNamed": "{{agent}} 只能從「{{detail}}」的最新回覆建立分支。請開啟該聊天，待最新回覆完成後再從中建立分支。",
       "accountSwitchInProgress": "{{agent}} 在此主機上的設定正在變更。請在完成後重試。",
-      "agentCommandNotRunnable": "{{agent}} 在「設定 → 代理程式」中的命令必須以 Orca 能找到的程式開頭。不支援變數、管線和其他 shell 語法；變數請使用「環境」設定。請修改或重設。",
+      "agentCommandNotRunnable": "{{agent}} 在「設定 → 代理程式」中的命令必須以 Kairo 能找到的程式開頭。不支援變數、管線和其他 shell 語法；變數請使用「環境」設定。請修改或重設。",
       "agentCommandFailed": "{{agent}} 在「設定 → 代理程式」中的命令未能啟動 {{agent}}：{{detail}}。請修改或重設。",
       "antigravityAccountTypeUnsupported": "Antigravity 不支援所選的帳戶類型。請更新 Antigravity，或在「設定」中變更帳戶類型。",
       "antigravityCloudProjectMissing": "Google Agent Platform 需要 Google Cloud 專案。請執行 `gcloud config set project <id>`，或在「設定」中輸入專案。",
@@ -4491,17 +4491,17 @@
       "agentSwitchFailed": "無法切換代理程式，此聊天會維持使用 {{agent}}。",
       "startProgramMissing": "在執行此聊天的電腦上找不到所需的程式。",
       "startProgramMissingStep": "請檢查 {{agent}} 能否在該電腦的終端機中啟動，然後重新傳送你的訊息。",
-      "startNotAllowed": "在執行此聊天的電腦上，Orca 沒有權限執行某個程式或使用某個資料夾。",
+      "startNotAllowed": "在執行此聊天的電腦上，Kairo 沒有權限執行某個程式或使用某個資料夾。",
       "startNotAllowedStep": "請檢查該電腦上的權限，然後重新傳送你的訊息。",
-      "startStorageFull": "在執行此聊天的電腦上，Orca 沒有剩餘的儲存空間。",
+      "startStorageFull": "在執行此聊天的電腦上，Kairo 沒有剩餘的儲存空間。",
       "startStorageFullStep": "請釋出一些空間，然後重新傳送你的訊息。",
-      "startFolderNotPrivate": "Orca 資料目錄中的 {{folder}} 資料夾不是私人的。",
-      "startFolderNotPrivateStep": "請設定為僅執行 Orca 的使用者擁有並可開啟，然後重新傳送你的訊息。",
+      "startFolderNotPrivate": "Kairo 資料目錄中的 {{folder}} 資料夾不是私人的。",
+      "startFolderNotPrivateStep": "請設定為僅執行 Kairo 的使用者擁有並可開啟，然後重新傳送你的訊息。",
       "startNoAnswer": "執行此聊天的電腦回應時間過長。",
       "startNoAnswerStep": "請檢查它是否負載過高，然後重新傳送你的訊息。",
       "startNoAnswerHint": "如果是 Linux，可能是其使用者服務 (systemd) 沒有回應。",
-      "startServiceRestarted": "此聊天啟動時，Orca 的背景服務重新啟動了。",
-      "startServerLog": "更多資訊請查看該電腦上 Orca 資料目錄中的伺服器記錄 logs/orcad.trace.ndjson。",
+      "startServiceRestarted": "此聊天啟動時，Kairo 的背景服務重新啟動了。",
+      "startServerLog": "更多資訊請查看該電腦上 Kairo 資料目錄中的伺服器記錄 logs/orcad.trace.ndjson。",
       "mcpServerFailed": "{{server}} MCP 伺服器連線失敗。請重新連線或將其移除。",
       "codexSystemHomeMissing": "此聊天嘗試啟動時，找不到 Codex 的「系統預設」資料夾。請在執行此聊天的電腦上，開啟與此聊天使用相同 HOME 的終端機，並使用此聊天所用且受支援的 Codex 執行 `cd \"$HOME\" && env -u CODEX_HOME -u CODEX_SQLITE_HOME codex app-server`。待 Codex 建立 ~/.codex 後，停止該指令，再重試此聊天。",
       "conversationOpenElsewhere": "另一個 Codex 視窗、終端機或聊天已開啟此對話。請先在該處關閉，然後再試一次。",
@@ -7044,7 +7044,7 @@
       "botFolderMissing": "bot 的資料夾已無法使用。",
       "botPaused": "{{bot}} 已暫停，因此 Orca 略過了這次執行。",
       "earlierRunQueued": "先前的排程執行仍在等待啟動，因此 Orca 略過了這次執行。",
-      "mailSenderNotConfirmed": "有新郵件符合此規則，但 Orca 無法根據 Gmail 的檢查結果確認寄件者，因此已略過。",
+      "mailSenderNotConfirmed": "有新郵件符合此規則，但 Kairo 無法根據 Gmail 的檢查結果確認寄件者，因此已略過。",
       "sessionBusy": "工作階段忙碌中",
       "precheckDidNotExit": "預檢未在 {{seconds}} 秒內結束。",
       "newWorkspaceDidNotStart": "新工作區及其代理程式未在 {{seconds}} 秒內啟動。",
@@ -9272,9 +9272,9 @@
       "orca": {
         "only": "只連接 {{name}}",
         "already": "{{workspace}} 的 Slack 已有 Kairo。請在 Slack 中按「允許」以加入 {{name}}。",
-        "first": "請在 Slack 中核准 Orca 以加入 {{name}}。只需操作一次。",
-        "unopened": "請在 Slack 中核准 Orca 以加入 {{name}}。",
-        "declined": "Orca 未在 Slack 中獲得核准。",
+        "first": "請在 Slack 中核准 Kairo 以加入 {{name}}。只需操作一次。",
+        "unopened": "請在 Slack 中核准 Kairo 以加入 {{name}}。",
+        "declined": "Kairo 未在 Slack 中獲得核准。",
         "waitingDetail": "請在 Slack 中完成設定。如果需要管理員核准 Kairo，請在核准後返回此處。",
         "continue": "在 Slack 中繼續",
         "adding": "正在將 {{name}} 加入 Slack…",
@@ -10759,7 +10759,7 @@
       "companyRule": "無法開啟 {{name}}",
       "companyRuleDetail": "你的公司不允許從手機開啟它。",
       "online": "線上",
-      "updateNeeded": "沒看到電腦？\n請更新那台電腦的 Orca。"
+      "updateNeeded": "沒看到電腦？\n請更新那台電腦的 Kairo。"
     }
   },
   "github": {

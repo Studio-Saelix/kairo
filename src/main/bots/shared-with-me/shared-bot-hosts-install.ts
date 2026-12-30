@@ -1,4 +1,4 @@
-// What keeps the agents shared with this host's Orca account, with or without a window: the desktop's
+// What keeps the agents shared with this host's Kairo account, with or without a window: the desktop's
 // handlers (ipc/shared-bot-hosts.ts) and a server (server-shared-bot-hosts.ts) both start it from here.
 import type { SharedBotHostsState } from '#shared/bots/shared-with-me/shared-bot-hosts'
 import { setSharedHosts } from '#shared/remote-runtime/pairing/shared-host-keys'

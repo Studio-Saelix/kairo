@@ -90,7 +90,7 @@ export const PLUGIN_CONTRIBUTION_POINTS = [
 
 export type PluginContributionPoint = (typeof PLUGIN_CONTRIBUTION_POINTS)[number]
 
-/** The points this Orca reads: all but those behind a switch that is off. */
+/** The points this Kairo reads: all but those behind a switch that is off. */
 export const PLUGIN_READABLE_CONTRIBUTION_POINTS = PLUGIN_CONTRIBUTION_POINTS.filter(
   (point) => point !== 'chatApps' || PLUGIN_CHAT_APPS_ENABLED
 )
@@ -260,7 +260,7 @@ export const pluginContributesFields = {
 } satisfies Record<Exclude<PluginContributionPoint, 'chatApps'>, z.ZodType>
 
 const chatAppsField = () => ({
-  // Why no empty list: an older Orca refuses the key even then, and the floor skips empty lists.
+  // Why no empty list: an older Kairo refuses the key even then, and the floor skips empty lists.
   chatApps: z
     .array(pluginChatAppContributionSchema)
     .min(1)

@@ -49,7 +49,7 @@ type BotSessionLaunch = Pick<
   instructionsEachStart: boolean
   /** Connected iMessage bot id on this host, if paired. */
   imessageBotId?: string | null
-  /** Whether Orca Cloud lists Teams for this host's account. */
+  /** Whether Kairo Cloud lists Teams for this host's account. */
   cloudHasTeams?: boolean
 }
 

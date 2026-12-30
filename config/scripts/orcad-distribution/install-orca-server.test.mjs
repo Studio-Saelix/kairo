@@ -237,7 +237,7 @@ describe('install-orca-server.sh', () => {
 
       const res1 = await runWithDir('v1.2.3', dirWithVersions)
       expect(res1.status).not.toBe(0)
-      expect(res1.stderr).toMatch(/not a recognized Orca Server installation/i)
+      expect(res1.stderr).toMatch(/not a recognized Kairo Server installation/i)
       expect(readFileSync(userFile, 'utf8')).toBe('keep-me\n')
       expect(modeOf(dirWithVersions)).toBe(0o755)
       expect(modeOf(join(dirWithVersions, 'versions'))).toBe(0o755)
@@ -322,7 +322,7 @@ describe('install-orca-server.sh', () => {
       rmSync(foreignFile)
       const collision = await runNested('./dedicated/current/bin')
       expect(collision.status).not.toBe(0)
-      expect(collision.stderr).toMatch(/managed Orca Server path/i)
+      expect(collision.stderr).toMatch(/managed Kairo Server path/i)
     }
   )
 

@@ -140,7 +140,7 @@ function commandFailureTail(stderr: string, stdout: string): string {
   return raw.length > 600 ? `…${raw.slice(-600)}` : raw
 }
 
-/** Installs a pinned Official ACP Registry npm or uv package into an isolated Orca-managed folder. */
+/** Installs a pinned Official ACP Registry npm or uv package into an isolated Kairo-managed folder. */
 export async function installManagedAcpRegistryPackage(input: {
   registryId: string
   version: string

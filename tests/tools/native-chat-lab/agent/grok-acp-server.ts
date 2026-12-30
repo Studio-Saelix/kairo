@@ -1,4 +1,4 @@
-// `grok agent stdio`: answers what Orca asks of the process and hands its conversation to a wire.
+// `grok agent stdio`: answers what Kairo asks of the process and hands its conversation to a wire.
 import { randomUUID } from 'node:crypto'
 import { createGrokChat, GROK_CONTEXT_WINDOW, GROK_MODEL, type GrokChat } from './grok-wire.ts'
 import { asText, type JsonObject } from './json-lines.ts'
@@ -34,7 +34,7 @@ export function runGrok({ workspace, scratch, openChat }: LabProgram): void {
   const chatId = process.env.ORCA_AGENT_SESSION_ID
 
   const openSession = (sessionId: string): JsonObject => {
-    // Without a chat id Orca is only reading the model list.
+    // Without a chat id Kairo is only reading the model list.
     if (chatId) {
       openChat((host) => {
         const chat = createGrokChat(rpc, host, chatId, sessionId, workspace, scratch)
@@ -86,7 +86,7 @@ export function runGrok({ workspace, scratch, openChat }: LabProgram): void {
       case '_x.ai/subagent/cancel': {
         const id = asText(params.subagentId)
         if (!id) {
-          // Orca probes with no id to learn that this Grok can stop sub-agents.
+          // Kairo probes with no id to learn that this Grok can stop sub-agents.
           throw new RpcError(-32602, 'Invalid params', 'missing field `subagentId`')
         }
         return {

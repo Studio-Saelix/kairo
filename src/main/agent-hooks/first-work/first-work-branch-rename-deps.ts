@@ -23,7 +23,7 @@ export type FirstWorkBranchRenameDeps = FirstWorkAttemptDeps &
     /** Require Kairo creation provenance before renaming a branch. */
     canRenameOrcaCreatedBranch: (worktreeId: string) => boolean
     /**
-     * A name the user picked wins; `replaces` is Orca's own earlier title. `branchPending` keeps any
+     * A name the user picked wins; `replaces` is Kairo's own earlier title. `branchPending` keeps any
      * naming error saved until the branch rename lands.
      */
     setDisplayName: (

@@ -238,7 +238,7 @@ orca-ide serve service install
 orca-ide pair --address <server-tailscale-ip-or-lan-address>
 ```
 
-For manual or offline installation, download the archive in an empty working directory and unpack it without `sudo` into a new, persistent directory outside the Orca profile (default `~/.config/orca`, honoring `XDG_CONFIG_HOME` or `ORCA_USER_DATA_PATH`) where you can write and run files. The example stops if the destination already exists. Replace `100.64.1.20` with your server’s Tailscale IP or hostname.
+For manual or offline installation, download the archive in an empty working directory and unpack it without `sudo` into a new, persistent directory outside the Kairo profile (default `~/.config/orca`, honoring `XDG_CONFIG_HOME` or `ORCA_USER_DATA_PATH`) where you can write and run files. The example stops if the destination already exists. Replace `100.64.1.20` with your server’s Tailscale IP or hostname.
 
 ```bash
 arch=$(uname -m | sed 's/x86_64/x64/; s/aarch64/arm64/')

@@ -8,7 +8,7 @@ export function isThreadHomeWorktree({ repoId }: { repoId: string }): boolean {
   return isThreadHomeRequestOrGroup(projectGroupIdFromRepoId(repoId) ?? '')
 }
 
-/** A thread in the folder Orca made for it, unlike the "No project" folder that older threads share. */
+/** A thread in the folder Kairo made for it, unlike the "No project" folder that older threads share. */
 export function isThreadWorktree(worktree: { id: string; repoId: string; path: string }): boolean {
   const scope = parseWorkspaceKey(worktree.id)
   const segments = worktree.path.split(/[\\/]/)

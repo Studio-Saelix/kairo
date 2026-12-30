@@ -332,7 +332,7 @@ describe('a turn the owner typed in Kairo', () => {
     ])
   })
 
-  it('sends a request for whoever asked the turn Orca’s continue goes on with', () => {
+  it('sends a request for whoever asked the turn Kairo’s continue goes on with', () => {
     const goesOn = { ...message, origin: 'restart-continuation' }
     const danas = readChat(OWNER_ACTS_FOR, fromDana, [[goesOn, { origin: 'host' }]])
     expect(requestAskersOf(danas)).toEqual([{ kind: 'owner' }, DANA])

@@ -8,7 +8,7 @@ import {
   readConfirmedRunningWslDistros
 } from '../../../../wsl/discovery/wsl-background-distro-gate'
 
-/** A distro started outside Orca, or a failed check, reports nothing: look again while mail waits. */
+/** A distro started outside Kairo, or a failed check, reports nothing: look again while mail waits. */
 const RECHECK_MS = 30_000
 
 type MailHold = BackgroundStartHold & {

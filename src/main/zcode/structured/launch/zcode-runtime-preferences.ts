@@ -37,7 +37,7 @@ export async function unknownZcodePreferences(
   }
 }
 
-/** Orca's answer to `session/requestRuntimePreferences`, without keys this runtime refuses. */
+/** Kairo's answer to `session/requestRuntimePreferences`, without keys this runtime refuses. */
 export function zcodeRuntimePreferences(
   unknown: readonly ZcodeNewerPreference[] = [],
   { alwaysBackground = true }: { alwaysBackground?: boolean } = {}

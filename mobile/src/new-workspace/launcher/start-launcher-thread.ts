@@ -102,7 +102,7 @@ export async function startLauncherThread(args: ThreadStartArgs): Promise<Launch
         uncertain: false,
         message: translate(
           'newWorkspace.launcher.promptNeedsUpdate',
-          'Update Orca on that computer to send a task at launch.'
+          'Update Kairo on that computer to send a task at launch.'
         )
       }
     }

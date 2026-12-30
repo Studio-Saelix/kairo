@@ -125,7 +125,7 @@ function listsAgents({ agentSurfaceRows }: NewWorkspaceComposerCardProps): boole
   return model?.state === 'settled' && model.detection.detectedIds !== null
 }
 
-/** What the machine's chip shows of its old Orca; the line beside it says it in words. */
+/** What the machine's chip shows of its old Kairo; the line beside it says it in words. */
 function hostUpdateMark(
   update: StartPageHostUpdate | null
 ): 'failed' | 'blocked' | 'old' | undefined {

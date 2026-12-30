@@ -205,7 +205,7 @@ export function createClaudeModelCatalogProbe(
     assertStructuredAgentResolutionCurrent(operation)
     // A command line that may name files relative to the chat's folder runs there, reading only
     // user settings so the project's settings never narrow the account's list; so does one
-    // without a folder, which runs wherever Orca was started.
+    // without a folder, which runs wherever Kairo was started.
     const listIn = catalogListingDirectory(
       command,
       [...prefixArgs, ...userArgs],

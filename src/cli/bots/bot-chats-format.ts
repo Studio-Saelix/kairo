@@ -77,7 +77,7 @@ export function formatBotChatsClose({ bot, chats }: BotChatsCloseResult): string
   return [
     ...lines,
     ...(chats.some((chat) => chat.status === 'tab-closed')
-      ? [`A chat with only its tab closed is still in Chats and in: orca bot chats ${botFlag}`]
+      ? [`A chat with only its tab closed is still in Chats and in: kairo bot chats ${botFlag}`]
       : []),
     ...(chats.some((chat) => chat.status === 'closed' || chat.status === 'tab-closed')
       ? [`Open one again: kairo bot chats open <chat-id> ${botFlag}`]

@@ -34,8 +34,8 @@ export async function stoppedDistroRefusal(
   }
   const where = `${placed} ${hold.distro ? `the WSL distro ${hold.distro}` : 'a WSL distro'}`
   if (hold.state === 'offline') {
-    return `${where}, and its project is offline in Orca. Starting the distro does not change that; tell the user.`
+    return `${where}, and its project is offline in Kairo. Starting the distro does not change that; tell the user.`
   }
-  const why = hold.state === 'stopped' ? 'is not running' : 'Orca cannot confirm is running'
-  return `${where}, which ${why}. Orca does not start a distro for agents. Ask the user to start it, then try again.`
+  const why = hold.state === 'stopped' ? 'is not running' : 'Kairo cannot confirm is running'
+  return `${where}, which ${why}. Kairo does not start a distro for agents. Ask the user to start it, then try again.`
 }

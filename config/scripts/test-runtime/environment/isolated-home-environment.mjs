@@ -13,7 +13,7 @@ export const HOME_ENV_KEYS = new Set([
   'ORCA_CODEX_HOME',
   'ZCODE_DATA_BASE_DIR',
   'ZCODE_PERSONAL_PROVIDER_CONFIG_FILE',
-  // Why: Orca's spawn hook writes Claude folder trust into the config this names.
+  // Why: Kairo's spawn hook writes Claude folder trust into the config this names.
   'CLAUDE_CONFIG_DIR',
   // Skill discovery and session scans follow these to the developer's real agent folders.
   'CODEBUDDY_CONFIG_DIR',

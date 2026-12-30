@@ -27,7 +27,7 @@ export const pluginLoginsUnreadable = (bot: Bot, host: string, t: Translate): st
       )
     : t(
         'bots.pluginChat.credentialsUnreadable',
-        'Couldn’t read the saved logins of plugins’ chat apps on {{host}}. They may have been saved by another copy of Orca. If you set it up again, all of them have to be entered again, for every agent on this computer.',
+        'Couldn’t read the saved logins of plugins’ chat apps on {{host}}. They may have been saved by another copy of Kairo. If you set it up again, all of them have to be entered again, for every agent on this computer.',
         { host }
       )
 

@@ -27,7 +27,7 @@ export async function prepareProviderRelayDirectory(
       throw new Error('Relay directory is not a folder')
     }
     if ((modes && (info.mode & 0o077) !== 0) || (process.getuid && info.uid !== process.getuid())) {
-      // The app words this for a person, so it names the folder from Orca's data folder on.
+      // The app words this for a person, so it names the folder from Kairo's data folder on.
       const slot = basename(runtimeDir) === 'relay' ? 'daemon/relay' : 'daemon'
       const name = path === journal ? 'chat-relay/provider-processes' : 'chat-relay'
       throw new Error(`Relay directory is not private: ${slot}/${name}`)

@@ -30,7 +30,7 @@ describe('stageGitWorktreeScope with unresolved conflicts', () => {
   it('stages valid changes when an uninitialized nested repository refuses Stage All', async () => {
     repo = mkdtempSync(join(tmpdir(), 'orca-stage-scope-'))
     git(['init', '--quiet', '-b', 'main'])
-    git(['config', 'user.name', 'Orca Test'])
+    git(['config', 'user.name', 'Kairo Test'])
     git(['config', 'user.email', 'orca@example.test'])
     write('edited.txt', 'old\n')
     git(['add', '.'])

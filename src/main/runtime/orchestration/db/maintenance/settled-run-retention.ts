@@ -76,7 +76,7 @@ export const RETIRED_RUN_SHELL_SQL = `
       -- A new task moves the worker to another Dispatch; its question stays with the old one.
       OR res.id = ${formerlyOwnedResourceIdSql('q.dispatch_id')}
     WHERE q.status = 'pending'
-      -- Orca never releases a chat it did not create, so age ends that hold.
+      -- Kairo never releases a chat it did not create, so age ends that hold.
       AND (${UNRELEASED_WORKER_SQL} OR (res.ownership_state = 'external'
         AND julianday(q.created_at) > julianday('now', '${BOT_REQUEST_RETENTION_AGE}')))
       AND r.id = (SELECT m.run_id FROM messages m WHERE m.id = q.message_id))

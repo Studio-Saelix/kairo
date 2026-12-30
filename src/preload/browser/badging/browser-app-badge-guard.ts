@@ -1,6 +1,6 @@
 /**
  * Runs serialized in the page's main world. Electron forwards a page's badge calls to the
- * app-wide badge, overwriting Orca's own count. The methods stay, so sites keep working.
+ * app-wide badge, overwriting Kairo's own count. The methods stay, so sites keep working.
  */
 export function installBrowserAppBadgeGuard(): void {
   const ignoreBadge = (): Promise<void> => Promise.resolve()

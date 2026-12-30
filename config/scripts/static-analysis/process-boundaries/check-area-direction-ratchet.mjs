@@ -75,12 +75,12 @@ const EXCEPTIONS = [
   {
     from: 'src/shared/remote-runtime/host-store/runtime-environment-store-worker-client.ts',
     to: 'src/main/worker-threads/worker-thread-entry-path',
-    why: 'main and `orca serve` start this worker; the renderer never loads the file'
+    why: 'main and `kairo serve` start this worker; the renderer never loads the file'
   },
   {
     from: 'src/shared/remote-runtime/host-store/runtime-environment-store-worker-client.ts',
     to: 'src/main/worker-threads/worker-thread-spawn',
-    why: 'main and `orca serve` start this worker; the renderer never loads the file'
+    why: 'main and `kairo serve` start this worker; the renderer never loads the file'
   },
   {
     from: 'src/shared/remote-runtime/host-store/runtime-environment-store-worker-entry.ts',

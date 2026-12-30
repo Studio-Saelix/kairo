@@ -1,4 +1,4 @@
-// A doc's open comments, as `orca docs read` shows them: each clipped, and only as many as fit
+// A doc's open comments, as `kairo docs read` shows them: each clipped, and only as many as fit
 // beside a full page of text.
 import { z } from 'zod'
 import { lazyZodSchema } from '#shared/schema/lazy-zod-schema'

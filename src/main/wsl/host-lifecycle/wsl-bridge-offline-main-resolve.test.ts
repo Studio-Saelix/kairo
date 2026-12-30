@@ -580,7 +580,7 @@ it('holds for open work until the move finishes, and for unreadable Git until a 
   await reasons()
 })
 
-// Orca never tries such a distro, so a saved hold would keep the install on the bridge for good.
+// Kairo never tries such a distro, so a saved hold would keep the install on the bridge for good.
 it.each<Partial<WslMoveOrchestratorRecord>>([
   { answer: { choice: 'not-asked' } },
   { answer: { choice: 'not-now', until: NOW + DAY } },
@@ -604,7 +604,7 @@ it.each<Partial<WslMoveOrchestratorRecord>>([
     await launch()
     expect(wslBridgeOfflineState()).toBe('on')
 
-    // Found by Orca's own check, before the user answered.
+    // Found by Kairo's own check, before the user answered.
     moves.save(new Map([[key, own]]))
     await vi.waitFor(() => expect(savedFailures()).toContain('blocked_process_running'))
     expect(await holdingForOpenWork('Ubuntu', check, own)).not.toHaveProperty('usableUntilRestart')

@@ -57,7 +57,7 @@ export const ANTIGRAVITY_RESTART = {
   models:
     "Antigravity's available models didn't match this chat's previous conversation, so it continues in a new one.",
   unreadable:
-    "Orca couldn't read its saved record of this Antigravity conversation, so this chat continues in a new one.",
+    "Kairo couldn't read its saved record of this Antigravity conversation, so this chat continues in a new one.",
   unknown: 'This chat continues in a new Antigravity conversation.'
 } as const
 

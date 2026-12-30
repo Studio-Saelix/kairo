@@ -70,7 +70,7 @@ export function wslMoveRefusalMessage(
       if (refusal.detail === 'not-main-window') {
         return t(
           'wslMove.refusal.notMainWindow',
-          'Moves to a WSL host start in Orca’s main window. If this project is open in its own window, move it back there first.'
+          'Moves to a WSL host start in Kairo’s main window. If this project is open in its own window, move it back there first.'
         )
       }
       return t(

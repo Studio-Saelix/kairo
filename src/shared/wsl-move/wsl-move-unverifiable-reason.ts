@@ -1,4 +1,4 @@
-/** Why Orca couldn't check a terminal or chat before a move. Telemetry sends these as they are. */
+/** Why Kairo couldn't check a terminal or chat before a move. Telemetry sends these as they are. */
 export const WSL_MOVE_UNVERIFIABLE_REASON_VALUES = [
   /** The list of running terminals, or the chats, didn't answer in time. */
   'list_silent',
@@ -8,10 +8,10 @@ export const WSL_MOVE_UNVERIFIABLE_REASON_VALUES = [
   /** Windows didn't say what the terminal runs, and there was no distro to ask. */
   'process_unread',
   'output_size',
-  /** Runs, but Orca's own list lacks it. */
+  /** Runs, but Kairo's own list lacks it. */
   'unlisted',
   'starting',
-  /** These last as long as the terminal: a shell Orca doesn't know, no tab, one key for two. */
+  /** These last as long as the terminal: a shell Kairo doesn't know, no tab, one key for two. */
   'no_shell',
   'no_pane',
   'shared_key',

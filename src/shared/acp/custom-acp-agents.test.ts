@@ -114,7 +114,7 @@ describe('custom-acp-agents', () => {
     expect(customAcpAgentIcon({})).toBeNull()
   })
 
-  it('resolves default Orca-enforced or declared permission modes in canonical order', () => {
+  it('resolves default Kairo-enforced or declared permission modes in canonical order', () => {
     expect(customAcpAgentPermissionModes({})).toEqual(['ask', 'full-access'])
     expect(
       customAcpAgentPermissionModes({

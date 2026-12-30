@@ -169,13 +169,13 @@ it('shows a command exactly, whichever agent asks and whatever its description s
   const shown = await shownIn('slack', long)
   expect(shown).toMatch(/^```\necho "\*\*a\*\*"\necho "b"\n\{"otherArguments":/)
   expect(said(shown)).toBe(1)
-  // Saved for Orca's own card: the command whole, the rest cut as ever.
+  // Saved for Kairo's own card: the command whole, the rest cut as ever.
   const saved = savedInput(long)
   expect(saved.command).toBe(lines)
   expect(saved.otherArguments).toMatch(/^\{"why":"x+\u2026$/)
   expect(saved.otherArguments).toHaveLength(4001)
   const huge = openCode({ command: `ls ${'x'.repeat(131_072)}` })
-  expect(savedInput(huge).command).toMatch(/x\n\[Orca: output truncated/)
+  expect(savedInput(huge).command).toMatch(/x\n\[Kairo: output truncated/)
   expect(said(await shownIn('slack', huge))).toBe(1)
   const other = acpPermissionPresentation(requested({ rawInput: { url: 'https://example.com' } }))
   expect(other.body).not.toHaveProperty('toolName')

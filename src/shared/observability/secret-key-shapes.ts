@@ -1,7 +1,7 @@
 // The one list of key shapes, read by every scan that hides or flags keys: a new kind goes here, once.
 // Each needs its full length, and most need mixed characters, so placeholders, names and ids stay.
 // Public keys (Stripe pk_) and test keys (sk_test_) are left alone. Lists keep their own markers and
-// looser rules. Orca Cloud mirrors the shapes for its posts.
+// looser rules. Kairo Cloud mirrors the shapes for its posts.
 
 import { replaceJwts } from './jwt-redaction'
 

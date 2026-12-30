@@ -1093,7 +1093,7 @@ export class BufferLine implements IBufferLine {
     return { text, firstVisibleColumn };
   }
 
-  // Orca: each code unit of a serialization run must reproduce one cell with the first cell's style.
+  // Kairo: each code unit of a serialization run must reproduce one cell with the first cell's style.
   public getSameStyleText(start: number, limit: number): string | undefined {
     if (start + 1 >= limit) {
       return;
