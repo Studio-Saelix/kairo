@@ -8,17 +8,17 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Add a managed agent account by signing in on this Kairo host',
     rootHelp: { section: 'Accounts', summary: 'Add a managed agent account on this Kairo host' },
     usage:
-      'kairo account add [--agent claude|codex|opencode|devin] [--label <name>] [--integration <id>] [--method <id>] [--answer <key=value>]... [--json]',
+      'kairo account add [--agent claude|codex|opencode|devin|muse] [--label <name>] [--integration <id>] [--method <id>] [--answer <key=value>]... [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'label', 'integration', 'method', 'answer'],
     repeatableFlags: ['answer'],
     notes: [
       'Runs the agent login (`claude login` / `codex login`) in this terminal, then registers the account with the local Kairo runtime.',
       'Codex uses device authorization so the browser can complete sign-in from a different machine.',
       'OpenCode 2 uses `opencode auth login --standalone` in private XDG directories. Devin uses `devin auth login --force-manual-token-flow`.',
-      'Use --integration <id> to skip the OpenCode integration picker; --label names the saved OpenCode or Devin profile.',
+      'Use --integration <id> to skip the OpenCode integration picker; --label names the saved OpenCode, Devin, or Muse profile.',
       'Use --method <id> and repeated --answer <key=value> to pass OpenCode its login method and form answers, so sign-in can finish without an interactive terminal.',
       'Antigravity accounts are saved from the current `agy` login in Kairo Settings > AI Provider Accounts.',
-      'OpenCode and Devin profiles apply to new explicit host agent launches. Direct SSH relay and Windows-hosted WSL selection are not supported; run the command on a headless Kairo runtime on that host.',
+      'OpenCode, Devin, and Muse profiles apply to new explicit host agent launches. Direct SSH relay and Windows-hosted WSL selection are not supported; run the command on a headless Kairo runtime on that host.',
       'Sign in with the account you want to add (e.g. use a private/incognito browser window for a second account).',
       '--agent defaults to claude. Requires the Kairo runtime to be running on this machine.'
     ],
@@ -32,7 +32,7 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     path: ['account', 'list'],
     summary: 'List managed agent accounts on this Kairo host',
     rootHelp: { section: 'Accounts' },
-    usage: 'kairo account list [--agent claude|codex|opencode|devin|antigravity] [--json]',
+    usage: 'kairo account list [--agent claude|codex|opencode|devin|muse|antigravity] [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent'],
     notes: [
       "Lists the accounts on this machine with the ids `kairo account select` and `kairo account rm` accept. `system` is the provider's own sign-in outside Kairo.",
@@ -45,7 +45,7 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Select the account new agent launches use on this Kairo host',
     rootHelp: { section: 'Accounts', summary: 'Select the account new agent launches use' },
     usage:
-      'kairo account select --agent claude|codex|opencode|devin|antigravity --account <id|email|label|system> [--json]',
+      'kairo account select --agent claude|codex|opencode|devin|muse|antigravity --account <id|email|label|system> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
     notes: [
       "--account takes an id, email or label from `kairo account list`, or `system` for the provider's own sign-in. An email shared by several accounts is refused; pass the id.",
@@ -64,10 +64,14 @@ export const ACCOUNT_COMMAND_SPECS: CommandSpec[] = [
     summary: 'Remove a managed agent account and its private data',
     rootHelp: { section: 'Accounts' },
     usage:
-      'kairo account rm --agent claude|codex|opencode|devin|antigravity --account <id|email|label> [--json]',
+      'kairo account rm --agent claude|codex|opencode|devin|muse|antigravity --account <id|email|label> [--json]',
     allowedFlags: [...LOCAL_COMMAND_FLAGS, 'agent', 'account'],
     notes: [
-      'Deletes the credentials Kairo saved for that account (and, for OpenCode and Devin, the conversation data in its profile). Stop its running agents first. System credentials are never removed.',
+      'Deletes the credentials Kairo saved for that account. Close its OpenCode terminals and stop other agents first. System credentials are never removed.',
+      'Conversations from OpenCode terminals on this account are deleted.',
+      'For Devin and Muse, this also deletes the conversation data in its profile.',
+      'OpenCode chats stop automatically and continue on another login.',
+      "If only this computer's own login is left, OpenCode then saves them in this computer's own history.",
       'The Antigravity account agy is signed in to cannot be removed. Removing the selected account clears the selection, so agy launches with its own login.'
     ]
   }

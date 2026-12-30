@@ -24,6 +24,7 @@ import {
   useAgentPickerSearch,
   type AgentLaunchSetupSearch
 } from './agent-picker-search-rows'
+import { CollapsePresence } from '@/components/ui/collapse'
 import { Command, CommandList, CommandGroup } from '@/components/ui/command'
 import { useTranslate } from '@/i18n/use-translate'
 import { isImeOwnedKeyboardEvent } from '@/lib/text-input/ime/ime-composition-keyboard-event'
@@ -361,9 +362,12 @@ export function AgentLaunchSetupPanel(props: AgentLaunchSetupPanelProps) {
           )}
         </Command>
       )}
-      {catalogBannerOutsideList && (
-        <div className="shrink-0 border-t border-border">{catalogStatus}</div>
-      )}
+      <CollapsePresence
+        value={catalogBannerOutsideList ? catalogStatus : null}
+        className="shrink-0"
+      >
+        {(status) => <div className="border-t border-border">{status}</div>}
+      </CollapsePresence>
       <AgentLaunchSetupSelectFooter
         {...{ entry, draft, optionRows, currentModel, installed, searching, disabled }}
         {...{ density, onEdit: editDraft, optionWriteInFlight: props.optionWriteInFlight }}

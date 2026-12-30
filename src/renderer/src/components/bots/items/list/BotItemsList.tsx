@@ -313,6 +313,8 @@ function BotItemGroup({
   useLayoutEffect(() => {
     if (!useNeedsYouSection) {
       shownByGroup.current.set(id, open ? shownItems : [])
+    } else if (!open) {
+      shownByGroup.current.set(id, [])
     }
   }, [useNeedsYouSection, shownByGroup, id, open, shownItems])
   const section = useRef<HTMLElement | null>(null)
@@ -410,6 +412,54 @@ function BotItemGroup({
             focusFallback={focusFallback}
             onShownItems={(shown) => shownByGroup.current.set(id, open ? shown : [])}
           />
+        ) : null}
+      </Collapse>
+      <Collapse open={open}>
+        <div className="flex flex-col gap-0.5 pt-0.5">
+          {useNeedsYouSection ? (
+            <div className="flex flex-col gap-0.5">
+              <BotNeedsYouSection
+                backRow={backItem ? { uid: backItem.uid, ref: backRowRef } : null}
+                bot={owner.needBot}
+                asks={activeAsks}
+                items={items}
+                renderItem={row}
+                revealUid={focusUid}
+                offline={offline}
+                expansion={{ open: expanded, onOpenChange: setExpanded }}
+                focusFallback={focusFallback}
+                onShownItems={(shown) => shownByGroup.current.set(id, open ? shown : [])}
+              />
+            </div>
+          ) : (
+            <>
+              <BotItemRowsWindow
+                items={shownItems}
+                placed={owner.placed ?? null}
+                viewport={viewport}
+                label={botItemGroupName(id, t)}
+                renderRow={row}
+                backUid={backItem?.uid ?? null}
+                onBackFocused={backFocused}
+                disabled={offline}
+                recoverFocus={searching}
+                searchArrows={searching}
+              />
+              {!searching ? (
+                <BotItemGroupPaging
+                  closed={closed}
+                  more={total - listed}
+                  moreReady={moreReady}
+                  onMore={showMore}
+                  onFewer={
+                    listed > shownRowCount(total, BOT_ITEM_GROUP_ROWS)
+                      ? () => setExpanded(false)
+                      : null
+                  }
+                />
+              ) : null}
+            </>
+          )}
         </div>
       ) : open ? (
         <>

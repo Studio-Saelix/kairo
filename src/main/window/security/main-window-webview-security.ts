@@ -1,6 +1,9 @@
-import { session, type BrowserWindow } from 'electron'
+import { session, type BrowserWindow, type WebContents } from 'electron'
+import { isDesktopCoreOwnerBackend } from '#shared/backend/desktop-core-owner-switch'
+import { installMainWindowPermissions } from './main-window-permissions'
 import { join } from 'node:path'
 import { ARTIFACT_PREVIEW_PARTITION } from '../../../shared/artifacts/artifact-preview-partition'
+import { ellipsizeCodeUnits } from '#shared/text/surrogate-safe-text-slice'
 import { resolveMainBundleDir } from '../../worker-threads/worker-thread-entry-path'
 import { registerHostFrameNavigationGuard } from './host-frame-navigation-guard'
 import { installPrivilegedWindowNavigationPolicy } from './privileged-window-navigation'
@@ -19,6 +22,32 @@ import {
   isArtifactPreviewPartition
 } from './artifact-preview-attach'
 
+// Electron forwards guest console text to the host uncapped; hundreds of MB abort the app on Windows (#75736).
+const MAX_WEBVIEW_CONSOLE_TEXT_CHARS = 64 * 1024
+
+function capConsoleText<T>(value: T): T | string {
+  return typeof value === 'string'
+    ? ellipsizeCodeUnits(value, MAX_WEBVIEW_CONSOLE_TEXT_CHARS)
+    : value
+}
+
+/** Caps what listeners already on the guest get; Electron attaches its forwarder before `did-attach-webview`. */
+function capForwardedConsoleText(guest: WebContents): void {
+  const forwarders = guest.rawListeners('console-message')
+  if (forwarders.length === 0) {
+    return
+  }
+  guest.removeAllListeners('console-message')
+  guest.on('console-message', (details, ...args) => {
+    details.message = capConsoleText(details.message)
+    details.sourceId = capConsoleText(details.sourceId)
+    const capped = [details, ...args.map(capConsoleText)]
+    for (const forwarder of forwarders) {
+      Reflect.apply(forwarder, guest, capped)
+    }
+  })
+}
+
 export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): void {
   const host = mainWindow.webContents
   installNativeChatVisualGuestTheme(mainWindow)
@@ -27,6 +56,10 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
   host.setWebRTCIPHandlingPolicy('disable_non_proxied_udp')
   // Install containment before any plugin/chat srcdoc frame is created.
   registerHostFrameNavigationGuard(host)
+  // Backend windows skip attachMainWindowServices, which installs the shared session policy.
+  if (isDesktopCoreOwnerBackend()) {
+    installMainWindowPermissions(host.session)
+  }
 
   let browserPolicy: BrowserWebviewHostPolicy | null = null
   const stopWaiting = whenBrowserHubLoaded((hub) => {
@@ -79,6 +112,7 @@ export function installMainWindowWebviewSecurity(mainWindow: BrowserWindow): voi
   })
 
   host.on('did-attach-webview', (_event, guest) => {
+    capForwardedConsoleText(guest)
     if (guest.session === session.fromPartition(ARTIFACT_PREVIEW_PARTITION)) {
       // No passwords, extensions, browser tabs or popups for a published page; its CSP bounds egress.
       guest.setWindowOpenHandler(() => ({ action: 'deny' }))

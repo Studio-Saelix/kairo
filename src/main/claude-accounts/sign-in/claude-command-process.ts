@@ -1,3 +1,6 @@
+import { withSignInReason, loginFailureReason } from '../../telemetry/sign-in-failure'
+import { waitForPromiseWithSignal } from '#shared/concurrency/abort-signal-reason'
+import { withSignInNetwork } from '../../shell-environment/sign-in-network-environment'
 import { spawnProcess } from '@orca/process-host'
 import { buildWindowsCmdShimCommandLine } from '@orca/process-host/windows-command-line'
 import { withCliRuntimeOnPath } from '#shared/shell/command-resolution/node-cli-command-resolution'
@@ -44,12 +47,18 @@ export async function runClaudeCommandProcess(
   timeoutMs: number,
   options?: ClaudeCommandOptions
 ): Promise<string> {
-  const isWindowsHostInteractiveLogin =
-    process.platform === 'win32' &&
+  const isHostLogin =
     configDir.linuxPath === null &&
     configDir.wslDistro === null &&
     args[0] === 'auth' &&
     args[1] === 'login'
+  const isWindowsHostInteractiveLogin = isHostLogin && process.platform === 'win32'
+  const chatBase =
+    isHostLogin && options?.resolveBaseEnvironment
+      ? await waitForPromiseWithSignal(options.resolveBaseEnvironment(), options.signal).catch(
+          () => null
+        )
+      : null
   if (options?.signal?.aborted) {
     throw new Error('Claude sign-in was cancelled.')
   }
@@ -83,7 +92,8 @@ export async function runClaudeCommandProcess(
       interactiveLogin,
       hostClaudeCommand,
       options?.browser,
-      options?.networkProxySettings
+      options?.networkProxySettings,
+      chatBase
     )
     const child = spawnProcess({
       program: spawnConfig.command,
@@ -103,7 +113,8 @@ export async function runClaudeCommandProcess(
         child.stdin?.destroy()
       }
       child.kill()
-      rejectPromise(new Error('Claude command failed to open output streams.'))
+      const error = new Error('Claude command failed to open output streams.')
+      rejectPromise(withSignInReason(error, 'cli_unrunnable'))
       return
     }
     const completesOnExit = isWindowsHostInteractiveLogin
@@ -173,10 +184,13 @@ export async function runClaudeCommandProcess(
         if (isSpawnEnoent(error)) {
           const windowsOnly = windowsOnlyCliMessage(spawnConfig.command, 'Claude')
           if (windowsOnly) {
-            failure = new Error(windowsOnly)
+            failure = withSignInReason(new Error(windowsOnly), 'cli_missing')
           } else if (spawnConfig.command === 'claude') {
             failure = new HostCopyError('claudeCliNotFound')
           }
+        }
+        if (failure === error) {
+          withSignInReason(error, configDir.wslDistro ? 'wsl_setup' : 'cli_unrunnable')
         }
         settle(() => rejectPromise(failure))
       }
@@ -194,7 +208,7 @@ export async function runClaudeCommandProcess(
       if (terminationPending || settled) {
         return
       }
-      const code = relayExitCode ?? exitEventCode
+      const code = typeof relayExitCode === 'string' ? 1 : (relayExitCode ?? exitEventCode)
       if (code === 0 && interactiveLogin !== null && relayExitCode === null) {
         const failure = await resolveClaudeUnknownExitError(
           configDir.windowsPath,
@@ -213,13 +227,18 @@ export async function runClaudeCommandProcess(
           resolvePromise(output)
           return
         }
-        rejectPromise(
-          formatClaudeCommandExitError({
-            output,
-            code,
-            missingCli: Boolean(interactiveLogin && hostClaudeCommand() === 'claude')
-          })
-        )
+        const failure = formatClaudeCommandExitError({
+          output,
+          code,
+          missingCli: Boolean(interactiveLogin && hostClaudeCommand() === 'claude')
+        })
+        let reason = typeof relayExitCode === 'string' ? relayExitCode : loginFailureReason(output)
+        if (configDir.wslDistro && code === 127) {
+          reason = /env: [\u2018']?claude[\u2019']?: No such file or directory/i.test(output)
+            ? 'cli_missing'
+            : 'unknown'
+        }
+        rejectPromise(withSignInReason(failure, reason))
       })
     }
 
@@ -272,9 +291,12 @@ function resolveClaudeInvocation(
   interactiveLogin: WindowsHostInteractiveLoginSpawn | null,
   hostClaudeCommand: () => string,
   browser: string | undefined,
-  networkProxySettings: NetworkProxySettings | undefined
+  networkProxySettings: NetworkProxySettings | undefined,
+  chatBase: Record<string, string> | null
 ): ClaudeSpawnConfig {
-  const inheritedEnv = { ...process.env }
+  const inheritedEnv = chatBase
+    ? withSignInNetwork(process.env, chatBase, process.platform)
+    : { ...process.env }
   stripInheritedAgentSessionEnv(inheritedEnv)
   const loginEnv = (overrides: NodeJS.ProcessEnv): NodeJS.ProcessEnv =>
     overlayEnvironmentVariables(inheritedEnv, overrides, process.platform)

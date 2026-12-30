@@ -77,6 +77,7 @@ const {
   assertMobileWebBundleBuilt
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-mobile-web-bundle.cjs')
 const {
+  UNRELEASED_TYPINGS,
   verifyPackagedPluginResources,
   verifyPackagedPluginTypings
 } = require('./scripts/desktop-distribution/runtime-verification/verify-packaged-plugin-resources.cjs')
@@ -230,7 +231,7 @@ const bundledPluginResources = {
 const pluginAuthorTypingsResources = {
   from: 'resources/plugins',
   to: 'plugins',
-  filter: ['declarative/*.d.ts', 'types/*.d.ts']
+  filter: ['declarative/*.d.ts', 'types/*.d.ts', `!types/${UNRELEASED_TYPINGS}*`]
 }
 // Packaged main/CLI/SSH/speech paths lack pnpm links; copy runtime closure so bare requires cannot fall through to checkout dependencies.
 // Ship the vendored 166KB emoji dataset used by worktree naming at the same runtime require path.
@@ -433,12 +434,13 @@ module.exports = {
     '!{.eslintcache,eslint.config.mjs,.prettierignore,.prettierrc.yaml,CHANGELOG.md,README.md}',
     '!{.env,.env.*,.npmrc,pnpm-lock.yaml}',
     '!tsconfig.json',
-    // Feature media is read from process.resourcesPath via extraResources; exclude duplicate sources.
+    // Only the READMEs show this media.
     '!resources/onboarding/feature-wall/**',
     '!resources/skills/**',
     '!resources/native-chat-visuals/**',
     // extraResources already ships plugin bytes; exclude source duplicates.
     '!resources/plugins/launch/**',
+    '!resources/plugins/types/**',
     // extraResources/afterPack copy pruned runtime deps to resources/node_modules; exclude node_modules from app.asar so CI does not duplicate unpruned deps.
     '!node_modules{,/**/*}',
     // CLI shim belongs beside resources/bin/kairo.exe; unpacking source creates a second .cmd without its executable (#7351).
@@ -1011,8 +1013,7 @@ module.exports = {
       {
         from: 'native/computer-use-windows/runtime.ps1',
         to: 'computer-use-windows/runtime.ps1'
-      },
-      featureWallResources
+      }
     ]
   },
   nsis: {
@@ -1094,8 +1095,7 @@ module.exports = {
       {
         from: 'native/menu-bar-macos/.build/release/Kairo Menu Bar.app',
         to: 'Kairo Menu Bar.app'
-      },
-      featureWallResources
+      }
     ],
     // macOS 26 UNUserNotificationCenter aborts helpers launched from Resources; execute from Contents/MacOS (#7929).
     extraFiles: [
@@ -1147,8 +1147,8 @@ module.exports = {
     background: 'resources/build/dmg-background.png',
     iconSize: 96,
     contents: [
-      { x: 132, y: 133 },
-      { x: 388, y: 133, type: 'link', path: '/Applications' }
+      { x: 144, y: 149 },
+      { x: 456, y: 149, type: 'link', path: '/Applications' }
     ]
   },
   linux: {
@@ -1199,7 +1199,11 @@ module.exports = {
         from: 'native/linux-launcher-badge/launcher-badge.py',
         to: 'linux-launcher-badge/launcher-badge.py'
       },
-      featureWallResources
+      {
+        from: 'resources/linux/packaging',
+        to: 'linux/packaging',
+        filter: ['orca-archive-keyring.asc', 'orca-archive-keyring.gpg']
+      }
     ],
     // Keep local artifacts aligned with the release pipeline.
     target: ['AppImage', 'deb', 'rpm'],
@@ -1213,6 +1217,7 @@ module.exports = {
     packageName: cliCommandName,
     artifactName: `${cliCommandName}_\${version}_\${arch}.\${ext}`,
     // Headless Chromium still needs display service; kairo serve starts packaged Xvfb when available (ensure-virtual-display.ts).
+    compression: 'xz',
     depends: [
       ...debElectronRuntimeDependencies,
       'python3',
@@ -1232,6 +1237,7 @@ module.exports = {
   rpm: {
     packageName: cliCommandName,
     artifactName: `${cliCommandName}-\${version}.\${arch}.\${ext}`,
+    compression: 'xz',
     // Why: see deb depends. RPM distros ship Xvfb as xorg-x11-server-Xvfb (there
     // is no `xvfb` package), so the name differs from the deb here.
     depends: [

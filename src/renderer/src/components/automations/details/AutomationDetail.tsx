@@ -35,6 +35,8 @@ import type { AutomationHostRecoveryAction } from '../hosts/automation-host-stat
 
 type AutomationDetailProps = {
   automation: Automation | null
+  /** The paused bot stopping it. */
+  pausedBot?: string
   runs: AutomationRun[]
   projectName: string
   workspaceName: string
@@ -75,7 +77,7 @@ function DetailPropertySection({
   return (
     <section className="min-w-0 rounded-lg border border-border/60">
       <h3
-        className={`border-b border-border/60 px-4 py-2.5 text-muted-foreground ${AUTOMATION_EDITOR_SECTION_LABEL_CLASS}`}
+        className={`border-b border-border/60 px-4 py-2.5 ${AUTOMATION_EDITOR_SECTION_LABEL_CLASS}`}
       >
         {title}
       </h3>
@@ -125,6 +127,7 @@ function DetailNotice({ children }: { children: React.ReactNode }): React.JSX.El
 
 export function AutomationDetail({
   automation,
+  pausedBot,
   runs,
   projectName,
   workspaceName,
@@ -180,7 +183,8 @@ export function AutomationDetail({
   const latestRunSkipReason = latestRun ? automationRunSkipReason(latestRun, agentLabel) : null
 
   const whenLabel = automationCadenceLabel(automation, t, intlLocale)
-  const statusLabel = !automation.enabled
+  const on = automation.enabled && !pausedBot
+  const statusLabel = !on
     ? t('auto.components.automations.enablement.paused', 'Paused')
     : needsMigration
       ? t('auto.components.automations.AutomationDetail.needsMigration', 'Needs migration')
@@ -313,14 +317,61 @@ export function AutomationDetail({
 
   return (
     <div className="flex w-full flex-col gap-5 pt-5">
-      <header className="min-w-0">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <AutomationsPageTitle back={back} title={automation.name}>
-            {automation.name}
-          </AutomationsPageTitle>
-          <Badge variant={automation.enabled ? 'secondary' : 'outline'} className="shrink-0">
-            {automation.enabled && !needsMigration ? (
-              <span className="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
+      <div className="flex min-w-0 flex-col">
+        <header className="min-w-0">
+          <div className="flex min-w-0 items-center gap-2.5">
+            <AutomationsPageTitle back={back} title={automation.name}>
+              {automation.name}
+            </AutomationsPageTitle>
+            <Badge variant={on ? 'secondary' : 'outline'} className="shrink-0">
+              {on && !needsMigration ? (
+                <span className="size-1.5 rounded-full bg-status-success" aria-hidden="true" />
+              ) : null}
+              {statusLabel}
+            </Badge>
+          </div>
+          <p className="mt-1 flex min-w-0 flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
+            {metaParts.map((part, index) => (
+              <React.Fragment key={part.key}>
+                {index > 0 ? <span aria-hidden="true">·</span> : null}
+                <span className="min-w-0 truncate">{part.value}</span>
+              </React.Fragment>
+            ))}
+          </p>
+        </header>
+
+        {automation.bot ? (
+          <AutomationWontFireNote automation={automation} className="pt-5" />
+        ) : null}
+
+        <Collapse open={needsMigration || automation.executionTargetType === 'ssh'}>
+          <div className="pt-5">
+            {needsMigration ? (
+              <DetailNotice>
+                <span className="min-w-0">
+                  {t(
+                    'auto.components.automations.AutomationDetail.migrateNotice',
+                    '{{host}} was upgraded to a new remote host. Migrate this automation to keep it running.',
+                    { host: hostEntry?.label }
+                  )}
+                </span>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  className="shrink-0"
+                  disabled={isMigrating}
+                  onClick={() => onMigrate?.(automation)}
+                >
+                  {t('auto.components.automations.AutomationDetail.migrate', 'Migrate')}
+                </Button>
+              </DetailNotice>
+            ) : automation.executionTargetType === 'ssh' ? (
+              <DetailNotice>
+                {t(
+                  'auto.components.automations.AutomationDetail.dbef8dc110',
+                  'This SSH automation runs only while Orca can reach the SSH host. If reconnect needs interactive credentials or the host is unavailable, the run is recorded as skipped.'
+                )}
+              </DetailNotice>
             ) : null}
             {statusLabel}
           </Badge>
@@ -395,6 +446,7 @@ export function AutomationDetail({
         runsUnavailable={Boolean(runsNotice)}
         latestRun={latestRun}
         now={now}
+        pausedBot={pausedBot}
         onOpenRun={onOpenRun}
       />
 

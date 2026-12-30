@@ -1,4 +1,3 @@
-import { ipcMain } from 'electron'
 import { z } from 'zod'
 import type { Store } from '../../persistence/loading-store/store'
 import type {
@@ -42,7 +41,7 @@ import { confirmServerSignIn } from '../../orca-profiles/cloud-auth/confirm-serv
 import { cancelOrcaCloudSignIn } from '../../orca-profiles/cloud-auth/profile-cloud-sign-in-progress'
 import { isSignInRequiredByManagedPolicy } from '../../orca-profiles/managed-policy/managed-policy-state'
 import { profileIdFromArgs } from './orca-profile-id-arg'
-import { scheduleProfileRelaunch } from './orca-profile-relaunch'
+import type { scheduleProfileRelaunch } from './orca-profile-relaunch'
 import { transferProjectArgsFromUnknown } from './orca-profile-project-transfer-args'
 import type { IpcHandleRegistrar } from '../lazy-ipc-handle-group'
 
@@ -51,6 +50,7 @@ const ServerSignInConfirmationArgs = lazyZodSchema(() =>
 )
 
 export type RegisterOrcaProfileHandlersOptions = {
+  scheduleProfileRelaunch: typeof scheduleProfileRelaunch
   onBeforeRelaunch?: () => void | Promise<void>
   onRelaunchCommitted?: () => void
   /** Null in a build without Kairo Cloud. */
@@ -147,12 +147,16 @@ async function runBeforeProfileRelaunch(
 export function registerOrcaProfileActionHandlers(
   store: Store,
   orcaAccount: OrcaAccountService,
-  options: RegisterOrcaProfileHandlersOptions = {},
-  ipc: IpcHandleRegistrar = ipcMain
+  options: RegisterOrcaProfileHandlersOptions,
+  ipc: IpcHandleRegistrar
 ): void {
+  const { scheduleProfileRelaunch } = options
   function initializeProfile(id: string): Promise<void> {
     const settings = store.getSettings()
-    return initializeNewOrcaProfileState(id, settings.telemetry, getProfileUserDataPath(), settings)
+    return initializeNewOrcaProfileState(id, settings.telemetry, getProfileUserDataPath(), {
+      ...settings,
+      groupBy: store.getUI().groupBy
+    })
   }
 
   ipc.handle(
@@ -248,12 +252,6 @@ export function registerOrcaProfileActionHandlers(
       )
   )
 
-  ipc.handle('orcaProfiles:connectCurrent', (): Promise<ConnectCurrentOrcaProfileResult> =>
-    orcaAccount.connect()
-  )
-
-  ipc.handle('orcaProfiles:cancelSignIn', (): void => cancelOrcaCloudSignIn())
-
   ipc.handle(
     'orcaProfiles:createCloudLinked',
     async (
@@ -265,6 +263,18 @@ export function registerOrcaProfileActionHandlers(
         initializeProfile
       )
   )
+}
+
+export function registerOrcaAccountActions(
+  orcaAccount: OrcaAccountService,
+  ipc: IpcHandleRegistrar,
+  accountCloudCall?: () => BotInviteCloudCall | null
+): void {
+  ipc.handle('orcaProfiles:connectCurrent', (): Promise<ConnectCurrentOrcaProfileResult> =>
+    orcaAccount.connect()
+  )
+
+  ipc.handle('orcaProfiles:cancelSignIn', (): void => cancelOrcaCloudSignIn())
 
   ipc.handle('orcaProfiles:refreshAuth', (): Promise<RefreshCurrentOrcaProfileAuthResult> =>
     orcaAccount.refreshAuth()
@@ -280,7 +290,7 @@ export function registerOrcaProfileActionHandlers(
     'orcaProfiles:confirmServerSignIn',
     async (_event, rawArgs: unknown): Promise<void> => {
       const confirmation = ServerSignInConfirmationArgs.safeParse(rawArgs)
-      const call = options.accountCloudCall?.()
+      const call = accountCloudCall?.()
       if (call && confirmation.success) {
         await confirmServerSignIn(call, confirmation.data)
       }

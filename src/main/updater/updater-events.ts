@@ -9,9 +9,10 @@ import { handleUpdateDownloaded } from './updater-downloaded-event'
 import { getRetainedLinuxPackageManualInstallStatus } from './linux-package/linux-package-downloaded-status'
 import { isExternallyManagedLinuxInstall } from './linux-package/linux-update-package-type'
 import * as linuxPackageRecovery from './linux-package/linux-package-update-recovery'
-
-const AUTO_UPDATE_CHECK_INTERVAL_MS = 24 * 60 * 60 * 1000
-const AUTO_UPDATE_RETRY_INTERVAL_MS = 60 * 60 * 1000
+import {
+  AUTO_UPDATE_CHECK_INTERVAL_MS,
+  AUTO_UPDATE_RETRY_INTERVAL_MS
+} from './lifecycle/updater-state'
 
 export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): void {
   const {
@@ -48,6 +49,9 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
     sendCheckFailureStatus,
     sendErrorStatus,
     sendStatus,
+    hasActiveDownloadAttempt,
+    publishDownloadProgress,
+    handleDownloadErrorEvent,
     publishUpdateOffer,
     scheduleAutomaticUpdateCheck,
     shouldSuppressMissingManifestPrereleaseFallbackEvent,
@@ -133,10 +137,16 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
     markUpdateAvailableEventPending(attemptId)
     void (async () => {
       try {
-        const changelog =
-          isLocalBuildCheck() || isPinnedBuildCheck()
-            ? null
-            : await fetchChangelog(info.version, app.getVersion()).catch(() => null)
+        const isRoutineRelease = !isLocalBuildCheck() && !isPinnedBuildCheck()
+        const [changelog, externallyManaged] = await Promise.all([
+          isRoutineRelease
+            ? fetchChangelog(info.version, app.getVersion()).catch(() => null)
+            : Promise.resolve(null),
+          isExternallyManagedLinuxInstall({
+            version: info.version,
+            isRoutineRelease
+          }).catch(() => false)
+        ])
 
         if (!isActiveUpdateCheckAttempt(attemptId)) {
           return
@@ -148,7 +158,7 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
         // A concurrent error during the fetch must not leave stale available state.
         offerAvailableVersion(info.version)
         // Dev jumps must not suppress real background checks by persisting lastUpdateCheckAt.
-        if (!isLocalBuildCheck() && !isPinnedBuildCheck()) {
+        if (isRoutineRelease) {
           if (missingManifestFallback || publishingWindowLastGoodCheck) {
             // Keep probing until the newest release finishes publishing.
             scheduleAutomaticUpdateCheck(AUTO_UPDATE_RETRY_INTERVAL_MS)
@@ -166,14 +176,11 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
             version: info.version,
             changelog,
             // Tell clients this host cannot self-update before offering a download.
-            ...(isExternallyManagedLinuxInstall() ? { externallyManaged: true } : {})
+            ...(externallyManaged ? { externallyManaged: true } : {})
           },
           {
             eligible:
-              !isLocalBuildCheck() &&
-              !isPinnedBuildCheck() &&
-              !missingManifestFallback &&
-              !publishingWindowLastGoodCheck,
+              isRoutineRelease && !missingManifestFallback && !publishingWindowLastGoodCheck,
             backgroundCheck: !wasUserInitiated && !getUserInitiatedCheck()
           }
         )
@@ -224,14 +231,16 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
   })
 
   autoUpdater.on('download-progress', (progress) => {
+    if (!hasActiveDownloadAttempt()) {
+      return
+    }
     clearBackgroundCheckLaunchPending()
     const version = getPendingInstallVersion()
     linuxPackageRecovery.clearTrackedLinuxPackageArtifactForOtherVersion(version)
-    sendStatus({
-      state: 'downloading',
-      percent: Math.round(progress.percent),
-      version
-    })
+    if (typeof progress.delta === 'number' && !(progress.delta > 0) && progress.transferred !== 0) {
+      return
+    }
+    publishDownloadProgress(version, Math.round(progress.percent), progress.transferred)
   })
 
   autoUpdater.on('update-downloaded', (info) => handleUpdateDownloaded(context, info))
@@ -262,11 +271,15 @@ export function registerAutoUpdaterHandlers(context: UpdaterHandlerContext): voi
     const missingManifestFallback = consumeMissingManifestPrereleaseFallbackResult()
     const wasUserInitiated = missingManifestFallback?.userInitiated ?? getUserInitiatedCheck()
     clearUserInitiatedCheck()
-    if (getCurrentStatus().state === 'checking') {
+    const current = getCurrentStatus()
+    if (current.state === 'checking') {
       void sendCheckFailureStatus(message, wasUserInitiated || undefined, 'event', err)
       return
     }
-    sendErrorStatus(message, wasUserInitiated || undefined)
+    if (handleDownloadErrorEvent(err)) {
+      return
+    }
+    sendErrorStatus(message, wasUserInitiated || undefined, err)
     if (isLocalBuildCheck() || isPinnedBuildCheck()) {
       restoreReleaseUpdateSource()
     }

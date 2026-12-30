@@ -3,6 +3,7 @@ import { toast } from 'sonner'
 import { translate } from '@/i18n/i18n'
 import { useAppStore } from '@/store/index'
 import { useAppStoreFields, useAppStoreFieldsWhen } from '@/store/use-app-store-keys'
+import { useUnifiedIntroShowing } from '@/components/sidebar/unified-intro/launcher-intro'
 import type { AppState } from '@/store/types'
 import { isPairedWebClientWindow } from '@/app-shell/chrome/desktop-window-chrome'
 import { TRAILING_ACTIONS_CLASS_NAMES } from '@/components/ui/sonner'
@@ -25,51 +26,32 @@ function showClaudeThemeSyncOffer(): void {
   const { updateSettings, updateSettingsOrThrow } = useAppStore.getState()
   // Why settle before showing: shown means answered, so a dismiss, quit or reload never asks again.
   void updateSettings({ claudeCodeThemeSyncOffer: 'settled' })
-  toast(
-    translate('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your Kairo theme?'),
-    {
-      // Why a stable id: a late settings sync can't stack a second offer.
-      id: OFFER_TOAST_ID,
-      description: translate(
-        'terminal.claudeThemeSyncOffer.description',
-        'Claude Code on this computer would use your terminal colors and follow theme changes, including outside Kairo. You can change this in Settings.'
-      ),
-      duration: Infinity,
-      classNames: TRAILING_ACTIONS_CLASS_NAMES,
-      action: {
-        label: translate('terminal.claudeThemeSyncOffer.accept', 'Match theme'),
-        onClick: () => {
-          // Why confirm only after the write: a failed save must not claim the sync is on.
-          updateSettingsOrThrow({ claudeCodeThemeSync: true }).then(
-            () =>
-              toast.success(
-                translate('terminal.claudeThemeSyncOffer.accepted', 'Claude Code theme sync is on'),
-                {
-                  description: translate(
-                    'terminal.claudeThemeSyncOffer.acceptedDescription',
-                    'New Claude Code sessions on this computer use your Kairo theme.'
-                  )
-                }
-              ),
-            () =>
-              toast.error(
-                translate(
-                  'terminal.claudeThemeSyncOffer.failed',
-                  'Could not turn on Claude Code theme sync'
-                ),
-                {
-                  description: translate(
-                    'terminal.claudeThemeSyncOffer.failedDescription',
-                    'Turn it on in Settings.'
-                  )
-                }
+  toast(translate('terminal.claudeThemeSyncOffer.title', 'Match Claude Code to your Kairo theme?'), {
+    // Why a stable id: a late settings sync can't stack a second offer.
+    id: OFFER_TOAST_ID,
+    description: translate(
+      'terminal.claudeThemeSyncOffer.description',
+      'Claude Code on this computer would use your terminal colors and follow theme changes, including outside Kairo. You can change this in Settings.'
+    ),
+    duration: Infinity,
+    classNames: TRAILING_ACTIONS_CLASS_NAMES,
+    action: {
+      label: translate('terminal.claudeThemeSyncOffer.accept', 'Match theme'),
+      onClick: () => {
+        updateSettingsOrThrow({ claudeCodeThemeSync: true }).catch(() =>
+          toast.error(
+            translate(
+              'terminal.claudeThemeSyncOffer.failed',
+              'Could not turn on Claude Code theme sync'
+            ),
+            {
+              description: translate(
+                'terminal.claudeThemeSyncOffer.failedDescription',
+                'Turn it on in Settings.'
               )
+            }
           )
-        }
-      },
-      cancel: {
-        label: translate('terminal.claudeThemeSyncOffer.decline', 'No thanks'),
-        onClick: () => {}
+        )
       }
     }
   )
@@ -78,6 +60,8 @@ function showClaudeThemeSyncOffer(): void {
 /** Offers theme sync once, when Claude Code runs in a Kairo terminal after onboarding settles. */
 export function useClaudeThemeSyncOffer(): void {
   const due = useAppStoreFields(['settings', 'persistedUIReady', 'onboardingSettled'], isOfferDue)
+  // Its toast would cover the launcher's own introduction.
+  const introShowing = useUnifiedIntroShowing()
   const [deferred, setDeferred] = useState(false)
   const blocked = useAppStoreFieldsWhen(
     deferred,
@@ -89,7 +73,7 @@ export function useClaudeThemeSyncOffer(): void {
 
   useEffect(() => {
     // Why: a paired web client's Claude runs on the host, whose settings this window does not own.
-    if (!due || blocked || triggeredRef.current || isPairedWebClientWindow()) {
+    if (!due || introShowing || blocked || triggeredRef.current || isPairedWebClientWindow()) {
       return
     }
     if (deferred) {
@@ -106,5 +90,5 @@ export function useClaudeThemeSyncOffer(): void {
       triggeredRef.current = true
       showClaudeThemeSyncOffer()
     })
-  }, [due, blocked, deferred])
+  }, [due, introShowing, blocked, deferred])
 }

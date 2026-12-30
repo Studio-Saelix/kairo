@@ -364,8 +364,8 @@ function AntigravitySwitcherForOwner({
       variant="account"
       accountLabel={accountLabel}
       panelFooter={
-        changed || resetCreditsFooter ? (
-          <div className="space-y-2">
+        <Collapse open={showPanelFooter} className="-mt-3 flow-root">
+          <div className="space-y-2 pt-3">
             {resetCreditsFooter}
             {changed ? (
               <p className="text-[11px] text-muted-foreground">

@@ -1,6 +1,7 @@
 import { consumeQuotedFence } from '../view/messages/antigravity-orca-context-blocks'
 
 const RECENT_CHATS = '[Kairo: your other chats active in the last 48 h, newest first. `'
+const LIVE_WORK = '[Orca: your live work now, from your Items and '
 const WORKER_WARNING =
   '[Kairo: Worker status is unavailable. Earlier workers may still be running.]'
 const NO_LIVE_WORK = '[Kairo: you have no live work now: no open items or running workers.]'
@@ -23,6 +24,10 @@ function afterList(text: string, suffix: string): string | null {
 export function withoutRecentChatsForTitle(text: string, providerTitle = false): string {
   const hasWarning = text.startsWith(WORKER_WARNING)
   const prompt = hasWarning ? text.slice(WORKER_WARNING.length).trimStart() : text
+  // With no other chat to list, the live-work block is sent alone.
+  if (prompt.startsWith(LIVE_WORK)) {
+    return afterList(prompt, 'and GitHub.]') ?? (providerTitle ? '' : text)
+  }
   if (!prompt.startsWith(RECENT_CHATS)) {
     if (!providerTitle) {
       return text
@@ -41,7 +46,5 @@ export function withoutRecentChatsForTitle(text: string, providerTitle = false):
   if (request.startsWith(NO_LIVE_WORK)) {
     return request.slice(NO_LIVE_WORK.length).trimStart()
   }
-  return request.startsWith('[Kairo: your live work now, from your Items and ')
-    ? (afterList(request, 'and GitHub.]') ?? request)
-    : request
+  return request.startsWith(LIVE_WORK) ? (afterList(request, 'and GitHub.]') ?? request) : request
 }

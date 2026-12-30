@@ -6,7 +6,7 @@ import type {
 } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind'
 import type { AgentSessionRewindReason } from '#shared/agent-session/lifecycle/rewind/agent-session-rewind-reasons'
 import { GitCommandTimeoutError } from '#shared/git/commands/git-command-timeout'
-import { CHECKPOINT_REFS_PREFIX } from './git-checkpoint-env'
+import { CHECKPOINT_REFS_PREFIX } from './git/git-checkpoint-env'
 import type { CheckpointRestoreChange } from './git-checkpoint-restore-list'
 
 export const BASELINE_CAPTURE_BUDGET_MS = 5_000
@@ -39,7 +39,7 @@ export type RewindCheckpointWorkspaceBusyCheck = (
 ) => Promise<boolean>
 
 export type RewindFileRestoreOutcome =
-  | { ok: true }
+  | { ok: true; keptFilesOfUnknownAge?: boolean }
   | {
       ok: false
       reason: AgentSessionRewindReason

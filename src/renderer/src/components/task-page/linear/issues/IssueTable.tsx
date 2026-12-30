@@ -16,7 +16,7 @@ import { linearSendTarget } from '@/components/bots/send-to-bot/send-task-to-bot
 import { useBotsEnabled, useHasReachableBot } from '@/lib/bot-catalog'
 import { useIntlLocale, useTranslate } from '@/i18n/use-translate'
 import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip'
-import { formatRelativeTime } from '../../task-page-source-context'
+import { RelativeTimeLabel } from '@/components/relative-time-label'
 import { Button } from '@/components/ui/button'
 import { openAppHttpLink } from '@/lib/browser/navigation/app-http-link-open'
 import { avatarInitialFor } from '../../../../../../shared/text/avatar-initial'
@@ -44,7 +44,49 @@ export function TaskPageLinearIssueTable({
   const { effectiveLinearDisplayProperties, linearIssueGridStyle, linearIssueListRows } =
     groups.linearPresentation
   const { handleOpenOrUseLinearItem } = groups.composerActions
-  let sectionCollapsed = false
+  const rowGroups = useMemo(() => {
+    const result: {
+      key: string
+      section: Extract<(typeof linearIssueListRows)[number], { type: 'section' }> | null
+      issues: LinearIssue[]
+    }[] = []
+    for (const row of linearIssueListRows) {
+      if (row.type === 'section') {
+        result.push({ key: row.key, section: row, issues: [] })
+      } else {
+        let current = result.at(-1)
+        if (!current) {
+          current = { key: '__ungrouped__', section: null, issues: [] }
+          result.push(current)
+        }
+        current.issues.push(row.issue)
+      }
+    }
+    return result
+  }, [linearIssueListRows])
+
+  const renderIssueRow = (issue: LinearIssue): React.JSX.Element => {
+    return (
+      <LinearIssueRow
+        key={issue.id}
+        issue={issue}
+        selected={issue.id === selectedLinearIssueId}
+        showWorkspace={selectedLinearWorkspaceId === 'all'}
+        attachedWorkspace={findLinearIssueWorkspaceAttachmentInIndex(
+          linearIssueAttachmentIndex,
+          issue
+        )}
+        intlLocale={intlLocale}
+        hasReachableBot={hasReachableBot}
+        linearTaskSourceContext={linearTaskSourceContext}
+        effectiveLinearDisplayProperties={effectiveLinearDisplayProperties}
+        linearIssueGridStyle={linearIssueGridStyle}
+        openLinearDetailPage={openLinearDetailPage}
+        handleOpenOrUseLinearItem={handleOpenOrUseLinearItem}
+      />
+    )
+  }
+
   return (
     <div className={cn('divide-y divide-border/50', LIST_TABLE_SPAN_TRACKS_CLASS)}>
       {linearIssueListRows.map((row) => {
@@ -124,7 +166,6 @@ type IssueRowProps = Pick<TaskPageGroups['sourceHosts'], 'linearTaskSourceContex
     selected: boolean
     showWorkspace: boolean
     attachedWorkspace: Worktree | null
-    updatedLabel: string | null
     intlLocale: string
     hasReachableBot: boolean
   }
@@ -134,7 +175,6 @@ const LinearIssueRow = memo(function LinearIssueRow({
   selected,
   showWorkspace,
   attachedWorkspace,
-  updatedLabel,
   intlLocale,
   hasReachableBot,
   linearTaskSourceContext,
@@ -287,11 +327,11 @@ const LinearIssueRow = memo(function LinearIssueRow({
         </div>
       ) : null}
 
-      {updatedLabel !== null ? (
+      {effectiveLinearDisplayProperties.has('updated') ? (
         <Tooltip>
           <TooltipTrigger asChild>
             <div className="block min-w-0 truncate text-[12px] text-muted-foreground max-lg:!hidden">
-              {updatedLabel}
+              <RelativeTimeLabel at={issue.updatedAt} />
             </div>
           </TooltipTrigger>
           <TooltipContent side="bottom" sideOffset={6}>
@@ -345,7 +385,7 @@ const LinearIssueRow = memo(function LinearIssueRow({
             </TooltipTrigger>
             <TooltipContent side="bottom" sideOffset={6}>
               {attachedWorkspace
-                ? (attachedWorkspaceLabel ?? t('auto.components.TaskPage.606a85c774', 'Open'))
+                ? (attachedWorkspaceLabel ?? t('auto.components.TaskPage.openAction', 'Open'))
                 : t('auto.components.TaskPage.7d08e8be0f', 'Start')}
             </TooltipContent>
           </Tooltip>

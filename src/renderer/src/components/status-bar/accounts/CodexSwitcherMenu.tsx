@@ -262,33 +262,35 @@ function CodexSwitcherForOwner({
           : undefined
       }
       panelFooter={
-        !signInRequired && resetCreditCount !== null && resetCreditCount > 0 ? (
-          <CodexResetCredits
-            unsupportedRuntime={
-              owner.wslHostDistro !== null || selectedGroup?.runtimeTarget.runtime === 'wsl'
-                ? 'wsl'
-                : undefined
-            }
-            resetCreditCount={resetCreditCount}
-            resetCreditExpiry={resetCreditExpiry}
-            canRedeemReset={showResetButton}
-            isRedeemingReset={isRedeemingReset}
-            resetFailed={resetFailed}
-            disabled={resetBlocked}
-            onReset={handleResetMenuSelect}
-            renderAction={(action) => (
-              <DropdownMenuItem
-                asChild
-                disabled={isRedeemingReset}
-                onSelect={(event) => {
-                  event.preventDefault()
-                }}
-              >
-                {action}
-              </DropdownMenuItem>
-            )}
-          />
-        ) : undefined
+        <Collapse open={showResetCreditsFooter} className="-mt-3 flow-root">
+          <div className="pt-3">
+            <CodexResetCredits
+              unsupportedRuntime={
+                owner.wslHostDistro !== null || selectedGroup?.runtimeTarget.runtime === 'wsl'
+                  ? 'wsl'
+                  : undefined
+              }
+              resetCreditCount={resetCreditCount ?? 0}
+              resetCreditExpiry={resetCreditExpiry}
+              canRedeemReset={showResetButton}
+              isRedeemingReset={isRedeemingReset}
+              resetFailed={resetFailed}
+              disabled={resetBlocked}
+              onReset={handleResetMenuSelect}
+              renderAction={(action) => (
+                <DropdownMenuItem
+                  asChild
+                  disabled={isRedeemingReset}
+                  onSelect={(event) => {
+                    event.preventDefault()
+                  }}
+                >
+                  {action}
+                </DropdownMenuItem>
+              )}
+            />
+          </div>
+        </Collapse>
       }
       topContent={
         !hasActiveRuntimeEnvironment && owner.wslHostDistro === null ? (

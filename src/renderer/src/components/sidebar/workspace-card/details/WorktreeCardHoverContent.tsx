@@ -5,6 +5,7 @@ import { LinkActionPopover } from '@/components/link-actions/LinkActionPopover'
 import { SelectedTextCopyMenu } from '@/components/clipboard/SelectedTextCopyMenu'
 import { lazyWithRetry } from '@/app-shell/startup/lazy-with-retry'
 import { useTranslate } from '@/i18n/use-translate'
+import { cn } from '@/lib/class-names'
 import { WORKTREE_NATIVE_CONTEXT_MENU_ATTR } from '../../workspace-actions/context-menu/worktree-context-menu-policy'
 import { useWorkspaceReferenceLinkActions } from '../review/use-workspace-reference-link-actions'
 import { WorktreeCardLinkedItemsSection } from '../review/WorktreeCardLinkedItemsSection'
@@ -41,7 +42,7 @@ const COMMENT_MARKDOWN_CLASS_NAME =
 
 export type WorktreeCardHoverContentProps = Omit<
   WorktreeCardDetailsHoverProps,
-  'children' | 'openDelay' | 'closeDelay' | 'onWorkspaceTitleEditingChange' | 'hoverControl'
+  'children' | 'onWorkspaceTitleEditingChange' | 'hoverControl'
 > & {
   detailsHoverControl: WorktreeCardDetailsHoverControl
   showIdentityHeader: boolean
@@ -65,6 +66,7 @@ export function WorktreeCardHoverContent({
   bot,
   branchName,
   workspaceTitle,
+  titleTab,
   identityNotes,
   renameFrom,
   identityOrder = 'workspace-first',
@@ -120,7 +122,8 @@ export function WorktreeCardHoverContent({
         align="start"
         sideOffset={8}
         variant="workspace-details"
-        className="has-[>:only-child:empty]:hidden"
+        motion="row"
+        className="[&:not(:has(>:not(:only-child),>:only-child>:not([data-slot=collapsible]),>:only-child>[data-slot=collapsible]>:not([hidden])))]:hidden"
         {...{ [WORKTREE_NATIVE_CONTEXT_MENU_ATTR]: '' }}
         onClick={(event) => event.stopPropagation()}
         onDoubleClick={(event) => event.stopPropagation()}
@@ -132,6 +135,7 @@ export function WorktreeCardHoverContent({
             <WorktreeCardHoverIdentityHeader
               branchName={branchName}
               workspaceTitle={workspaceTitle}
+              tab={titleTab}
               identityNotes={identityNotes}
               renameFrom={renameFrom}
               identityOrder={identityOrder}
@@ -158,28 +162,48 @@ export function WorktreeCardHoverContent({
 
           {!showAttachmentCollection ? (
             <>
-              <WorktreeCardReviewDetailSection
-                review={review}
-                stale={hostOff}
-                onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
-                reviewMenuOpen={reviewMenuOpen}
-                onReviewMenuOpenChange={handleReviewMenuOpenChange}
-                onOpenReviewInOrca={onOpenReviewInOrca}
-                onOpenLink={onOpenLink}
-                onUnlinkReview={onUnlinkReview}
-                closeHover={closeHover}
-              />
+              <Collapse
+                open={hasReview}
+                className={cn(
+                  'flow-root',
+                  hasPrecedingReviewContent ? '-mt-2' : !hasReview && 'mb-0'
+                )}
+              >
+                <div className={hasPrecedingReviewContent ? 'pt-2' : undefined}>
+                  <WorktreeCardReviewDetailSection
+                    review={review}
+                    stale={hostOff}
+                    onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
+                    reviewMenuOpen={reviewMenuOpen}
+                    onReviewMenuOpenChange={handleReviewMenuOpenChange}
+                    onOpenReviewInOrca={onOpenReviewInOrca}
+                    onOpenLink={onOpenLink}
+                    onUnlinkReview={onUnlinkReview}
+                    closeHover={closeHover}
+                  />
+                </div>
+              </Collapse>
 
-              <WorktreeCardTaskDetailSection
-                issue={issue}
-                linearIssue={linearIssue}
-                jiraIssue={jiraIssue}
-                stale={hostOff}
-                actions={taskActions}
-                onMenuOpenChange={handleIssueMenuOpenChange}
-                onOpenLink={onOpenLink}
-                onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
-              />
+              <Collapse
+                open={hasTasks}
+                className={cn(
+                  'flow-root',
+                  hasPrecedingReviewContent || hasReview ? '-mt-2' : !hasTasks && 'mb-0'
+                )}
+              >
+                <div className={hasPrecedingReviewContent || hasReview ? 'pt-2' : undefined}>
+                  <WorktreeCardTaskDetailSection
+                    issue={issue}
+                    linearIssue={linearIssue}
+                    jiraIssue={jiraIssue}
+                    stale={hostOff}
+                    actions={taskActions}
+                    onMenuOpenChange={handleIssueMenuOpenChange}
+                    onOpenLink={onOpenLink}
+                    onManageLinks={onManageLinks ? dismissAndRun(onManageLinks) : undefined}
+                  />
+                </div>
+              </Collapse>
             </>
           ) : null}
           <WorktreeCardLinkedItemsSection

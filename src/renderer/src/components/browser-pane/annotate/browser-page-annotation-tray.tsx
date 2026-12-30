@@ -1,5 +1,5 @@
 import { ImeTextarea } from '@/lib/text-input/ime/ime-text-field'
-import { useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import {
   ChevronDown,
   ChevronRight,
@@ -58,6 +58,7 @@ export function BrowserPageAnnotationTray({
   const t = useTranslate()
   const [editingAnnotationId, setEditingAnnotationId] = useState<string | null>(null)
   const [editComment, setEditComment] = useState('')
+  const editCommentRef = useRef<HTMLTextAreaElement>(null)
   const [editIntent, setEditIntent] = useState<BrowserAnnotationIntent>('change')
   const editImages = useBrowserAnnotationImages(worktreeId)
   const { expanded, setExpanded, headerRef } = useAnnotationTrayReveal(revealSignal)
@@ -182,47 +183,51 @@ export function BrowserPageAnnotationTray({
               {browserAnnotationCopyTooltip(includePageDetails, t)}
             </TooltipContent>
           </Tooltip>
-          {/* The palette's Send menu has no Clear, so annotate mode keeps it here. */}
-          {onDismiss ? (
-            <Tooltip>
-              <TooltipTrigger asChild>
-                <Button
-                  size="icon-xs"
-                  variant="ghost"
-                  className="text-muted-foreground hover:text-foreground"
-                  onClick={() => clearConfirm.requestClear(createBrowserAnnotationsClearRequest())}
-                  aria-label={t('browser.annotatePalette.clearNotes', 'Clear notes')}
-                >
-                  <Trash2 className="size-3.5" />
-                </Button>
-              </TooltipTrigger>
-              <TooltipContent side="bottom" sideOffset={6}>
-                {t('browser.annotatePalette.clearNotes', 'Clear notes')}
-              </TooltipContent>
-            </Tooltip>
-          ) : null}
-          {clearConfirm.dialog}
-        </div>
-        {/* Why: stay mounted while collapsed so the list keeps its scroll position. */}
-        <CollapsibleContent asChild forceMount>
-          <div
-            className="scrollbar-sleek min-h-0 flex-1 overflow-auto border-t border-border p-1.5"
-            hidden={!expanded}
-          >
-            {browserAnnotations.map((annotation, index) => {
-              const isEditing = annotation.id === editingAnnotationId
-              return (
-                <div
-                  key={annotation.id}
-                  className="group flex gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent focus-within:bg-accent"
-                >
-                  <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
-                    {index + 1}
-                  </div>
-                  {isEditing ? (
-                    <div
-                      className="min-w-0 flex-1"
-                      data-slot="annotation-edit"
+        ) : null}
+        {clearConfirm.dialog}
+      </div>
+      {/* Why: stay mounted while collapsed so the list keeps its scroll position. */}
+      <Collapse id={listId} open={expanded} keepMounted flexColumn className="min-h-0 flex-1">
+        <div className="scrollbar-sleek min-h-0 flex-1 overflow-auto border-t border-border p-1.5">
+          {browserAnnotations.map((annotation, index) => {
+            const isEditing = annotation.id === editingAnnotationId
+            return (
+              <div
+                key={annotation.id}
+                className="group flex gap-2 rounded-md px-2 py-1.5 text-xs hover:bg-accent focus-within:bg-accent"
+              >
+                <div className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-semibold text-primary-foreground">
+                  {index + 1}
+                </div>
+                {isEditing ? (
+                  <div
+                    className="min-w-0 flex-1"
+                    data-slot="annotation-edit"
+                    onKeyDown={(event) => {
+                      // Why: useGrabMode's bail-out lets this reach any focused child; an image preview's portal only closes itself.
+                      if (
+                        event.key === 'Escape' &&
+                        event.target instanceof Node &&
+                        event.currentTarget.contains(event.target)
+                      ) {
+                        event.preventDefault()
+                        event.stopPropagation()
+                        handleCancelEdit()
+                      }
+                    }}
+                  >
+                    <ImeTextarea
+                      ref={editCommentRef}
+                      value={editComment}
+                      onChange={(event) => setEditComment(event.target.value)}
+                      onPaste={editImages.handlePaste}
+                      maxLength={GRAB_BUDGET.annotationCommentMaxLength}
+                      className="h-16 w-full resize-none rounded-md border border-input bg-background px-2 py-1.5 text-xs outline-none ring-offset-background focus-visible:ring-2 focus-visible:ring-ring"
+                      autoFocus
+                      aria-label={t(
+                        'auto.components.browser.pane.BrowserPane.d2a7092e6e',
+                        'Annotation comment'
+                      )}
                       onKeyDown={(event) => {
                         // Why: useGrabMode's bail-out lets this reach any focused child; an image preview's portal only closes itself.
                         if (
@@ -235,6 +240,29 @@ export function BrowserPageAnnotationTray({
                           handleCancelEdit()
                         }
                       }}
+                    />
+                    <BrowserAnnotationImageStrip
+                      images={editImages.images}
+                      onRemove={(id) => {
+                        editImages.removeImage(id)
+                        editCommentRef.current?.focus({ preventScroll: true })
+                      }}
+                    />
+                    <ToggleGroup
+                      type="single"
+                      size="sm"
+                      variant="outline"
+                      value={editIntent}
+                      onValueChange={(value) => {
+                        if (value) {
+                          setEditIntent(value as BrowserAnnotationIntent)
+                        }
+                      }}
+                      className="mt-1.5 h-7 w-full [&_[data-slot=toggle-group-item]]:h-7 [&_[data-slot=toggle-group-item]]:flex-1 [&_[data-slot=toggle-group-item]]:px-1.5"
+                      aria-label={t(
+                        'auto.components.browser.pane.annotate.browser.page.annotation.tray.449d2c2629',
+                        'Annotation intent'
+                      )}
                     >
                       <ImeTextarea
                         value={editComment}
