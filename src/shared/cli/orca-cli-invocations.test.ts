@@ -59,18 +59,18 @@ describe('orcaCliInvocations and runsOrcaOrchestrationWait', () => {
     expect(runsOrcaOrchestrationWait('# fallback; kairo orchestration check --wait')).toBe(false)
     expect(runsOrcaOrchestrationWait('kairo orchestration check > # --wait')).toBe(false)
     expect(
-      runsOrcaOrchestrationWait("# Wait for the worker's result\norca orchestration check --wait")
+      runsOrcaOrchestrationWait("# Wait for the worker's result\nkairo orchestration check --wait")
     ).toBe(true)
     expect(
       orcaCliInvocations(
-        'kairo orchestration check # note\r\norca browser open https://example.com#section'
+        'kairo orchestration check # note\r\nkairo browser open https://example.com#section'
       )
     ).toEqual([
       ['orchestration', 'check'],
       ['browser', 'open', 'https://example.com#section']
     ])
-    expect(orcaCliInvocations('orca type --input "# --wait" --title \'# --wait\' \\#bar')).toEqual([
-      ['type', '--input', '# --wait', '--title', '# --wait', '#bar']
-    ])
+    expect(orcaCliInvocations('kairo type --input "# --wait" --title \'# --wait\' \\#bar')).toEqual(
+      [['type', '--input', '# --wait', '--title', '# --wait', '#bar']]
+    )
   })
 })
