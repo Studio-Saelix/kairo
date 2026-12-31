@@ -301,10 +301,7 @@ async function launchRelayed(
         return frontPins.refuseUnrelayedFront(
           relay,
           front,
-          traceProviderRelayLaunchFallback(
-            'relay spawn refused',
-            [refusal.code, refusal.message].join(' ').trim()
-          ),
+          traceProviderRelayLaunchFallback('relay spawn refused', refusal.code),
           'refused' in spawned && spawned.refused === 'unavailable' ? spawned.noSpawn : undefined,
           front === null
             ? undefined
