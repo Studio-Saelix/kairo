@@ -37,7 +37,9 @@ export function installConsoleActions(
   }
   const rpc = consoleRpc(runtime)
   const bot = (botId: string) =>
-    runtime.bots.enabled() ? runtime.bots.list().find((entry) => entry.id === botId) : undefined
+    runtime.parts.bots.records.enabled()
+      ? runtime.parts.bots.records.list().find((entry) => entry.id === botId)
+      : undefined
   const allowed = (group: ConsoleGroup) => allowsConsole(store.getSettings(), group)
   const rows = consoleChatRows(runtime)
   const bots = {
@@ -52,7 +54,7 @@ export function installConsoleActions(
     bot,
     rows,
     host,
-    cloud: () => runtime.getConnectorCloud(),
+    cloud: () => runtime.parts.bots.getConnectorCloud(),
     allowed: () => allowed('bots')
   })
   const pulls = consolePulls(runtime, store)
@@ -66,18 +68,18 @@ export function installConsoleActions(
   }
   return consoleActionsOf({
     allowed,
-    receipts: () => runtime.getOrchestrationDb(),
+    receipts: () => runtime.parts.orchestration.getOrchestrationDb(),
     run: (action, deliveryId) => {
       if (action.do === 'question.answer') {
-        const items = runtime.botItems.store()
+        const items = runtime.parts.bots.botItems.store()
         const hasBot = (botId: string) => bot(botId) !== undefined
         return answerQuestion(
           {
             items,
             hasBot,
             changed: (item) => {
-              runtime.botItems.changed([item])
-              void runtime.botItems
+              runtime.parts.bots.botItems.changed([item])
+              void runtime.parts.bots.botItems
                 .sendOwedMail()
                 .catch((error: unknown) =>
                   console.warn('[console-actions] mailing an answer failed', error)

@@ -18,6 +18,10 @@ const scriptPath = join(
   '../../../../resources/linux/packaging/after-install.sh'
 )
 const scriptSource = readFileSync(scriptPath, 'utf8')
+const removeScriptSource = readFileSync(
+  join(import.meta.dirname, '../../../../resources/linux/packaging/after-remove.sh'),
+  'utf8'
+)
 const roots = []
 
 // The postinst hardcodes /opt and /usr/bin; relocating them into a temp root lets the
@@ -87,5 +91,21 @@ describe.skipIf(process.platform === 'win32')('after-install.sh permission harde
     // cannot be exercised deterministically, so pin the shape of the walk instead.
     expect(scriptSource).not.toContain('{} +')
     expect(scriptSource).toContain('-exec chmod go-w {} \\;')
+  })
+
+  it('does not register or clean up package repositories', () => {
+    for (const source of [scriptSource, removeScriptSource]) {
+      for (const needle of [
+        'downloads.orca.dev',
+        'orca-archive-keyring',
+        'orca-ide.sources',
+        'orca-ide.repo',
+        'MANAGED_REPO_MARKER',
+        'cleanup_linux_repo',
+        'register_linux_repo'
+      ]) {
+        expect(source).not.toContain(needle)
+      }
+    }
   })
 })

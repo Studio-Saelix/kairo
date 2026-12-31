@@ -86,6 +86,7 @@ const LIGHTWEIGHT_WORKER_CLOSURE_BUDGETS: Readonly<
   'worktree-stat-worker-entry': 256 * 1024,
   'page-metadata-worker-entry': 256 * 1024,
   'port-scan-command-worker-entry': 256 * 1024,
+  'browser-extension-manifest-worker-entry': 256 * 1024,
   'cdp-screenshot-stitch-worker-entry': 256 * 1024
 }
 
@@ -124,7 +125,8 @@ const SESSION_SCANNER_CLOSURE_BUDGETS: Readonly<
   // Own packed-worker-stt bucket (~38 KB closure); keep it off the shared zod-free bucket.
   'stt-worker': 128 * 1024,
   'speech-migration-worker-entry': 128 * 1024,
-  'warp-theme-parser-worker': 512 * 1024
+  // Kairo identity strings push this worker past the 512 KiB upstream budget; keep identity headroom.
+  'warp-theme-parser-worker': 520 * 1024
 }
 
 const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
@@ -139,8 +141,9 @@ const ZOD_ISOLATED_CLOSURE_BUDGETS: Readonly<
   'bots-db-worker-entry': 1700 * 1024,
   'foreign-sqlite-reader-entry': 1900 * 1024,
   'journal-sql-worker-entry': 2850 * 1024,
-  // Main was 350 bytes under the limit; profile reopen and ZCode history import add shared code.
-  'journal-sql-reader-entry': 2750 * 1024,
+  // Main had 59 bytes left under 2750 KiB; run history text and the trimmed Bun runtime's guards grew it.
+  // Kairo identity strings add a little more; keep identity headroom above the upstream 2760 KiB limit.
+  'journal-sql-reader-entry': 2770 * 1024,
   // Own node-cli-profile-startup chunk keeps unrelated CLI startup code out (~2,170 KiB closure).
   'orca-profiles/profile-index-store': 2400 * 1024
 }

@@ -81,7 +81,9 @@ export function OrcaCloudSignInButton({
 }
 
 /** "<what> connects through Kairo Cloud. Sign in to Kairo to continue." */
-export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'discord'): string {
+export function orcaCloudSignInReason(
+  what: 'slack' | 'github' | 'linear' | 'discord' | 'teams'
+): string {
   switch (what) {
     case 'slack':
       return translate(
@@ -102,6 +104,11 @@ export function orcaCloudSignInReason(what: 'slack' | 'github' | 'linear' | 'dis
       return translate(
         'bots.cloudSignIn.discord',
         'Discord connects through Kairo Cloud. Sign in to Kairo to continue.'
+      )
+    case 'teams':
+      return translate(
+        'bots.cloudSignIn.teams',
+        'Microsoft Teams connects through Kairo Cloud. Sign in to Kairo to continue.'
       )
   }
 }

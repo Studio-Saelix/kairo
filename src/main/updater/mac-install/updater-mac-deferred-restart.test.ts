@@ -40,7 +40,11 @@ vi.mock('node:fs/promises', async (original) => {
 vi.mock('electron', async () => {
   const { EventEmitter } = await import('node:events')
   return {
-    app: Object.assign(new EventEmitter(), { isPackaged: true, getVersion: () => '1.0.0' }),
+    app: Object.assign(new EventEmitter(), {
+      isPackaged: true,
+      getVersion: () => '1.0.0',
+      commandLine: { getSwitchValue: () => '' }
+    }),
     powerMonitor: new EventEmitter(),
     get autoUpdater() {
       return squirrel
@@ -101,6 +105,8 @@ class FakeSquirrel extends EventEmitter {
   async finishPreparing(): Promise<void> {
     const offer = await (await fetch(this.feed.url, { headers: this.feed.headers })).json()
     this.emit('update-downloaded', {}, '', '', new Date(0), offer.url)
+    // Squirrel pulls the prepared archive from MacUpdater's proxy, completing downloadUpdate().
+    await (await fetch(offer.url)).arrayBuffer()
   }
 }
 
@@ -127,6 +133,7 @@ beforeEach(async () => {
   home = mkdtempSync(join(tmpdir(), 'orca-mac-restart-'))
   cache = join(home, 'Library', 'Caches', 'io.saelix.kairo.ShipIt')
   coordination = join(home, 'Library', 'Application Support', 'Kairo', 'bundle-coordination')
+  writeFileSync(join(home, 'Orca.zip'), 'x')
   vi.stubEnv('HOME', home)
   vi.stubEnv('USERPROFILE', home)
   Object.defineProperty(process, 'platform', { value: 'darwin' })
@@ -158,7 +165,7 @@ beforeEach(async () => {
   library.downloadUpdate = () =>
     library.updateDownloaded(
       { url: new URL('https://example.invalid/Orca.zip'), info: { size: 1, sha512: 'same' } },
-      { downloadedFile: 'Orca.zip', version: '1.1.0' }
+      { downloadedFile: join(home, 'Orca.zip'), version: '1.1.0' }
     )
   orca = new UpdaterSetup()
   orca.setupAutoUpdater(null, {

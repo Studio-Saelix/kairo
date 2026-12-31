@@ -183,7 +183,7 @@ async function objectiveService() {
   if (runtime === null) {
     return null
   }
-  return getMiotsuObjectiveService(runtime.getOrchestrationDb(), runtime)
+  return getMiotsuObjectiveService(runtime.parts.orchestration.getOrchestrationDb(), runtime)
 }
 
 function runtimeUnavailable(): { ok: false; error: MiotsuCredentialError } {

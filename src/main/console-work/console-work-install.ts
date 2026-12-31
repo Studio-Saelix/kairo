@@ -36,7 +36,7 @@ export function installConsoleWork(
     host: consoleHostReader(runtime, store, userDataPath)
   })
   const stops = [
-    runtime.onClientEvent(
+    runtime.parts.events.clientEvents.on(
       (event) => {
         if (event.type === 'botsChanged' || event.type === 'automationsChanged') {
           sync.changed()

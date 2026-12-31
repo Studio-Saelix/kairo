@@ -16,6 +16,7 @@ import {
   agentCommandOverrideDetectionOptions,
   detectInstalledAgents
 } from '../../preflight/installed-agent-detection'
+import { isTuiAgent } from '../../../shared/agent-launch/catalog/tui-agent-config'
 import { selectObjectiveReviewAgent } from '../execution/miotsu-objective-reviewer-selection'
 import { pathAllowedByObjective } from '../execution/miotsu-objective-path-allowlist'
 import { redactMiotsuSecretText } from '../../../shared/miotsu/miotsu-secret-redaction'
@@ -66,7 +67,7 @@ export async function checkAgents(
       message: `The default agent ${implementationAgent} is disabled. Enable it or choose another in Settings > Agents.`
     }
   }
-  if (!installed.includes(implementationAgent)) {
+  if (!isTuiAgent(implementationAgent) || !installed.includes(implementationAgent)) {
     return {
       ok: false,
       message: `The default agent ${implementationAgent} is not installed on this computer. Install it or choose another in Settings > Agents.`

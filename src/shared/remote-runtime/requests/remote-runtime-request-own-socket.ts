@@ -44,6 +44,7 @@ import { isSafeTimerDelayMs, MAX_TIMER_DELAY_MS } from '../../concurrency/timer-
 import { errorMessage } from '../../errors/error-message'
 
 /** One call on a socket of its own: dial, E2EE, auth, the call, close. */
+// oxlint-disable-next-line max-params -- Existing positional runtime RPC API already exceeded 7 params; upstream added one optional callback.
 export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
   connection: PairedRuntimeConnection,
   method: string,
@@ -60,7 +61,8 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
   prepareGuard?: RuntimeRequestGuard,
   /** Replaces timeoutMs once the host authenticates, so only a reachable host gets a long reply wait. */
   responseTimeoutMs?: number,
-  onResponseDeadline?: (deadlineMs: number) => void
+  onResponseDeadline?: (deadlineMs: number) => void,
+  onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<TResult>> {
   throwIfSignalAborted(signal)
   if (!isSafeTimerDelayMs(timeoutMs) || !isSafeTimerDelayMs(responseTimeoutMs ?? timeoutMs)) {
@@ -214,6 +216,7 @@ export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
               requestSelection?.onDispatch?.()
               requestSent = true
               ws?.send(frame)
+              onDispatched?.()
             }
           })
         } catch (error) {

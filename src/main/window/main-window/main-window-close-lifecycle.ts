@@ -241,6 +241,7 @@ export function installMainWindowCloseLifecycle(args: {
       }
       windowCloseConfirmed = false
       state.resumeBoundsPersistence()
+      focus.notifyQuitAborted()
     }
   })
   mainWindow.webContents.on('will-prevent-unload', () => {

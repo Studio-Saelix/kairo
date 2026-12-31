@@ -20,6 +20,7 @@ import { sendRemoteRuntimeRequestOnOwnSocket } from './remote-runtime-request-ow
  * One call to a paired runtime. A host on one link (remote-runtime-one-link.ts) takes it there;
  * any other host gets a socket of its own for it.
  */
+// oxlint-disable-next-line max-params -- Existing positional runtime RPC API already exceeded 7 params; upstream added one optional callback.
 export async function sendRemoteRuntimeRequestOnSocket<TResult>(
   connection: PairedRuntimeConnection,
   method: string,
@@ -36,7 +37,8 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
   prepareGuard?: RuntimeRequestGuard,
   /** Replaces timeoutMs once the host authenticates, so only a reachable host gets a long reply wait. */
   responseTimeoutMs?: number,
-  onResponseDeadline?: (deadlineMs: number) => void
+  onResponseDeadline?: (deadlineMs: number) => void,
+  onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<TResult>> {
   const oneLink = latchedHostCheck ? null : remoteRuntimeOneLinkFor(connection)
   if (oneLink) {
@@ -51,7 +53,8 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
       requestSelection,
       prepareRequest,
       prepareGuard,
-      responseTimeoutMs
+      responseTimeoutMs,
+      onDispatched
     })
   }
   refuseRelayOnlyHostWithoutLink(connection)
@@ -69,6 +72,7 @@ export async function sendRemoteRuntimeRequestOnSocket<TResult>(
     latchedHostCheck,
     prepareGuard,
     responseTimeoutMs,
-    onResponseDeadline
+    onResponseDeadline,
+    onDispatched
   )
 }

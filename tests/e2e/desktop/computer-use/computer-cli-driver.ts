@@ -128,7 +128,7 @@ async function waitForOrcaRuntimeReady(): Promise<void> {
   ]
     .filter(Boolean)
     .join(' ')
-  throw new Error(`Orca runtime metadata was not ready at ${metadataPath}.${detail}`)
+  throw new Error(`Kairo runtime metadata was not ready at ${metadataPath}.${detail}`)
 }
 
 function delay(ms: number): Promise<void> {
@@ -169,7 +169,11 @@ async function createComputerE2ERuntimeEnv(): Promise<NodeJS.ProcessEnv> {
   void _electronRunAsNode
   const isolation = createElectronHomeIsolation({
     inheritedEnv,
-    launchEnv: {},
+    // Desktop automation reads the real accessibility bus.
+    launchEnv: {
+      DBUS_SESSION_BUS_ADDRESS: inheritedEnv.DBUS_SESSION_BUS_ADDRESS,
+      XDG_RUNTIME_DIR: inheritedEnv.XDG_RUNTIME_DIR
+    },
     extraEnv: {},
     userDataDir
   })
@@ -190,6 +194,6 @@ function isMissingRuntimeMetadataError(args: string[], error: unknown): boolean 
   const message = String((error as { message?: unknown }).message)
   return (
     message.includes('"code": "runtime_unavailable"') &&
-    message.includes('Could not read Orca runtime metadata')
+    message.includes('Could not read Kairo runtime metadata')
   )
 }

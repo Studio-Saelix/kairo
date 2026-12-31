@@ -44,15 +44,18 @@ type Dispatch = ConsoleDispatchFacts & {
 
 type ReadRuntime = Pick<
   OrcaRuntimeService,
-  | 'bots'
-  | 'botItems'
-  | 'botChatTreeIndex'
-  | 'getAgentStatusSnapshotFn'
-  | 'getOrchestrationDb'
-  | 'getRepoIssue'
-  | 'linearGetIssue'
-  | 'jiraLookupIssueSummary'
->
+  'getRepoIssue' | 'linearGetIssue' | 'jiraLookupIssueSummary'
+> & {
+  parts: {
+    bots: {
+      records: OrcaRuntimeService['parts']['bots']['records']
+      botItems: OrcaRuntimeService['parts']['bots']['botItems']
+      botChatTreeIndex: OrcaRuntimeService['parts']['bots']['botChatTreeIndex']
+    }
+    host: Pick<OrcaRuntimeService['parts']['host'], 'getAgentStatusSnapshotFn'>
+    orchestration: Pick<OrcaRuntimeService['parts']['orchestration'], 'getOrchestrationDb'>
+  }
+}
 
 export function consoleWorkReader(
   runtime: ReadRuntime,
@@ -73,7 +76,7 @@ export function consoleWorkReader(
     if (kept) {
       return kept
     }
-    const row = readConsoleDispatch(runtime.getOrchestrationDb(), dispatchId)
+    const row = readConsoleDispatch(runtime.parts.orchestration.getOrchestrationDb(), dispatchId)
     if (!row) {
       return undefined
     }
@@ -136,7 +139,7 @@ export function consoleWorkReader(
       ...listed.filter((item) => !isBotItemSnoozed(item, now)),
       ...closed.items.filter((item) => (item.closedAt ?? 0) > now - CONSOLE_CLOSED_WORK_MS)
     ]
-    const views = await runtime.botItems.views(shown, true)
+    const views = await runtime.parts.bots.botItems.views(shown, true)
     return views.map((view) => {
       const placed = botItemLinksOnePerChain(view.links)
         .filter((link) => link.kind === 'dispatch')
@@ -159,8 +162,8 @@ export function consoleWorkReader(
   }
 
   return async () => {
-    const bots = runtime.bots.enabled() ? runtime.bots.list() : []
-    const items = bots.length > 0 ? await runtime.botItems.existingStore(false) : null
+    const bots = runtime.parts.bots.records.enabled() ? runtime.parts.bots.records.list() : []
+    const items = bots.length > 0 ? await runtime.parts.bots.botItems.existingStore(false) : null
     const activity = agentActivityByBot(runtime)
     const pullRequest = consolePullRequests(store.getGitHubCache().pr)
     const records: (WorkBotRecord | WorkItemRecord)[] = []
@@ -180,7 +183,7 @@ export function consoleWorkReader(
     }
     const closedAfter = Date.now() - CONSOLE_CLOSED_WORK_MS
     for (const { objective, tasks } of readConsoleObjectives(
-      runtime.getOrchestrationDb(),
+      runtime.parts.orchestration.getOrchestrationDb(),
       closedAfter
     )) {
       for (const task of tasks) {
@@ -230,13 +233,13 @@ function botState(
   return activity ?? (bot.paused ? 'paused' : 'available')
 }
 
-function agentActivityByBot(
-  runtime: Pick<ReadRuntime, 'botChatTreeIndex' | 'getAgentStatusSnapshotFn'>
-): Map<string, 'working' | 'needs_you'> {
+function agentActivityByBot(runtime: ReadRuntime): Map<string, 'working' | 'needs_you'> {
   const byBot = new Map<string, 'working' | 'needs_you'>()
-  for (const row of runtime.getAgentStatusSnapshotFn?.() ?? []) {
+  for (const row of runtime.parts.host.getAgentStatusSnapshotFn?.() ?? []) {
     const botId =
-      row.state === 'done' ? null : (runtime.botChatTreeIndex?.botOfPane(row.paneKey) ?? null)
+      row.state === 'done'
+        ? null
+        : (runtime.parts.bots.botChatTreeIndex?.botOfPane(row.paneKey) ?? null)
     if (botId && byBot.get(botId) !== 'needs_you') {
       byBot.set(botId, row.state === 'working' ? 'working' : 'needs_you')
     }

@@ -17,7 +17,6 @@ import type {
   AutomaticSwitchTerminalPane
 } from '../../../providers/accounts/automatic-switch-adapter'
 import { initTelemetry, shutdownTelemetry } from '../../../telemetry/client'
-import { validate } from '../../../telemetry/validator'
 import { OrchestrationDb } from '../../orchestration/db/orchestration-db'
 import { readWorkerPresence } from '../../orchestration/db/worker-presence/worker-presence-store'
 import { TerminalWorkerTurnStops } from '../../orchestration/workers/turn-stops/terminal-worker-turn-stops'
@@ -32,6 +31,8 @@ import {
   type AccountPane
 } from './terminal-usage-limit-gate.test-fixture'
 import {
+  expectContinuedFailureTelemetry,
+  expectRefusedTelemetry,
   makeCompletedTurn,
   makeEarlyLimit,
   makeMockRuntime,
@@ -526,20 +527,26 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
         await g.stopAuth(PANE, REFUSED_ORG)
         await g.stopAuth(PANE, REFUSED_ORG)
         expect(g.moves).toEqual(['1:acc-b', '1:acc-c'])
-        const failed = events().filter((e) => e.properties.result === 'failed_other')
-        if (APPLICATION_TELEMETRY_CONFIGURED) {
-          expect(failed).toHaveLength(1)
-          expect(failed[0]!.properties).toMatchObject({
-            provider: 'claude',
-            surface: 'terminal',
-            hop: 1,
-            result: 'failed_other',
-            reason: 'request_refused'
-          })
-          expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
-        } else {
-          expect(failed).toHaveLength(0)
-        }
+        expectRefusedTelemetry(events())
+      } finally {
+        g.cleanup()
+      }
+    })
+  })
+
+  it('continues on C when B has no plan', async () => {
+    await withTelemetryCapture(true, async (events) => {
+      const g = await createClaudeHookGate()
+      try {
+        await g.triggerQuotaOnA(PANE)
+        await g.followupAndAccept(PANE, 0)
+        await g.post(PANE, {
+          hook_event_name: 'StopFailure',
+          error: 'oauth_org_not_allowed',
+          last_assistant_message: "Claude Code can't use your Claude subscription"
+        })
+        expect(g.moves).toEqual(['1:acc-b', '1:acc-c'])
+        expect(events().filter((e) => e.properties.result === 'failed_other')).toHaveLength(0)
       } finally {
         g.cleanup()
       }
@@ -623,26 +630,7 @@ describe('TerminalUsageLimit Claude refusal and onward gate', () => {
           await g.stopAuth(PANE, message)
           expect(g.host()).toBe('acc-b')
           expect(g.moves).toEqual(['1:acc-b'])
-          const failed = events().filter((e) => e.properties.result === 'failed_other')
-          if (APPLICATION_TELEMETRY_CONFIGURED) {
-            expect(failed).toHaveLength(1)
-            const { provider, surface, hop, result, reason } = failed[0]!.properties
-            const props = { provider, surface, hop, result, reason }
-            expect(props).toEqual({
-              provider: 'claude',
-              surface: 'terminal',
-              hop: 0,
-              result: 'failed_other',
-              reason: expectedReason
-            })
-            expect(validate('automatic_account_switch_continued', props).ok).toBe(true)
-            expect(validate('automatic_account_switch_continued', { ...props, message }).ok).toBe(
-              false
-            )
-            expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
-          } else {
-            expect(failed).toHaveLength(0)
-          }
+          expectContinuedFailureTelemetry(events(), expectedReason, message)
           if (db) {
             const mailbox = db.runDeliveries.getUnreadRunMailbox(runId, 20, ['escalation'])
             expect(mailbox).toHaveLength(1)

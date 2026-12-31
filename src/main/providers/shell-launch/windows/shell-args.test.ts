@@ -12,6 +12,7 @@ import {
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { describe, expect, it, vi } from 'vitest'
+import { runPowerShellAgentCommands } from './powershell-agent-exit.test-fixture'
 import { resolveWindowsShellLaunchArgs } from './shell-args'
 import { buildWslPaneCdCommand } from './wsl-pane-cd-command'
 
@@ -35,9 +36,29 @@ describe('resolveWindowsShellLaunchArgs', () => {
     }
   )
 
+  it.runIf(process.platform === 'win32')(
+    'reports wrapped exits once without changing the next command’s status',
+    () => {
+      const output = runPowerShellAgentCommands(
+        'claude 130',
+        'omp 7',
+        'cmd /d /c exit 9',
+        'cmd /d /c exit 0',
+        '$lock = [IO.File]::Open("$PWD\\claude.exe", "CreateNew"); try { claude 2>$null } finally { $lock.Dispose() }'
+      )
+      expect(output.match(/133;D;-?\d+/g)).toEqual([
+        '133;D;130',
+        '133;D;7',
+        '133;D;1',
+        '133;D;0',
+        '133;D;1'
+      ])
+    }
+  )
+
   // Wrapper growth once used up this budget unnoticed, so every PowerShell startup command was typed instead.
   it.each(['powershell.exe', 'pwsh.exe'])(
-    'delivers a long prompt from a long folder in %s arguments',
+    'delivers a long prompt from a long folder in %s arguments or environment',
     (exe) => {
       const shellPath = `C:\\${'d'.repeat(260 - 4 - exe.length)}\\${exe}`
       const cwd = `C:\\${'worktree-dir\\'.repeat(19)}`
@@ -46,7 +67,13 @@ describe('resolveWindowsShellLaunchArgs', () => {
 
       expect(resolved.startupCommandDeliveredInShellArgs).toBe(true)
       const script = Buffer.from(resolved.shellArgs.at(-1)!, 'base64').toString('utf16le')
-      expect(script.endsWith(`\n${command}`)).toBe(true)
+      const staged = resolved.spawnEnv?.ORCA_POWERSHELL_STARTUP_COMMAND
+      if (staged === undefined) {
+        expect(script.endsWith(`\n${command}`)).toBe(true)
+      } else {
+        expect(staged).toBe(command)
+        expect(script).toContain('$env:ORCA_POWERSHELL_STARTUP_COMMAND')
+      }
       expect(script).toContain(`Set-Location -LiteralPath '${cwd}'`)
       expect(`"${shellPath}" ${resolved.shellArgs.join(' ')}`.length).toBeLessThan(32_767)
     }

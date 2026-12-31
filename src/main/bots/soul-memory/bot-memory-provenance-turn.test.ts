@@ -21,6 +21,26 @@ const turn = (turnId: string, userItemId: string, at: number) => ({
 })
 
 describe('where memories came from', () => {
+  it('only credits the changed file when a batch also renames a file onto SOUL.md', () => {
+    const head = `diff --git a/draft.md b/SOUL.md
+--- a/draft.md
++++ b/SOUL.md
+diff --git a/MEMORY.md b/MEMORY.md
+--- a/MEMORY.md
++++ b/MEMORY.md
+@@ -1 +1 @@
+-old
++new`
+    const diff = {
+      kind: 'diff' as const,
+      path: '2 files',
+      paths: ['draft.md', 'MEMORY.md'],
+      patch: { head, byteLength: head.length, digest: '', truncated: false }
+    }
+    expect(writesHomeFile(diff, '/home/bot', 'SOUL.md')).toBe(false)
+    expect(writesHomeFile(diff, '/home/bot', 'MEMORY.md')).toBe(true)
+  })
+
   it('a Slack fact stays tagged when an owner turn in the same window prints the file', async () => {
     const { conversation, read, write } = bot('')
     write('- Y\n')
@@ -125,7 +145,7 @@ describe('where memories came from', () => {
   })
 
   it('matches Windows paths regardless of case/slash and excludes retained or later-removed facts', () => {
-    const folder = 'C:\\Users\\alice\\.orca\\bots\\scout'
+    const folder = 'C:\\Users\\alice\\.kairo\\bots\\scout'
     const mem = `${folder}\\MEMORY.md`
     const proved = (bodies: ReturnType<typeof tool>[], from: string, to: string) =>
       wroteMemoryFacts(
@@ -142,7 +162,7 @@ describe('where memories came from', () => {
       )
     const editAt = (file_path: string, new_string = '- win fact', old_string?: string) =>
       tool('Edit', { file_path, new_string, ...(old_string ? { old_string } : {}) })
-    const win = editAt('c:/Users/alice/.orca/bots/scout/memory.md')
+    const win = editAt('c:/Users/alice/.kairo/bots/scout/memory.md')
     expect(writesHomeFile(win, folder, 'MEMORY.md')).toBe(true)
     expect(writesHomeFile(editAt('C:\\Users\\alice\\other\\MEMORY.md'), folder, 'MEMORY.md')).toBe(
       false

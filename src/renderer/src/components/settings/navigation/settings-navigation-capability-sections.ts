@@ -35,7 +35,8 @@ export function buildCapabilitySettingsSections(
     isLinearConnected,
     mcpServersAvailable = false,
     promptCacheTimerEnabled = false,
-    showZcodeCliSetup = !isWebClient
+    showZcodeCliSetup = !isWebClient,
+    showAutomaticAccountSwitching
   }: SettingsNavigationBuildOptions,
   t: Translate = translate
 ): SettingsNavSection[] {
@@ -83,7 +84,10 @@ export function buildCapabilitySettingsSections(
         'Switch AI accounts and track provider usage.'
       ),
       icon: UserCog,
-      searchEntries: getAccountsPaneSearchEntries({ includeZcodeCliSetup: showZcodeCliSetup }),
+      searchEntries: getAccountsPaneSearchEntries({
+        includeZcodeCliSetup: showZcodeCliSetup,
+        includeAutomaticSwitching: showAutomaticAccountSwitching
+      }),
       group: 'capabilities'
     },
     {

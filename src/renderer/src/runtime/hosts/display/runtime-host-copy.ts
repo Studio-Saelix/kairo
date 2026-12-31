@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/execution-host/execution-host-health'
 import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeCompatVerdict } from '../../../../../shared/remote-runtime/protocol/protocol-compat'
+import { KAIRO_RELEASES_LATEST_URL } from '#shared/releases/kairo-releases'
 
 export function getExecutionHostHealthLabel(
   health: ExecutionHostHealth,
@@ -48,7 +49,8 @@ export function getExecutionHostHealthLabel(
 
 export function describeRuntimeCompatBlock(
   verdict: RuntimeCompatVerdict,
-  t: Translate = translate
+  t: Translate,
+  host: string
 ): string {
   if (verdict.kind === 'ok') {
     return t('runtime.compat.compatible', 'Runtime client and server are compatible.')
@@ -63,12 +65,13 @@ export function describeRuntimeCompatBlock(
       }
     )
   }
+  return describeServerTooOld(host, t)
+}
+
+export function describeServerTooOld(host: string, t: Translate = translate): string {
   return t(
     'runtime.compat.serverTooOld',
-    'The selected Kairo server is too old for this client. Update Kairo on the server. Server protocol {{serverProtocol}}, client requires server protocol {{requiredProtocol}}.',
-    {
-      serverProtocol: verdict.serverProtocolVersion,
-      requiredProtocol: verdict.requiredServerProtocolVersion
-    }
+    'This app needs a newer Kairo on {{host}}. On that computer, open {{url}} and install Kairo over the old version. Until then, anything running there keeps running.',
+    { host, url: KAIRO_RELEASES_LATEST_URL.replace(/^https:\/\//, '') }
   )
 }

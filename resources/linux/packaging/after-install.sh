@@ -1,5 +1,5 @@
 #!/bin/bash
-# deb/rpm must register Kairo for headless hosts where the in-app installer cannot run.
+# deb/rpm must expose the Kairo CLI for headless hosts where the in-app installer cannot run.
 # The shim resolves the app relative to itself, so a symlink works; discover the install directory
 # because electron-builder sanitizes productName.
 set -e
@@ -44,15 +44,16 @@ for dir in $install_roots; do
       chmod 4755 "$sandbox" || true
     fi
 
-    shim="$dir/resources/bin/kairo"
-    if [ -d "$dir/resources" ] && [ ! -L "$dir/resources" ] &&
-      [ -d "$dir/resources/bin" ] && [ ! -L "$dir/resources/bin" ] &&
-      [ -f "$shim" ] && [ ! -L "$shim" ] && [ -x "$shim" ]; then
-      # Only manage our own symlink; never clobber an unrelated /usr/bin/kairo.
-      if { [ ! -e "$link" ] && [ ! -L "$link" ]; } || is_owned_link; then
-        ln -sfn -- "$shim" "$link"
+    if [ -d "$dir/resources" ] && [ ! -L "$dir/resources" ]; then
+      shim="$dir/resources/bin/kairo"
+      if [ -d "$dir/resources/bin" ] && [ ! -L "$dir/resources/bin" ] &&
+        [ -f "$shim" ] && [ ! -L "$shim" ] && [ -x "$shim" ]; then
+        # Only manage our own symlink; never clobber an unrelated /usr/bin/kairo.
+        if { [ ! -e "$link" ] && [ ! -L "$link" ]; } || is_owned_link; then
+          ln -sfn -- "$shim" "$link"
+        fi
+        break
       fi
-      break
     fi
   elif [ -L "$dir" ]; then
     echo "kairo: $dir is a symlink; skipping sandbox and CLI setup" >&2

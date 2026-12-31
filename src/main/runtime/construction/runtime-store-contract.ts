@@ -1,4 +1,4 @@
-import type { ClientReadableSettings } from '../client/settings/client-readable-settings'
+import type { ClientReadableSettings } from '#shared/rpc-contract/client-ui/client-readable-setting-declarations'
 import type { Store } from '../../persistence/loading-store/store'
 import type { StoreParts } from '../../persistence/loading-store/store-parts'
 import type { GlobalSettings } from '../../../shared/settings/global-settings-types'
@@ -167,12 +167,16 @@ export type RuntimeStore = {
       branchPrefixCustom: string
       defaultTuiAgent?: GlobalSettings['defaultTuiAgent']
       defaultWorktreeHostId?: GlobalSettings['defaultWorktreeHostId']
+      experimentalUnifiedSidebar?: GlobalSettings['experimentalUnifiedSidebar']
+      unifiedSidebarView?: GlobalSettings['unifiedSidebarView']
       newWorkspaceSetupOnly?: GlobalSettings['newWorkspaceSetupOnly']
       disabledTuiAgents?: GlobalSettings['disabledTuiAgents']
       agentCmdOverrides?: GlobalSettings['agentCmdOverrides']
       agentLaunchChoices?: GlobalSettings['agentLaunchChoices']
       agentDefaultArgs?: GlobalSettings['agentDefaultArgs']
       agentDefaultEnv?: GlobalSettings['agentDefaultEnv']
+      customAcpAgents?: GlobalSettings['customAcpAgents']
+      customCliAgents?: GlobalSettings['customCliAgents']
       agentPermissionDefault?: GlobalSettings['agentPermissionDefault']
       agentPermissionOverrides?: GlobalSettings['agentPermissionOverrides']
       terminalWindowsShell?: GlobalSettings['terminalWindowsShell']
@@ -185,6 +189,7 @@ export type RuntimeStore = {
       followSymlinkedDirectories?: GlobalSettings['followSymlinkedDirectories']
       tabAutoGenerateTitle?: GlobalSettings['tabAutoGenerateTitle']
       theme?: GlobalSettings['theme']
+      agentDefaultSurface?: GlobalSettings['agentDefaultSurface']
       agentDefaultSurfaceChosen?: GlobalSettings['agentDefaultSurfaceChosen']
       nativeChatProviders?: GlobalSettings['nativeChatProviders']
       antigravityChatAuth?: GlobalSettings['antigravityChatAuth']
@@ -215,6 +220,7 @@ export type RuntimeStore = {
       botFollowUps?: GlobalSettings['botFollowUps']
       botCodeWork?: GlobalSettings['botCodeWork']
       botQuestions?: GlobalSettings['botQuestions']
+      botWorkIntro?: GlobalSettings['botWorkIntro']
       nativeChatInlineVisuals?: GlobalSettings['nativeChatInlineVisuals']
       experimentalSharedCodexServers?: GlobalSettings['experimentalSharedCodexServers']
       experimentalSharedCodexServersUserSet?: GlobalSettings['experimentalSharedCodexServersUserSet']

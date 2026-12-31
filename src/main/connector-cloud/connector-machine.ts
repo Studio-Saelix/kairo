@@ -13,7 +13,7 @@ import type { RecordHandled, ThreadMuteOutcome } from './connector-thread-mute'
 import type { ExternalConversationHost } from '../external-conversations/external-conversation-host'
 import type { ExternalConversationSeam } from '../external-conversations/external-conversation-seam'
 import type { ConnectorAccountTransport } from './connector-transport'
-import type { ConnectorWakeSocketFactory } from './connector-wake-socket'
+import type { ConnectorWakeSocketFactory } from './polling/connector-wake-socket'
 import type { RequestDelivery } from './connector-deliveries'
 import type { ConsoleActions } from '../console-actions/console-actions'
 
@@ -34,6 +34,8 @@ export type ConnectorMachine = {
   previewBots?: () => (account: string | null) => ConnectorBot[]
   /** A bounded wait, never rejecting, for what `bots` reads asynchronously: the first hello is whole. */
   beforeFirstHello?: () => Promise<void>
+  /** Awaited before each hello: a share list still being written is not said yet. */
+  sharesSaved?: () => Promise<void>
   triggers: () => ConnectorTrigger[]
   /** Hands a matched event to its bot automation; false once the automation no longer takes it. */
   runTrigger: (delivery: TriggerDelivery) => Promise<boolean>
@@ -76,8 +78,6 @@ export type ConnectorMachine = {
   itemAnswer?: (
     delivery: Extract<ConnectorDelivery, { kind: 'item_answer' }>
   ) => Promise<ConnectorDeliveryResult>
-  /** Whether this host opted into Slack item-question cards (`experimentalSlackQuestionCards`). */
-  itemAskCardsEnabled?: () => boolean
   /** What its owner may do here from Kairo Cloud's console, listed only while they allow it. */
   consoleActions?: ConsoleActions | undefined
   /** The cloud took a hello: what it takes now, the hooks deleted while this machine was away, and

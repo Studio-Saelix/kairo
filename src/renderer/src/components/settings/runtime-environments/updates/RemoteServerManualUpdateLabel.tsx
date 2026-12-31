@@ -12,7 +12,7 @@ import {
   isOldOrcadManualUpdate
 } from './RemoteServerUpdateStatus'
 
-const MANUAL_UPDATE_STEPS_URL =
+export const MANUAL_UPDATE_STEPS_URL =
   'https://github.com/Studio-Saelix/kairo/blob/main/docs/site/content/docs/remote-servers.mdx'
 // Lets the pointer cross the gap from the icon into the help without closing it.
 const HOVER_CLOSE_DELAY_MS = 150

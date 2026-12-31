@@ -48,6 +48,8 @@ export function useArtifactPagination(
   serviceUnavailable: boolean
   loadArtifacts: () => Promise<void>
   loadMoreArtifacts: () => Promise<void>
+  /** Asks again for the page that failed. */
+  retryLoad: () => Promise<void>
   removeArtifact: (identity: string, slug: string) => void
   setError: React.Dispatch<React.SetStateAction<string | null>>
 } {
@@ -60,6 +62,7 @@ export function useArtifactPagination(
   const [loadingMore, setLoadingMore] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [serviceUnavailable, setServiceUnavailable] = useState(false)
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null)
   const loadSequence = useRef(0)
   const loadingCursor = useRef<string | null>(null)
   const currentPage = artifactState.identity === accountIdentity ? artifactState.page : null
@@ -69,6 +72,7 @@ export function useArtifactPagination(
     const sequence = ++loadSequence.current
     loadingCursor.current = null
     setLoadingMore(false)
+    setLoadMoreError(null)
     if (!accountIdentity) {
       setArtifactState({ identity: null, page: { artifacts: [] } })
       setError(null)
@@ -132,6 +136,7 @@ export function useArtifactPagination(
     loadingCursor.current = cursor
     setLoadingMore(true)
     setError(null)
+    setLoadMoreError(null)
     try {
       const result = await callRuntimeRpc(LOCAL_RUNTIME, 'artifacts.list', { cursor })
       if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
@@ -145,7 +150,7 @@ export function useArtifactPagination(
         if (!artifactRequestIsCurrent(sequence, loadSequence.current, accountIdentity)) {
           return
         }
-        setError(
+        setLoadMoreError(
           translate(
             'auto.components.artifacts.ArtifactsPage.signInAgain',
             'Sign in to Kairo again to load artifacts.'
@@ -173,7 +178,7 @@ export function useArtifactPagination(
         return
       }
       console.error('Failed to load more artifacts:', loadError)
-      setError(
+      setLoadMoreError(
         translate(
           'auto.components.artifacts.ArtifactsPage.loadMoreFailed',
           'Could not load more artifacts.'
@@ -209,13 +214,14 @@ export function useArtifactPagination(
     accountIdentity,
     artifacts,
     hasLoadedCurrentPage: currentPage !== null && accountIdentity !== null,
-    error,
+    error: error ?? loadMoreError,
     loading,
     loadingMore,
     nextCursor: currentPage?.nextCursor,
     serviceUnavailable,
     loadArtifacts,
     loadMoreArtifacts,
+    retryLoad: error === null && loadMoreError !== null ? loadMoreArtifacts : loadArtifacts,
     removeArtifact,
     setError
   }

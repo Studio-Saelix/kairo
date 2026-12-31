@@ -25,7 +25,12 @@ function read(kept: {
     getRepos: () => (kept.projectsOn ?? []).map((executionHostId) => ({ executionHostId }))
   }
   const tools = async () => [LINEAR]
-  return consoleHostReader({ readMachineName: () => ' Studio Mac ' }, store, '/data', tools)()
+  return consoleHostReader(
+    { parts: { host: { readMachineName: () => ' Studio Mac ' } } },
+    store,
+    '/data',
+    tools
+  )()
 }
 
 it('runs work unless all it has is another computer to show', async () => {

@@ -1,5 +1,7 @@
 import { parsePaneKey } from '../../../../shared/workspace-layout/stable-pane-id'
 import { expect, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '../../../../shared/observability/application-observability-policy'
+import { validate } from '../../../telemetry/validator'
 import type { AutomaticSwitchAdapter } from '../../../providers/accounts/automatic-switch-adapter'
 import SyncDatabase from '../../../sqlite/sync-database'
 import { mkdtempSync } from 'node:fs'
@@ -198,7 +200,7 @@ export function restartMover(
   })
   const openAt = (step: (typeof coldCases)[number][0]) => {
     if (scenario === step) {
-      runtime.getExistingOrchestrationDbForReceipts()
+      runtime.parts.orchestration.getExistingOrchestrationDbForReceipts()
     }
   }
   return { mover, openAt }
@@ -349,4 +351,46 @@ export async function observeLimitThenMove(
   trigger.reconcileHydratedPane(row.paneKey)
   await trigger.awaitLimitSwitch(row.paneKey, row.stateStartedAt)
   await new Promise<void>((resolve) => setImmediate(resolve))
+}
+
+type TelemetryEvent = { properties: Record<string, unknown> }
+
+export function expectRefusedTelemetry(events: readonly TelemetryEvent[]): void {
+  const failed = events.filter((e) => e.properties.result === 'failed_other')
+  expect(failed).toHaveLength(APPLICATION_TELEMETRY_CONFIGURED ? 1 : 0)
+  if (!APPLICATION_TELEMETRY_CONFIGURED) {
+    return
+  }
+  expect(failed[0]!.properties).toMatchObject({
+    provider: 'claude',
+    surface: 'terminal',
+    hop: 1,
+    result: 'failed_other',
+    reason: 'request_refused'
+  })
+  expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
+}
+
+export function expectContinuedFailureTelemetry(
+  events: readonly TelemetryEvent[],
+  expectedReason: string,
+  message: string
+): void {
+  const failed = events.filter((e) => e.properties.result === 'failed_other')
+  expect(failed).toHaveLength(APPLICATION_TELEMETRY_CONFIGURED ? 1 : 0)
+  if (!APPLICATION_TELEMETRY_CONFIGURED) {
+    return
+  }
+  const { provider, surface, hop, result, reason } = failed[0]!.properties
+  const props = { provider, surface, hop, result, reason }
+  expect(props).toEqual({
+    provider: 'claude',
+    surface: 'terminal',
+    hop: 0,
+    result: 'failed_other',
+    reason: expectedReason
+  })
+  expect(validate('automatic_account_switch_continued', props).ok).toBe(true)
+  expect(validate('automatic_account_switch_continued', { ...props, message }).ok).toBe(false)
+  expect(failed[0]!.properties.recover_ms_bucket).toBeUndefined()
 }

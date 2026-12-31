@@ -10,9 +10,9 @@ import { BROWSER_TAB_LAYOUT_FIELDS } from '../../../../../shared/workspace-layou
 import { sameJson } from '../../../../../shared/workspace-layout/persistence/workspace-layout-load-report'
 import type { TerminalTab } from '../../../../../shared/workspace-layout/terminal-tab-types'
 import {
+  draftToRecover,
   textOfClosedTab,
-  unseenMovedText,
-  movedDraft
+  unseenMovedText
 } from '../../slices/editor/hydration/moved-project-edits'
 import { linkMarkdownPreviewSources } from '../../slices/editor/file-ids/markdown-preview-source-links'
 import { editorBufferSiblingViewIds } from '../../slices/editor/buffers/editor-buffer-views'
@@ -81,6 +81,7 @@ export type LayoutFrameStoreState = Pick<
  * The store patch that shows `built` for `keys`; slices of other workspaces are untouched.
  * Returns only the slices that changed.
  */
+// oxlint-disable-next-line max-params -- Existing positional layout patch API already exceeded 7 params; upstream added one optional callback.
 export function buildLayoutFrameStorePatch(
   state: LayoutFrameStoreState & DroppedTabRecordsState,
   frameSlices: LayoutFrameSlices,
@@ -95,7 +96,9 @@ export function buildLayoutFrameStorePatch(
   arrivingFileIds: ReadonlySet<string> | false = false,
   /** Its workspace is gone from the frames or marked missing by main, or another window shows the file with its unsaved text. */
   leftThisWindow: (file: OpenFile) => boolean = ({ worktreeId }) =>
-    frameSlices.groupsByWorktree[worktreeId] === undefined
+    frameSlices.groupsByWorktree[worktreeId] === undefined,
+  /** No other window showed the file before or shows it now. */
+  hasOnlyCopy: (file: OpenFile) => boolean = () => false
 ): Partial<LayoutFrameStoreState & DroppedTabRecordsState> {
   advanceFrameOutsideIndexesIfWarm(state)
   const built = withHeldTabsAsDrawn(state, frameSlices, keys, held)
@@ -216,10 +219,14 @@ export function buildLayoutFrameStorePatch(
     const text =
       movedText ??
       (wasShown && !drawn && !isInOtherView(file) ? textOfClosedTab(state, file) : undefined)
-    const recover = text !== undefined && !drawn && !leftThisWindow(file)
+    const isOnlyCopy = text !== undefined && movedText === undefined && !drawn && hasOnlyCopy(file)
+    const recover = text !== undefined && !drawn && (isOnlyCopy || !leftThisWindow(file))
     if (recover) {
       const drafts = (patch.strandedEditorDrafts ??= { ...state.strandedEditorDrafts })
-      drafts[file.worktreeId] = [...(drafts[file.worktreeId] ?? []), movedDraft(file, text)]
+      drafts[file.worktreeId] = [
+        ...(drafts[file.worktreeId] ?? []),
+        draftToRecover(file, text, isOnlyCopy)
+      ]
     }
     if (drawn || (!wasShown && !recover)) {
       if (file.isUntitled === true && built.openFiles.length > 0) {

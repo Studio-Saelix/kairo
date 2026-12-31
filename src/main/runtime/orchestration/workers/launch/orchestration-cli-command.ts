@@ -1,3 +1,4 @@
+import { thisAppPlainOrcaCliLauncher } from '../../../../cli/launchers/this-app-orca-cli-launcher'
 import type { RuntimePtyWorktreeRecord } from '../../../terminal/records/runtime-terminal-state-records'
 import { isStructuredWorkerHandle } from '../../../../../shared/orchestration/workers/structured-worker-handle'
 import { parseOrcaSessionAddress } from '../../../../../shared/agent-session/identity/orca-session-address'
@@ -18,24 +19,30 @@ import {
   resolveStructuredWorkerIdentity,
   structuredWorkerSession
 } from '../../terminal-authority/structured-sessions/structured-worker-authority'
+import type { RuntimeOrchestrationPart } from '../../runtime-orchestration-part'
 
 // Kairo names mirror product-identity.json; legacy Kairo names stay accepted for older peers.
-export type OrchestrationCliCommand = 'kairo' | 'kairo-dev' | 'orca' | 'orca-dev' | 'orca-ide'
+export type OrcaCliName = 'kairo' | 'kairo-dev' | 'orca' | 'orca-dev' | 'orca-ide'
+/** What an agent is told to run: a name, or this app's launcher by absolute path. */
+export type OrchestrationCliCommand = string
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: product-identity.test.ts pins these exact names.
-export const KAIRO_CLI_COMMAND = CLI_COMMAND_NAME as OrchestrationCliCommand
+export const KAIRO_CLI_COMMAND = CLI_COMMAND_NAME as OrcaCliName
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: product-identity.test.ts pins these exact names.
-export const KAIRO_DEV_CLI_COMMAND = CLI_DEV_COMMAND_NAME as OrchestrationCliCommand
+export const KAIRO_DEV_CLI_COMMAND = CLI_DEV_COMMAND_NAME as OrcaCliName
 
 /** Dev builds run the CLI as `kairo-dev`; a packaged app, or a process with no app, must not advertise it. */
-export function runtimeOrchestrationCliCommand(): OrchestrationCliCommand | undefined {
+export function runtimeOrchestrationCliCommand(): OrcaCliName | undefined {
   return hasAppEnvironment() && !getAppEnvironment().isPackaged()
     ? KAIRO_DEV_CLI_COMMAND
     : undefined
 }
 
 /** What a local, non-WSL terminal is told to run; a structured session is always one. */
-export function localOrchestrationCliCommand(): OrchestrationCliCommand {
+export function localOrchestrationCliCommand(
+  _hostPlatform: NodeJS.Platform = process.platform,
+  _skipLinuxRename?: boolean
+): OrcaCliName {
   return runtimeOrchestrationCliCommand() ?? KAIRO_CLI_COMMAND
 }
 
@@ -45,8 +52,10 @@ export function resolveTerminalOrchestrationCliCommand(args: {
   worktreeId: string
   /** Read only when nothing cheaper decides: it searches the project catalog. */
   getProjectRuntime?: () => ProjectExecutionRuntimeResolution | undefined
-  runtimeCliCommand?: OrchestrationCliCommand
-}): OrchestrationCliCommand {
+  runtimeCliCommand?: OrcaCliName
+  hostPlatform?: NodeJS.Platform
+  skipLinuxRename?: boolean
+}): OrcaCliName {
   if (args.connectionId) {
     // SSH hosts run the server's own `kairo` shim.
     return 'orca'
@@ -66,12 +75,37 @@ export function resolveTerminalOrchestrationCliCommand(args: {
 }
 
 export type OrchestrationCliTarget = {
-  cliCommand: OrchestrationCliCommand
+  cliCommand: OrcaCliName
+  /** `cliCommand` by absolute path; absent on Windows, over SSH, or when the path needs quoting. */
+  cliPath?: string
   runsOnNativeWindows: boolean
   /** Present when the target agent is known; absent when unresolved so launch callers can fall back. */
   runsInAntigravity?: boolean
   /** Resolved terminal/session agent when known, used to gate Windows pointer sandbox hints. */
   agent?: string
+}
+
+/** How `agent` should run the CLI. Codex runs each command in a login shell, whose profile can drop
+ *  Kairo's folder from PATH or put another `orca` first, so it gets the path. */
+export function agentOrcaCli({
+  cliCommand,
+  cliPath,
+  agent
+}: Pick<OrchestrationCliTarget, 'cliCommand' | 'cliPath' | 'agent'>): OrchestrationCliCommand {
+  return (agent === 'codex' && cliPath) || cliCommand
+}
+
+/** Keeps the name: a Codex rule saved for `orca-ide` covers a path that ends in it, not `orca`. */
+function localCliPath(cliCommand: OrcaCliName): Pick<OrchestrationCliTarget, 'cliPath'> {
+  const cliPath = thisAppPlainOrcaCliLauncher(cliCommand === 'orca-ide' ? cliCommand : undefined)
+  return cliPath ? { cliPath } : {}
+}
+
+/** The CLI as the agent of a chat on this host should run it. */
+export function chatOrcaCli(sessionId: string): OrchestrationCliCommand {
+  const cliCommand = localOrchestrationCliCommand()
+  const agent = readStructuredAgentSessionRecord(sessionId)?.provider
+  return agentOrcaCli({ cliCommand, ...localCliPath(cliCommand), agent })
 }
 
 /** Prefer a live agent observed during admission over cached PTY fields, falling back to launch agent. */
@@ -95,8 +129,10 @@ export function resolveDispatchCliTarget(
 /** Resolve delivery target; re-checks live foreground on reused explicit terminals that may switch provider during readiness wait. */
 export async function resolveDeliveryDispatchCliTarget(
   runtime: {
-    getTerminalOrchestrationCliTarget(handle: string): OrchestrationCliTarget
-    parts: { agents: Pick<PaneAgentsPart, 'identifyLiveTerminalAgent'> }
+    parts: {
+      agents: Pick<PaneAgentsPart, 'identifyLiveTerminalAgent'>
+      orchestration: Pick<RuntimeOrchestrationPart, 'getTerminalOrchestrationCliTarget'>
+    }
   },
   handle: string,
   options: { recheckLiveForeground: boolean; fallbackAgent?: string | null }
@@ -105,15 +141,17 @@ export async function resolveDeliveryDispatchCliTarget(
     ? await runtime.parts.agents.identifyLiveTerminalAgent(handle)
     : null
   return resolveDispatchCliTarget(
-    runtime.getTerminalOrchestrationCliTarget(handle),
+    runtime.parts.orchestration.getTerminalOrchestrationCliTarget(handle),
     observedAgent,
     options.fallbackAgent
   )
 }
 
-const UNRESOLVED_TERMINAL_CLI_TARGET: OrchestrationCliTarget = {
-  cliCommand: KAIRO_CLI_COMMAND,
-  runsOnNativeWindows: false
+function unresolvedTerminalCliTarget(): OrchestrationCliTarget {
+  return {
+    cliCommand: localOrchestrationCliCommand(),
+    runsOnNativeWindows: false
+  }
 }
 
 export function resolveStructuredSessionAgent(
@@ -159,8 +197,10 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     const agent = source.getStructuredAgent
       ? source.getStructuredAgent(handle)
       : resolveStructuredSessionAgent(handle, source.orchestrationDb)
+    const cliCommand = localOrchestrationCliCommand()
     return {
-      cliCommand: localOrchestrationCliCommand(),
+      cliCommand,
+      ...localCliPath(cliCommand),
       runsOnNativeWindows: process.platform === 'win32',
       ...(agent ? { agent, runsInAntigravity: agent === 'antigravity' } : {})
     }
@@ -170,10 +210,10 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
     const ptyId = source.resolvePtyId(handle)
     pty = ptyId ? (source.getPty(ptyId) ?? null) : null
   } catch {
-    return UNRESOLVED_TERMINAL_CLI_TARGET
+    return unresolvedTerminalCliTarget()
   }
   if (!pty) {
-    return UNRESOLVED_TERMINAL_CLI_TARGET
+    return unresolvedTerminalCliTarget()
   }
   const terminal = {
     connectionId: pty.connectionId,
@@ -188,6 +228,7 @@ export function resolveRuntimeTerminalOrchestrationCliTarget(
   const terminalAgent = pty.foregroundAgent ?? pty.launchAgent ?? pty.launchCommandAgent
   return {
     cliCommand,
+    ...(pty.connectionId ? {} : localCliPath(cliCommand)),
     // Native means this host, not SSH or WSL; dev builds name every pane kairo-dev, so WSL is resolved without it.
     runsOnNativeWindows:
       process.platform === 'win32' &&

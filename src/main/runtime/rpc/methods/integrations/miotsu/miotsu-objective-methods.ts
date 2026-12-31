@@ -33,7 +33,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     params: MiotsuObjectiveList,
     handler: async (params, ctx) => {
       const p = params ?? {}
-      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).list({
+      return getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).list({
         ...(p.status === undefined ? {} : { status: p.status }),
         ...(p.updatedSince === undefined ? {} : { updatedSince: p.updatedSince }),
         ...(p.includeClosed === undefined ? {} : { includeClosed: p.includeClosed }),
@@ -52,7 +55,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveRead,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).read({
+      getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).read({
         objective: params.objective,
         ...selectionOf(params)
       })
@@ -64,7 +70,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveClaim,
     handler: async (params, ctx) => {
-      const db = ctx.runtime.getOrchestrationDb()
+      const db = ctx.runtime.parts.orchestration.getOrchestrationDb()
       const result = await getMiotsuObjectiveService(db, ctx.runtime).claim({
         objective: params.objective,
         branch: params.branch,
@@ -87,7 +93,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveStart,
     handler: async (params, ctx) => {
-      const db = ctx.runtime.getOrchestrationDb()
+      const db = ctx.runtime.parts.orchestration.getOrchestrationDb()
       const result = await getMiotsuObjectiveService(db, ctx.runtime).start({
         objective: params.objective,
         ...(params.runId === undefined ? {} : { runId: params.runId }),
@@ -106,7 +112,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveStatus,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).status({
+      getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).status({
         objective: params.objective,
         runId: params.runId,
         state: params.state,
@@ -125,7 +134,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
       if (refused !== null) {
         return refused
       }
-      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).complete({
+      return getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).complete({
         objective: params.objective,
         runId: params.runId,
         ...(params.receiptIds === undefined ? {} : { receiptIds: params.receiptIds }),
@@ -144,7 +156,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
       if (refused !== null) {
         return refused
       }
-      return getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).evidence({
+      return getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).evidence({
         objective: params.objective,
         runId: params.runId,
         issueId: params.issueId,
@@ -165,7 +180,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
         return refused
       }
       return getMiotsuObjectiveService(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         ctx.runtime
       ).pauseExecution({
         objective: params.objective,
@@ -187,7 +202,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
         return refused
       }
       return getMiotsuObjectiveService(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         ctx.runtime
       ).resumeExecution({
         objective: params.objective,
@@ -208,7 +223,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
         return refused
       }
       return getMiotsuObjectiveService(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         ctx.runtime
       ).retryExecutionTask({
         objective: params.objective,
@@ -230,7 +245,7 @@ export const MIOTSU_OBJECTIVE_METHODS = [
         return refused
       }
       return getMiotsuObjectiveService(
-        ctx.runtime.getOrchestrationDb(),
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
         ctx.runtime
       ).cancelExecution({
         objective: params.objective,
@@ -248,7 +263,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveRelease,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).release({
+      getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).release({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -262,7 +280,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveFail,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).fail({
+      getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).fail({
         objective: params.objective,
         runId: params.runId,
         reason: params.reason,
@@ -276,7 +297,10 @@ export const MIOTSU_OBJECTIVE_METHODS = [
     share: 'not-shared',
     params: MiotsuObjectiveSync,
     handler: async (params, ctx) =>
-      getMiotsuObjectiveService(ctx.runtime.getOrchestrationDb(), ctx.runtime).sync({
+      getMiotsuObjectiveService(
+        ctx.runtime.parts.orchestration.getOrchestrationDb(),
+        ctx.runtime
+      ).sync({
         objective: params.objective,
         ...(params.runId === undefined ? {} : { runId: params.runId }),
         ...selectionOf(params)

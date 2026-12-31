@@ -22,6 +22,8 @@ import {
   DEFAULT_TERMINAL_THEME_LIGHT,
   TERMINAL_THEME_NAME_MAX_LENGTH
 } from '../terminal-themes/terminal-theme-defaults'
+import { customAcpAgentsSchema } from '../acp/custom-acp-agents'
+import { customCliAgentsSchema } from '../agent-launch/custom-cli-agents'
 
 /** Where a setting is saved: on the host the Settings picker names, or on the computer showing Settings. */
 export type SettingScope = 'host' | 'this-computer'
@@ -207,10 +209,11 @@ const HOST_OWNED_SETTINGS = {
   orchestrationCoordinatorApprovalsEnabled: hostSwitch(false),
   consoleBotActionsEnabled: hostSwitch(false),
   consolePullActionsEnabled: hostSwitch(false),
-  experimentalSlackQuestionCards: hostSwitch(false),
   // The host that owns the clone does the repacking.
   experimentalShallowCloneRepack: hostSwitch(false),
-  giteaApiBaseUrl: hostSetting(() => z.string().nullable(), null)
+  giteaApiBaseUrl: hostSetting(() => z.string().nullable(), null),
+  customAcpAgents: hostSetting(() => customAcpAgentsSchema, []),
+  customCliAgents: hostSetting(() => customCliAgentsSchema, [])
 } satisfies {
   [K in keyof GlobalSettings]?: HostSetting<z.ZodType<Exclude<GlobalSettings[K], undefined>>>
 }
@@ -239,7 +242,12 @@ export const HOST_OWNED_SETTING_KEYS = HostOwnedSettingsSchema.keyof().options
 /** A host without the service behind one of these leaves it out of its reply. */
 export type WithholdableHostOwnedSettingKey = 'artifactSharingEnabled' | 'agentSkillSharingEnabled'
 
-type HostWriteKey = HostOwnedSettingKey | HostOwnedIntegration | 'experimentalAccountSwitching'
+type HostWriteKey =
+  | HostOwnedSettingKey
+  | HostOwnedIntegration
+  | 'experimentalAccountSwitching'
+  // COMPAT: hosts from before Slack question cards were on for everyone still list it.
+  | 'experimentalSlackQuestionCards'
 
 /** What a host reports: every key it has, each one it also accepts listed in `hostSettingWrites`. */
 export type ReportedHostOwnedSettings = Omit<HostOwnedSettings, WithholdableHostOwnedSettingKey> &
@@ -262,7 +270,10 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationCoordinatorApprovalsEnabled',
   // These let Kairo Cloud's console act on this computer, so they are only ever turned on at a Kairo desktop app.
   'consoleBotActionsEnabled',
-  'consolePullActionsEnabled'
+  'consolePullActionsEnabled',
+  // Selects host executables and env vars, so only a person at a paired desktop app may change them.
+  'customAcpAgents',
+  'customCliAgents'
 ]
 
 /** `host` for every setting declared above. Host settings still on their own transports (agent launch,

@@ -28,7 +28,7 @@ export type MiotsuBuildRuntimeDeps = Readonly<{
 /** The real build engine: orchestration worker placement, worktree.create and the objective service. */
 export function createMiotsuBuildEngine(deps: MiotsuBuildRuntimeDeps): MiotsuBuildEngine {
   const { runtime } = deps
-  const db = runtime.getOrchestrationDb()
+  const db = runtime.parts.orchestration.getOrchestrationDb()
   const service = () => getMiotsuObjectiveService(db, runtime)
   const ports: MiotsuBuildEnginePorts = {
     now: () => new Date().toISOString(),

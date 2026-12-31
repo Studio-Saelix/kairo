@@ -28,7 +28,7 @@ export function implementationAgentOf(
 
 /** Refuses before dispatch when the configured reviewer cannot run, rather than after the work. */
 export async function selectConfiguredReviewAgent(
-  settings: ReturnType<OrcaRuntimeService['getClientSettings']>,
+  settings: ReturnType<OrcaRuntimeService['parts']['host']['getClientSettings']>,
   implementationAgent: string | null
 ): Promise<ObjectiveReviewAgentSelection> {
   const installed = await detectInstalledAgents(

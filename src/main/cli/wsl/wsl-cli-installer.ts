@@ -156,7 +156,9 @@ export class WslCliInstaller {
         ? `${ready.commandPath} exists but is not managed by Kairo.`
         : bridgeConflict
           ? `${ready.bridgePath} exists but is not managed by Kairo.`
-          : `${ready.commandPath} points to a different Kairo launcher.`
+          : currentTarget === ready.launcherPath
+            ? `${ready.commandPath} needs an update to work with this version of Kairo.`
+            : `${ready.commandPath} points to a different Kairo launcher.`
     })
   }
 

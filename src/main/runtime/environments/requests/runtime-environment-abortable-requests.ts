@@ -100,6 +100,7 @@ export function sendRemoteRuntimeConnectionRequestAbortable(
     : sendRemoteRuntimeConnectionRequest(environmentId, connection, method, params, timeoutMs)
 }
 
+// oxlint-disable-next-line max-params -- Existing positional runtime request API already exceeded 7 params; upstream added one optional callback.
 export function sendRemoteRuntimeSharedControlRequestAbortable(
   environmentId: string,
   connection: PairedRuntimeConnection,
@@ -111,9 +112,17 @@ export function sendRemoteRuntimeSharedControlRequestAbortable(
   prepareRequest?: RuntimeRequestPreparation,
   prepareGuard?: RuntimeRequestGuard,
   responseTimeoutMs?: number,
-  idlePassive?: boolean
+  idlePassive?: boolean,
+  onDispatched?: () => void
 ): Promise<RuntimeRpcResponse<unknown>> {
-  if (signal || prepareRequest || prepareGuard || responseTimeoutMs !== undefined || idlePassive) {
+  if (
+    signal ||
+    prepareRequest ||
+    prepareGuard ||
+    responseTimeoutMs !== undefined ||
+    idlePassive ||
+    onDispatched
+  ) {
     return sendRemoteRuntimeSharedControlRequest(
       environmentId,
       connection,
@@ -125,7 +134,8 @@ export function sendRemoteRuntimeSharedControlRequestAbortable(
       prepareRequest,
       prepareGuard,
       responseTimeoutMs,
-      idlePassive
+      idlePassive,
+      onDispatched
     )
   }
   return envelope
