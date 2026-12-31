@@ -17,7 +17,9 @@ vi.mock('../../../../../miotsu/execution/miotsu-objective-scheduler', () => ({
 
 const { MIOTSU_OBJECTIVE_METHODS } = await import('./miotsu-objective-methods')
 
-const context = { runtime: { getOrchestrationDb: () => ({}) } }
+const context = {
+  runtime: { parts: { orchestration: { getOrchestrationDb: () => ({}) } } }
+}
 
 function method(name: string) {
   const found = MIOTSU_OBJECTIVE_METHODS.find((entry) => entry.name === name)
