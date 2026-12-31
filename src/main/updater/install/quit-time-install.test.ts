@@ -4,6 +4,7 @@ import { join } from 'node:path'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { getQuitInstallMarkerPath } from '#shared/remote-runtime/bootstrap/quit-install-marker'
 import type { AppUpdateOutcome } from '#shared/telemetry/schemas/telemetry-app-event-schemas'
+import type * as UpdateSignature from '../signed-update/update-signature'
 
 const mocks = vi.hoisted(() => ({
   native: { autoInstallOnAppQuit: true },
@@ -15,6 +16,10 @@ vi.mock('../../persistence/loading-store/user-data-path', () => ({
   getCanonicalUserDataPath: () => mocks.userData
 }))
 vi.mock('../electron-updater-loader', () => ({ loadElectronAutoUpdater: () => mocks.native }))
+vi.mock('../signed-update/update-signature', async (original) => ({
+  ...(await original<typeof UpdateSignature>()),
+  verifyKairoUpdateSignature: async () => ({ ok: true, kid: 'test' })
+}))
 import { createUpdaterCollaborators } from '../updater-collaborators'
 import { setUpdaterOutcomeSink } from '../lifecycle/updater-state'
 
@@ -34,7 +39,8 @@ async function quitWithDownload(platform: NodeJS.Platform) {
   const outcomes: AppUpdateOutcome[] = []
   setUpdaterOutcomeSink((outcome) => outcomes.push(outcome))
   let lastCheckAt: number | null = 1_000
-  const { settings, feed, available, status, quitTimeInstall } = createUpdaterCollaborators()
+  const { settings, feed, available, status, quitTimeInstall, signatureGate } =
+    createUpdaterCollaborators()
   settings.connect({ setLastUpdateCheckAt: (at) => (lastCheckAt = at) })
   feed.autoUpdater()
   quitTimeInstall.setSupported(true)
@@ -43,6 +49,11 @@ async function quitWithDownload(platform: NodeJS.Platform) {
   const installsAfterOffer = mocks.native.autoInstallOnAppQuit
   quitTimeInstall.acceptsDownload('1.6.0', false)
   status.send({ state: 'downloaded', version: '1.6.0' })
+  signatureGate.rememberDownloadedUpdateArtifact(join(mocks.userData, 'update-1.6.0.zip'))
+  expect(await signatureGate.verifyDownloadedUpdateSignature('1.6.0')).toEqual({
+    ok: true,
+    kid: 'test'
+  })
   quitTimeInstall.prepareForQuit()
   await quitTimeInstall.recordInstallOnQuit()
   return {

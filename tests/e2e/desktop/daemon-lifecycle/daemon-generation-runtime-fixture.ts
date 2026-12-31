@@ -52,28 +52,28 @@ function isEqualToOrInside(candidate: string, parent: string): boolean {
   )
 }
 
-function knownOrcaUserDataDirs(): string[] {
+function knownKairoUserDataDirs(): string[] {
   if (process.platform === 'darwin') {
     const appSupport = path.join(homedir(), 'Library', 'Application Support')
     return [
-      path.join(appSupport, 'orca'),
-      path.join(appSupport, 'orca-dev'),
-      path.join(appSupport, 'orca-dev-wt')
+      path.join(appSupport, 'Kairo'),
+      path.join(appSupport, 'kairo-dev'),
+      path.join(appSupport, 'kairo-dev-wt')
     ]
   }
   if (process.platform === 'win32') {
     const roaming = process.env.APPDATA ?? path.join(homedir(), 'AppData', 'Roaming')
     return [
-      path.join(roaming, 'orca'),
-      path.join(roaming, 'orca-dev'),
-      path.join(roaming, 'orca-dev-wt')
+      path.join(roaming, 'Kairo'),
+      path.join(roaming, 'kairo-dev'),
+      path.join(roaming, 'kairo-dev-wt')
     ]
   }
   const config = process.env.XDG_CONFIG_HOME ?? path.join(homedir(), '.config')
   return [
-    path.join(config, 'orca'),
-    path.join(config, 'orca-dev'),
-    path.join(config, 'orca-dev-wt')
+    path.join(config, 'Kairo'),
+    path.join(config, 'kairo-dev'),
+    path.join(config, 'kairo-dev-wt')
   ]
 }
 
@@ -85,9 +85,9 @@ function assertDisposableRoot(rootDir: string): void {
   if (!isEqualToOrInside(rootDir, tempRoot)) {
     throw new Error('Daemon-generation fixture escaped the OS temporary directory')
   }
-  for (const userDataDir of knownOrcaUserDataDirs()) {
+  for (const userDataDir of knownKairoUserDataDirs()) {
     if (isEqualToOrInside(rootDir, userDataDir)) {
-      throw new Error('Refusing daemon-generation fixture inside real Orca user data')
+      throw new Error('Refusing daemon-generation fixture inside real Kairo user data')
     }
   }
 }

@@ -19,7 +19,7 @@ const sheetsView = {
 // Continuation commands are quoted for the caller's shell; pin POSIX and the default CLI name.
 beforeEach(() => {
   vi.spyOn(process, 'platform', 'get').mockReturnValue('linux')
-  vi.stubEnv('KAIRO_CLI_COMMAND', 'orca')
+  vi.stubEnv('KAIRO_CLI_COMMAND', 'kairo')
 })
 afterEach(() => {
   vi.restoreAllMocks()
@@ -42,7 +42,7 @@ it('quotes continuation values so the pasted command reads the same tab, folder 
     [
       formatDriveList(
         { account: 'ada@acme.dev', files: [file], nextPageToken: '~!!~AI9FV7Q' },
-        'orca drive list root'
+        'kairo drive list root'
       ),
       "--page '~!!~AI9FV7Q' --account",
       'history expansion in a Drive page token'

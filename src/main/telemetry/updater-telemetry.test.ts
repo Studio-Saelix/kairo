@@ -87,7 +87,7 @@ it('updater telemetry stamps mode, validates schema, wires markers, and isolates
     const dir = mkdtempSync(join(tmpdir(), 'orca-blocked-marker-'))
     dirs.push(dir)
     const m = join(dir, 'update-blocked.txt')
-    writeFileSync(m, '\uFEFFpid=4242\r\nimage=C:\\Users\\alice\\Orca.exe\r\n', 'utf16le')
+    writeFileSync(m, '\uFEFFpid=4242\r\nimage=C:\\Users\\alice\\Kairo.exe\r\n', 'utf16le')
     await reportUpdateBlockedMarker(m, vi.fn())
   })
   expect(evs()).toHaveLength(0)

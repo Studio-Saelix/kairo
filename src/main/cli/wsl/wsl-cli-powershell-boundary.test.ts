@@ -11,7 +11,7 @@ import { resolveReadyWslCliState } from './wsl-cli-status'
 
 // oxlint-disable-next-line typescript/consistent-type-assertions -- SAFETY: the check reads only launcherPath here.
 const HOST_CLI_STATUS = {
-  launcherPath: 'C:\\Program Files\\Orca\\orca-ide.cmd'
+  launcherPath: 'C:\\Program Files\\Kairo\\kairo.cmd'
 } as CliInstallStatus
 
 const FORWARDED_ARGS = [
@@ -45,7 +45,7 @@ describe('WSL CLI PowerShell boundary', () => {
     async () => {
       const root = await mkdtemp(join(tmpdir(), 'orca-wsl-powershell-boundary-'))
       const fixtureDir = join(root, 'fixture with spaces')
-      const bridgePath = join(fixtureDir, 'orca-wsl-bridge.ps1')
+      const bridgePath = join(fixtureDir, 'kairo-wsl-bridge.ps1')
       const targetPath = join(fixtureDir, 'argv-target.cjs')
       const wslCwd = join(root, 'WSL cwd with spaces')
 
@@ -163,7 +163,7 @@ describe('WSL CLI PowerShell boundary', () => {
 
       try {
         await mkdir(fakeBin, { recursive: true })
-        await mkdir(join(fakeHome, '.local', 'share', 'orca'), { recursive: true })
+        await mkdir(join(fakeHome, '.local', 'share', 'kairo'), { recursive: true })
         await mkdir(
           join(root, 'mnt', 'host', 'd', 'Windows', 'System32', 'WindowsPowerShell', 'v1.0'),
           {
@@ -208,12 +208,12 @@ describe('WSL CLI PowerShell boundary', () => {
         })
         expect('status' in ready).toBe(false)
 
-        const launcherPath = join(root, 'orca-ide')
+        const launcherPath = join(root, 'kairo-cli')
         await writeFile(
           launcherPath,
           buildWslLauncher(
-            'C:\\Program Files\\Orca\\orca-ide.cmd',
-            join(fakeHome, '.local', 'share', 'orca', 'orca-wsl-bridge.ps1'),
+            'C:\\Program Files\\Kairo\\kairo.cmd',
+            join(fakeHome, '.local', 'share', 'kairo', 'kairo-wsl-bridge.ps1'),
             customPowerShell
           ),
           'utf8'
@@ -239,12 +239,12 @@ describe('WSL CLI PowerShell boundary', () => {
         })
         expect('status' in missingReady && missingReady.status.state).toBe('unsupported')
 
-        const missingLauncherPath = join(root, 'orca-ide-missing')
+        const missingLauncherPath = join(root, 'kairo-cli-missing')
         await writeFile(
           missingLauncherPath,
           buildWslLauncher(
-            'C:\\Program Files\\Orca\\orca-ide.cmd',
-            join(fakeHome, '.local', 'share', 'orca', 'orca-wsl-bridge.ps1'),
+            'C:\\Program Files\\Kairo\\kairo.cmd',
+            join(fakeHome, '.local', 'share', 'kairo', 'kairo-wsl-bridge.ps1'),
             'Z:\\Missing\\powershell.exe'
           ),
           'utf8'

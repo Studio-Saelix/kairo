@@ -200,7 +200,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
     id: 'acct-2',
     email: 'bob@example.com',
     accountUuid: 'uuid-bob',
-    managedAuthPath: '/home/alice/.orca/claude-profiles/acct-2'
+    managedAuthPath: '/home/alice/.kairo/claude-profiles/acct-2'
   }
   let activeId = SAVED_ACCOUNT.id
   const router = new ClaudeWslProfileRouter({
@@ -331,7 +331,7 @@ it('retries and returns the newly selected WSL account when selection switches d
     id: 'acct-2',
     email: 'bob@example.com',
     accountUuid: 'uuid-bob',
-    managedAuthPath: '/home/alice/.orca/claude-profiles/acct-2'
+    managedAuthPath: '/home/alice/.kairo/claude-profiles/acct-2'
   }
   const firstHome = '/home/alice/.kairo/claude-profiles/acct-1/home'
   const secondHome = '/home/alice/.kairo/claude-profiles/acct-2/home'
