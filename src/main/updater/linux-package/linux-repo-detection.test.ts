@@ -11,6 +11,7 @@ import {
   isLinuxRepoConfigured
 } from './linux-repo-detection'
 import { statusesEqual } from '../releases/updater-fallback'
+import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
 
 const APT = 'https://downloads.orca.dev/apt'
 const RPM = 'https://downloads.orca.dev/rpm/stable'
@@ -177,9 +178,9 @@ describe('linux-repo-detection', () => {
     5000
   )
 
-  it('delegates routine stable deb/rpm with repo, allows RC/pinned, keeps repackaged managed', async () => {
+  it('only treats repackaged deb/rpm installs as externally managed', async () => {
     const [origPlatform, origRes] = [process.platform, process.resourcesPath]
-    let [dpkg, repo] = [true, true]
+    let dpkg = true
     const appEnv = {
       hasAppEnvironment: () => true,
       getAppEnvironment: () => ({ isPackaged: () => true })
@@ -188,13 +189,12 @@ describe('linux-repo-detection', () => {
     vi.doMock('./linux-package-install-command', () => ({
       hasTrustedPackageManagerFor: async () => true
     }))
-    vi.doMock('./linux-repo-detection', () => ({ isLinuxRepoConfigured: async () => repo }))
     vi.doMock('node:fs/promises', async (orig) => {
       const actual = await orig<typeof FsPromises>()
       return {
         ...actual,
         access: async (p: Parameters<typeof actual.access>[0]) => {
-          if (p !== '/var/lib/dpkg/info/orca-ide.list') {
+          if (p !== `/var/lib/dpkg/info/${CLI_COMMAND_NAME}.list`) {
             return actual.access(p)
           }
           if (!dpkg) {
@@ -205,15 +205,16 @@ describe('linux-repo-detection', () => {
     })
     try {
       Object.defineProperty(process, 'platform', { value: 'linux' })
-      for (const [m, d, r, version, isRoutineRelease, exp] of [
-        ['deb', true, true, '1.4.325', true, true],
-        ['deb', true, true, '1.4.325-rc.1', true, false],
-        ['deb', true, true, '1.4.325', false, false],
-        ['rpm', false, false, '1.4.325', true, false],
-        ['deb', false, false, '1.4.325-rc.1', false, true]
+      for (const [m, d, version, isRoutineRelease, exp] of [
+        ['deb', true, '1.4.325', true, false],
+        ['deb', true, '1.4.325-rc.1', true, false],
+        ['deb', true, '1.4.325', false, false],
+        ['rpm', false, '1.4.325', true, false],
+        ['deb', false, '1.4.325', true, true],
+        ['deb', false, '1.4.325-rc.1', false, true]
       ] as const) {
         vi.resetModules()
-        ;[dpkg, repo] = [d, r]
+        dpkg = d
         const dir = makeTempDir()
         writeFileSync(join(dir, 'package-type'), m, 'utf8')
         Object.defineProperty(process, 'resourcesPath', { value: dir, configurable: true })
@@ -231,8 +232,7 @@ describe('linux-repo-detection', () => {
       const ids = [
         'node:fs/promises',
         '#shared/app-lifecycle/app-environment',
-        './linux-package-install-command',
-        './linux-repo-detection'
+        './linux-package-install-command'
       ]
       ids.forEach((id) => vi.doUnmock(id))
       Object.defineProperty(process, 'platform', { value: origPlatform })

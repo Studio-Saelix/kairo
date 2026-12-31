@@ -3,12 +3,7 @@ import { access, open } from 'node:fs/promises'
 import path from 'node:path'
 import { CLI_COMMAND_NAME } from '../../../shared/app-lifecycle/identity/product-identity'
 import { getAppEnvironment, hasAppEnvironment } from '#shared/app-lifecycle/app-environment'
-import {
-  isPrereleaseAppVersion,
-  isValidAppVersion
-} from '#shared/app-lifecycle/identity/app-version'
 import { hasTrustedPackageManagerFor } from './linux-package-install-command'
-import { isLinuxRepoConfigured } from './linux-repo-detection'
 import type {
   LinuxPackageType,
   LinuxRootPackageType
@@ -193,23 +188,13 @@ export function isRepackagedLinuxInstall(): Promise<boolean> {
   }))
 }
 
-/** True when the OS package manager owns updates (repackaged builds, or routine stable offers with a configured repo). */
+/** True when the OS package manager owns updates because the package was repackaged. */
 export async function isExternallyManagedLinuxInstall(
-  options: LinuxExternallyManagedOptions = {}
+  _options: LinuxExternallyManagedOptions = {}
 ): Promise<boolean> {
   const packageType = await readLinuxPackageType()
   if (packageType !== 'deb' && packageType !== 'rpm') {
     return false
   }
-  if (await isRepackagedLinuxInstall()) {
-    return true
-  }
-  const { version, isRoutineRelease = true } = options
-  if (
-    !isRoutineRelease ||
-    (version !== undefined && (!isValidAppVersion(version) || isPrereleaseAppVersion(version)))
-  ) {
-    return false
-  }
-  return isLinuxRepoConfigured(packageType)
+  return isRepackagedLinuxInstall()
 }

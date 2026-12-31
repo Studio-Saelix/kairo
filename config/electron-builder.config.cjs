@@ -1194,11 +1194,6 @@ module.exports = {
       {
         from: 'native/linux-launcher-badge/launcher-badge.py',
         to: 'linux-launcher-badge/launcher-badge.py'
-      },
-      {
-        from: 'resources/linux/packaging',
-        to: 'linux/packaging',
-        filter: ['orca-archive-keyring.asc', 'orca-archive-keyring.gpg']
       }
     ],
     // Keep local artifacts aligned with the release pipeline.
