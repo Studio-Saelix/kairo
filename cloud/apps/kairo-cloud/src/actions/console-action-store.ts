@@ -31,12 +31,18 @@ const REPLACES_ITSELF: ReadonlySet<ConsoleActionName> = new Set(['bot.pause', 'a
 
 type HostKey = Readonly<{ accountId: string; machineId: string }>
 
-export const targetOf = (action: ConsoleAction): string =>
-  'automationId' in action
-    ? action.automationId
-    : action.do === 'question.answer'
-      ? action.itemId
-      : action.botId
+export function targetOf(action: ConsoleAction): string {
+  if ('automationId' in action) {
+    return action.automationId
+  }
+  if ('workId' in action) {
+    return action.workId
+  }
+  if ('tool' in action) {
+    return action.tool
+  }
+  return action.do === 'question.answer' ? action.itemId : action.botId
+}
 
 export const newActionId = (): string => randomUUID()
 

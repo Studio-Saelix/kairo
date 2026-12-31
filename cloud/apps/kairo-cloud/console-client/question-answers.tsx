@@ -34,6 +34,10 @@ export function questionTitle({ question, title }: WorkEntry): string {
 /** Why it asks, or nothing where the bot only wants someone to look. */
 export const questionText = ({ question }: WorkEntry): string => question?.text ?? ''
 
+/** What to answer, in one line: the bot's one question, or what several have in common. */
+export const leadQuestion = (entry: WorkEntry): string =>
+  entry.question?.parts.length === 1 ? questionTitle(entry) : questionText(entry) || entry.title
+
 /** The answers that fit on buttons, the suggested one first. None where it takes more than one press. */
 export function choicesOf({ question }: WorkEntry): Choice[] {
   const [part, second] = question?.parts ?? []

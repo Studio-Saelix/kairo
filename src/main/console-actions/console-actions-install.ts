@@ -13,8 +13,13 @@ import { consoleRpc } from './console-action-rpc'
 import { runAutomationAction, type AutomationAction } from './console-automation-actions'
 import { runBotAction, type BotAction } from './console-bot-actions'
 import { answerQuestion } from './console-question-answer'
+import { allowsConsole } from './console-action-groups'
 import { consoleActionsOf, type ConsoleActions } from './console-actions'
-import type { ConsoleAction } from '../../../cloud/packages/connector-contract/src/console-action-messages'
+import { consolePulls, isPullsAction } from '../console-pulls/console-pulls-install'
+import type {
+  ConsoleAction,
+  ConsoleGroup
+} from '../../../cloud/packages/connector-contract/src/console-action-messages'
 
 const isAutomation = (action: ConsoleAction): action is AutomationAction =>
   action.do.startsWith('automation.')
@@ -23,6 +28,7 @@ const isChat = (action: ConsoleAction): action is ChatAction => action.do.starts
 export function installConsoleActions(
   runtime: OrcaRuntimeService,
   store: Pick<RuntimeStore, 'getSettings'> &
+    Parameters<typeof consolePulls>[1] &
     Required<Pick<RuntimeStore, 'listAutomations' | 'listAutomationRuns'>>
 ): ConsoleActions | undefined {
   // Only for Kairo Cloud, never for another connector service a build may name.
@@ -34,7 +40,7 @@ export function installConsoleActions(
     runtime.parts.bots.records.enabled()
       ? runtime.parts.bots.records.list().find((entry) => entry.id === botId)
       : undefined
-  const allowed = () => store.getSettings().consoleBotActionsEnabled === true
+  const allowed = (group: ConsoleGroup) => allowsConsole(store.getSettings(), group)
   const rows = consoleChatRows(runtime)
   const bots = {
     rpc,
@@ -49,8 +55,9 @@ export function installConsoleActions(
     rows,
     host,
     cloud: () => runtime.parts.bots.getConnectorCloud(),
-    allowed
+    allowed: () => allowed('bots')
   })
+  const pulls = consolePulls(runtime, store)
   const automations = {
     rpc,
     bot,
@@ -82,6 +89,9 @@ export function installConsoleActions(
           action,
           deliveryId
         )
+      }
+      if (isPullsAction(action)) {
+        return pulls(action, deliveryId)
       }
       if (isChat(action)) {
         return runChatAction({ bot, rows, watches, host }, action)

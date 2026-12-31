@@ -48,7 +48,8 @@ const before = {
   orchestrationCoordinatorApprovalsEnabled: false,
   customAcpAgents: undefined,
   customCliAgents: undefined,
-  consoleBotActionsEnabled: false
+  consoleBotActionsEnabled: false,
+  consolePullActionsEnabled: false
 }
 const after = {
   codexTerminalServerIsolation: false,
@@ -59,6 +60,7 @@ const after = {
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true,
   consoleBotActionsEnabled: true,
+  consolePullActionsEnabled: true,
   customAcpAgents: [
     {
       id: 'my-acp',

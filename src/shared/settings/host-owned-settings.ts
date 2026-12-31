@@ -208,6 +208,7 @@ const HOST_OWNED_SETTINGS = {
   // The host that runs a worker answers its permission prompts, so the value must live there.
   orchestrationCoordinatorApprovalsEnabled: hostSwitch(false),
   consoleBotActionsEnabled: hostSwitch(false),
+  consolePullActionsEnabled: hostSwitch(false),
   // The host that owns the clone does the repacking.
   experimentalShallowCloneRepack: hostSwitch(false),
   giteaApiBaseUrl: hostSetting(() => z.string().nullable(), null),
@@ -267,8 +268,9 @@ export const PAIRED_DESKTOP_ONLY_HOST_SETTING_KEYS: readonly HostOwnedSettingKey
   'orchestrationWorkerAutoReleaseEnabled',
   // Lets an agent allow a worker's permission prompt, so no agent, CLI, phone or browser may turn it on.
   'orchestrationCoordinatorApprovalsEnabled',
-  // Lets Kairo Cloud's console act on this computer, so it is only ever turned on at a Kairo desktop app.
+  // These let Kairo Cloud's console act on this computer, so they are only ever turned on at a Kairo desktop app.
   'consoleBotActionsEnabled',
+  'consolePullActionsEnabled',
   // Selects host executables and env vars, so only a person at a paired desktop app may change them.
   'customAcpAgents',
   'customCliAgents'

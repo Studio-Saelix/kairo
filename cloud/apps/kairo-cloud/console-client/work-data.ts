@@ -137,6 +137,28 @@ export function botName(data: ConsoleData, machineId: string, botId: string): st
 /** The project tool it lives in. A Kairo too old to name one knows only Miotsu. */
 export const toolOf = ({ tool }: { tool?: WorkEntry['tool'] }): string => tool?.name ?? 'Miotsu'
 
+/** Whether a computer's sign-in to an issue's tool lets it do this there. */
+export const toolAllows = (
+  data: ConsoleData,
+  machineId: string,
+  { tool }: { tool?: WorkEntry['tool'] },
+  what: string
+): boolean =>
+  data.work.body?.hosts
+    .find((host) => host.machineId === machineId)
+    ?.tools?.find(({ id }) => id === (tool?.id ?? 'miotsu'))
+    ?.allows.includes(what) === true
+
+export type IssueTool = Readonly<{ machineId: string; id: string; name: string }>
+
+/** Every project tool a new issue can go to, by the computer whose sign-in takes it there. */
+export const issueToolsOf = (data: ConsoleData): IssueTool[] =>
+  (data.work.body?.hosts ?? []).flatMap(({ machineId, tools }) =>
+    (tools ?? []).flatMap(({ id, name, allows }) =>
+      allows.includes('create') ? [{ machineId, id, name }] : []
+    )
+  )
+
 // GitHub and GitLab hold more than issues, and things are on them, not in them.
 const isCodeHost = (tool: string): boolean => /^Git(Hub|Lab)$/.test(tool)
 export const openIn = (tool: string): string => `Open ${isCodeHost(tool) ? 'on' : 'in'} ${tool}`

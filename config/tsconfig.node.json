@@ -86,6 +86,7 @@
     "../cloud/packages/connector-contract/src/item-ask-messages.ts",
     "../cloud/packages/connector-contract/src/console-action-messages.ts",
     "../cloud/packages/connector-contract/src/console-chat-messages.ts",
+    "../cloud/packages/connector-contract/src/console-pull-messages.ts",
     "../cloud/packages/connector-contract/src/item-links.ts",
     "../cloud/packages/connector-contract/src/linear-issue-names.ts",
     "../cloud/packages/connector-contract/src/phone-pass.ts",

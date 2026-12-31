@@ -3,6 +3,7 @@ import type { Bot } from '../../shared/bot-types'
 import {
   BOT_ITEM_LIMITS,
   BOT_ITEM_OPEN_STATUSES,
+  botItemLinksOnePerChain,
   isBotItemSnoozed
 } from '../../shared/bots/items/bot-items'
 import { BoundedMap } from '../../shared/collections/bounded-map'
@@ -17,22 +18,29 @@ import {
   type WorkBotState,
   type WorkItemRecord
 } from '../../../cloud/packages/connector-contract/src/work-messages'
-import { ConsoleIssues, type ConsoleIssueLink } from './console-work-issues'
-import { linkedIssueOf, linkedIssueSource } from './console-work-linked-issues'
+import { consoleActedAt } from './console-work-acted'
+import { CONSOLE_TOOLS, ConsoleIssues, type ConsoleIssueLink } from './console-work-issues'
+import { linkedIssueOf, linkedIssueSource, type IssuePlace } from './console-work-linked-issues'
 import { ConsoleMiotsuIssues } from './console-work-miotsu-issues'
 import { readConsoleDispatch, readConsoleObjectives } from './console-work-orchestration'
 import { consolePullRequests, type ConsolePullRequests } from './console-work-pull-requests'
+import { replaceConsolePullWork, type ConsolePullWork } from './console-work-pull-cache'
 import {
   CONSOLE_CLOSED_WORK_MS,
   consoleItemRecord,
   consoleObjectiveRecords,
+  pullRequestsOf,
   type ConsoleDispatchFacts
 } from './console-work-records'
 
 const OPEN_ITEMS_MAX = 200
 const DISPATCH_FACTS_MAX = 2_000
 
-type Dispatch = ConsoleDispatchFacts & { issueLink: ConsoleIssueLink | null }
+type Dispatch = ConsoleDispatchFacts & {
+  issueLink: ConsoleIssueLink | null
+  place: IssuePlace | null
+  worktreeId: string | null
+}
 
 type ReadRuntime = Pick<
   OrcaRuntimeService,
@@ -55,7 +63,7 @@ export function consoleWorkReader(
     Parameters<typeof linkedIssueSource>[1],
   changed: () => void
 ): () => Promise<(WorkBotRecord | WorkItemRecord)[]> {
-  const issues = new ConsoleIssues(changed)
+  const issues = new ConsoleIssues(changed, Date.now, consoleActedAt)
   const miotsu = new ConsoleMiotsuIssues({
     getIssue: (args) => getMiotsuIssueService().getIssue(args),
     getProject: (args) => getMiotsuIssueService().getProject(args)
@@ -76,7 +84,9 @@ export function consoleWorkReader(
     const dispatch = {
       title: row.title,
       issue: found?.issue ?? null,
-      issueLink: found?.link ?? null
+      issueLink: found?.link ?? null,
+      place: found?.place ?? null,
+      worktreeId: row.worktreeId
     }
     // A worker gets its worktree after it starts, so only a placed one is kept.
     if (row.worktreeId) {
@@ -96,7 +106,8 @@ export function consoleWorkReader(
   const itemsOf = async (
     items: BotItemsRemote,
     bot: Bot,
-    pullRequest: ConsolePullRequests
+    pullRequest: ConsolePullRequests,
+    pullWork: Map<string, ConsolePullWork>
   ): Promise<WorkItemRecord[]> => {
     const now = Date.now()
     // Null people: the owner's own items. What teammates ask of a shared bot isn't the owner's to show.
@@ -129,9 +140,25 @@ export function consoleWorkReader(
       ...closed.items.filter((item) => (item.closedAt ?? 0) > now - CONSOLE_CLOSED_WORK_MS)
     ]
     const views = await runtime.parts.bots.botItems.views(shown, true)
-    return views.map((view) =>
-      consoleItemRecord(view, (dispatchId) => factsOf(dispatchId, view.closedAt), pullRequest)
-    )
+    return views.map((view) => {
+      const placed = botItemLinksOnePerChain(view.links)
+        .filter((link) => link.kind === 'dispatch')
+        .map((link) => dispatchOf(link.latest ?? link.ref))
+        .filter((dispatch): dispatch is Dispatch => dispatch !== undefined)
+      const linked = placed.find((dispatch) => dispatch.place !== null)
+      pullWork.set(`item:${view.uid}`, {
+        pullRequests: pullRequestsOf(view, (known) => known).map(({ url }) => url),
+        issue: linked?.issue && linked.place ? { known: linked.issue, place: linked.place } : null,
+        worktreeId:
+          placed.flatMap((dispatch) => (dispatch.worktreeId ? [dispatch.worktreeId] : [])).at(-1) ??
+          null
+      })
+      return consoleItemRecord(
+        view,
+        (dispatchId) => factsOf(dispatchId, view.closedAt),
+        pullRequest
+      )
+    })
   }
 
   return async () => {
@@ -140,8 +167,9 @@ export function consoleWorkReader(
     const activity = agentActivityByBot(runtime)
     const pullRequest = consolePullRequests(store.getGitHubCache().pr)
     const records: (WorkBotRecord | WorkItemRecord)[] = []
+    const pullWork = new Map<string, ConsolePullWork>()
     for (const bot of bots) {
-      const own = items ? await itemsOf(items, bot, pullRequest) : []
+      const own = items ? await itemsOf(items, bot, pullRequest, pullWork) : []
       records.push(
         {
           kind: 'bot',
@@ -158,6 +186,18 @@ export function consoleWorkReader(
       runtime.parts.orchestration.getOrchestrationDb(),
       closedAfter
     )) {
+      for (const task of tasks) {
+        pullWork.set(`task:${task.id}`, {
+          pullRequests: task.pullRequests.map(({ url }) => url),
+          issue: task.issueRef
+            ? {
+                known: { key: task.issueKey ?? '' },
+                place: { tool: CONSOLE_TOOLS.miotsu.id, ref: task.issueRef }
+              }
+            : null,
+          worktreeId: task.worktreeId
+        })
+      }
       records.push(
         ...consoleObjectiveRecords(
           objective,
@@ -168,9 +208,17 @@ export function consoleWorkReader(
         )
       )
     }
-    return records.filter(
+    const kept = records.filter(
       (record) => record.kind === 'bot' || (record.closedAt ?? Infinity) > closedAfter
     )
+    const shown = new Set(kept.map((record) => record.id))
+    for (const id of pullWork.keys()) {
+      if (!shown.has(id)) {
+        pullWork.delete(id)
+      }
+    }
+    replaceConsolePullWork(pullWork)
+    return kept
   }
 }
 

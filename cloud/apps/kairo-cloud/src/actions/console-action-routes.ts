@@ -2,6 +2,7 @@ import { Hono, type Context, type MiddlewareHandler } from 'hono'
 import { bodyLimit } from 'hono/body-limit'
 import { z } from 'zod'
 import {
+  CONSOLE_ACTION_GROUPS,
   ConsoleActionSchema,
   type ConsoleAction,
   type ConsoleAnswer
@@ -61,6 +62,7 @@ const needsCode = (
   question: { undoable?: true | undefined } | null
 ): boolean =>
   action.do === 'automation.delete' ||
+  action.do === 'pull.merge' ||
   (action.do === 'chat.back' && action.files !== undefined) ||
   (action.do === 'question.answer' && question?.undoable !== true)
 
@@ -128,7 +130,7 @@ export function createConsoleActionRoutes(deps: ConsoleActionDeps): Hono<Session
       if (host === null) {
         return json(c, 404, { error: 'computer_not_found' })
       }
-      if (!host.takesActions) {
+      if (!host.takes(CONSOLE_ACTION_GROUPS[action.do])) {
         return json(c, 409, { error: 'switched_off' })
       }
       if (isCoded) {

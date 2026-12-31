@@ -23,7 +23,14 @@ type Delivery = {
   action: Record<string, unknown>
   expiresAt: number
 }
-type Shown = { id: string; do: string; state: string; reason: string | null; machineId: string }
+type Shown = {
+  id: string
+  do: string
+  target: string
+  state: string
+  reason: string | null
+  machineId: string
+}
 type Answer = { action: Shown; answer?: Record<string, unknown>; error?: string }
 
 const question = (undoable: boolean) => ({
@@ -279,6 +286,39 @@ describe.skipIf(!databaseUrl)('console actions', () => {
     expect((await ask(answer, { totp: world.freshCode(ada) })).status).toBe(200)
     await report([question(true)])
     expect((await ask(answer)).status).toBe(200)
+  })
+
+  it('asks for the code before a merge, and for nothing else about a pull request', async () => {
+    await goAway()
+    const pull = { workId: 'item:one', url: 'https://github.com/studio/app/pull/1' }
+    const merge = { do: 'pull.merge', ...pull, way: 'squash', commit: 'a'.repeat(40) }
+    expect(await read(await ask(merge))).toMatchObject({ error: 'step_up_required' })
+    expect((await ask(merge, { totp: world.freshCode(ada) })).status).toBe(200)
+    expect((await ask({ do: 'pull.comment', ...pull, text: SECRET_WORDS })).status).toBe(200)
+    const held = await world.db.query('SELECT payload::text FROM deliveries')
+    expect(JSON.stringify(held.rows)).not.toContain(SECRET_WORDS)
+    expect(await listed()).toMatchObject([{ target: 'item:one' }, { target: 'item:one' }])
+  })
+
+  it('takes only the groups that the computer has on', async () => {
+    await goAway()
+    const ready = {
+      do: 'pull.ready',
+      workId: 'item:one',
+      url: 'https://github.com/studio/app/pull/1'
+    }
+    await ask(ready)
+    await ask({ do: 'bot.message', botId: 'ada', text: 'Hello' })
+    helloRev = await sayHello([CONSOLE_GROUP_FEATURES.bots])
+    await goAway()
+    expect(await read(await ask(ready))).toMatchObject({ error: 'switched_off' })
+    expect((await collect()).map(({ action }) => action.do)).toEqual(['bot.message'])
+    helloRev = await sayHello([CONSOLE_GROUP_FEATURES.pulls])
+    await goAway()
+    expect(await read(await ask({ do: 'bot.pause', botId: 'ada', paused: true }))).toMatchObject({
+      error: 'switched_off'
+    })
+    expect((await ask(ready)).status).toBe(200)
   })
 
   it('spends no code on a question that has closed or changed', async () => {

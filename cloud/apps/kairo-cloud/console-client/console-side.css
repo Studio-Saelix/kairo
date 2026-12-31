@@ -1295,3 +1295,36 @@ button.crew-bot:hover strong {
   padding: 6px 0;
   overflow-wrap: anywhere;
 }
+
+/* A title that opens the thing itself beside the page. */
+.title-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.title-button svg {
+  flex: none;
+  color: var(--mid);
+}
+
+.title-button:hover strong {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.failed-checks {
+  display: block;
+}
+
+.details .field + .step-up {
+  margin-top: 12px;
+}

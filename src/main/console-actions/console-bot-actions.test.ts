@@ -9,7 +9,7 @@ import SyncDatabase from '../sqlite/sync-database'
 import { ensureKeptWaitingAsks } from '../bots/items/bot-item-waiting-ask-keep'
 import { migrateBotItems } from '../bots/items/bot-items-schema'
 import { BotItemsStore } from '../bots/items/bot-items-store'
-import type { ConsoleOutcome } from './console-action-outcome'
+import type { ConsoleOutcome } from '../lib/console-action-outcome'
 import { runBotAction, type BotAction } from './console-bot-actions'
 import { answerQuestion, type QuestionAnswer } from './console-question-answer'
 

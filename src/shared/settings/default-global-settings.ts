@@ -163,6 +163,7 @@ export function buildDefaultSettings(args: DefaultGlobalSettingsArgs): GlobalSet
     orchestrationWorkerAutoReleaseEnabled: true,
     orchestrationCoordinatorApprovalsEnabled: false,
     consoleBotActionsEnabled: false,
+    consolePullActionsEnabled: false,
     showArtifactsButton: false,
     showSkillsButton: false,
     showPluginsButton: true,

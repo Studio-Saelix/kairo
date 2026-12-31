@@ -50,6 +50,7 @@ const written = {
   orchestrationWorkerAutoReleaseEnabled: false,
   orchestrationCoordinatorApprovalsEnabled: true,
   consoleBotActionsEnabled: true,
+  consolePullActionsEnabled: true,
   customAcpAgents: [
     {
       id: 'my-acp',

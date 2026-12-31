@@ -48,7 +48,7 @@ import { useServerBotsEnabled } from './use-server-bots-enabled'
 import { connectorSummary, discordConnectorSummary } from './bot-settings-connector-summary'
 import { useBotSettingsServerDetail } from './bot-settings-server-detail'
 import { PairedServerAgentAccessSection } from './PairedServerAgentAccessSwitch'
-import { ConsoleActionsSwitch } from './ConsoleActionsSwitch'
+import { ConsoleActionsSwitches } from './ConsoleActionsSwitches'
 import { PairedHostServerAccessSwitches } from './PairedHostServerAccessSwitches'
 import { usePairedServerAgentAccess } from './use-paired-server-agent-access'
 import { BotAvatar } from '@/components/bots/avatars/BotAvatar'
@@ -309,7 +309,7 @@ function LiveServerGroup({ computer }: { computer: BotSettingsComputer }): React
       ) : null}
       <ServerBotSwitches hostId={computer.hostId} host={host} />
       <ComputerBots computer={computer} />
-      <ConsoleActionsSwitch computer={computer} />
+      <ConsoleActionsSwitches computer={computer} />
       <PairedHostServerAccessSwitches hostId={computer.hostId} />
       <ComputerConnectors computer={computer} />
       <GoogleAccountSettings target={botHostTarget(computer.hostId)} />
@@ -392,7 +392,7 @@ function LocalGroup({ computer }: { computer: BotSettingsComputer }): React.JSX.
   return (
     <BotHostGroup icon={Laptop} title={computer.name} detail={email}>
       <ComputerBots computer={computer} />
-      <ConsoleActionsSwitch computer={computer} />
+      <ConsoleActionsSwitches computer={computer} />
       <LocalPairedServers />
       <ComputerConnectors computer={computer} />
       <GoogleAccountSettings target={botHostTarget(computer.hostId)} />

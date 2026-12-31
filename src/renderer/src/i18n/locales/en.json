@@ -2909,6 +2909,8 @@
       "noLarkBots": "No bots on Feishu / Lark yet",
       "consoleActions": "Allow changes from Kairo Cloud",
       "consoleActionsDescription": "When you sign in to Kairo Cloud in a browser, you can read and answer the bots on {{host}}, stop them or go back in their chats, and change them and its automations. Kairo Cloud can’t turn this on.",
+      "consolePullActions": "Allow pull requests and issues from Kairo Cloud",
+      "consolePullActionsDescription": "From Kairo Cloud in a browser, you can create, review and merge the pull requests of the work on {{host}}, and create, move and comment on issues in the project tools it is signed in to. A merge always asks for your authenticator code. Kairo Cloud can’t turn this on.",
       "askAgentSwitch": "Ask before switching a bot’s agent",
       "askAgentSwitchDescription": "Switching agents in Home Chat also changes the bot’s default agent.",
       "queueFollowUps": "Queue follow-ups while a bot works",
