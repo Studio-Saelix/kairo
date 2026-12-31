@@ -68,7 +68,7 @@ afterEach(async () => {
   cap.length = 0
   dirs.splice(0).forEach((d) => rmSync(d, { recursive: true, force: true }))
 })
-it('updater telemetry stamps mode, validates schema, respects consent, wires markers, and isolates sinks', async () => {
+it('updater telemetry stamps mode, validates schema, wires markers, and isolates sinks while telemetry stays off', async () => {
   const mode = (e?: Partial<GlobalSettings>) =>
     appOpenedSettingProps(makeStore(true, e).getSettings()).automatic_update_mode
   const got = [mode(), mode({ automaticUpdateMode: 'off' }), mode({ automaticUpdates: false })]
@@ -77,17 +77,21 @@ it('updater telemetry stamps mode, validates schema, respects consent, wires mar
   expect([parse(bad), parse(ins('quit', 'handoff', 'none'))]).toEqual([false, true])
   await runSession(false, () => recordUpdaterOutcome(dl('failed', 'download_stalled')))
   expect(evs()).toHaveLength(0)
+  const seen: O[] = []
   await runSession(true, async () => {
+    bindUpdaterTelemetrySession((name, props) => {
+      expect(name).toBe('app_update_outcome')
+      seen.push(props)
+      return true
+    })
     const dir = mkdtempSync(join(tmpdir(), 'orca-blocked-marker-'))
     dirs.push(dir)
     const m = join(dir, 'update-blocked.txt')
     writeFileSync(m, '\uFEFFpid=4242\r\nimage=C:\\Users\\alice\\Orca.exe\r\n', 'utf16le')
     await reportUpdateBlockedMarker(m, vi.fn())
   })
-  const events = evs()
-  const props = events[0]?.properties ?? {}
-  expect([events.length, 'imageName' in props, 'pid' in props]).toEqual([1, false, false])
-  expect(props).toMatchObject(ins('unknown', 'deferred', 'blocked_by_process'))
+  expect(evs()).toHaveLength(0)
+  expect(seen).toEqual([ins('unknown', 'deferred', 'blocked_by_process')])
   setUpdaterOutcomeSink(boom)
   expect(() => recordUpdaterOutcome(dl('succeeded', 'none'))).not.toThrow()
   bindUpdaterTelemetrySession(boom)
