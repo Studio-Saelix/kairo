@@ -8,7 +8,7 @@ const { head, st, feed, rr } = vi.hoisted(() => {
 vi.mock('./updater-release-readiness', async (o) => ({ ...(await o<typeof RR>()), ...rr }))
 vi.mock('./updater-release-feed-fetch', () => ({ fetchReleaseFeedTags: feed }))
 import { resolveDefaultReleaseFeed } from './resolve-default-release-feed'
-const GH = 'https://github.com/stablyai/orca/releases'
+const GH = 'https://github.com/Studio-Saelix/kairo/releases'
 const READY: RR.PlatformManifestStatus = { readiness: 'ready', daemonProtocolVersion: PROTO }
 const p1 = { currentVersion: '1.5.0', team: undefined, includePrerelease: false }
 const p2 = { memberChannel: null, ignoreDelay: false, getUpdateDelayDays: () => 0 }

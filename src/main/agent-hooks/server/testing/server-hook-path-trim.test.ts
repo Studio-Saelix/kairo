@@ -272,7 +272,7 @@ describe('/hook/custom multi-step transitions', () => {
         headers: {
           'Content-Type': 'application/json',
           Connection: 'close',
-          'X-Orca-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
+          'X-Kairo-Agent-Hook-Token': env.ORCA_AGENT_HOOK_TOKEN
         },
         body: JSON.stringify({ env: 'production', paneKey: PANE, tabId: 'tab-1', ...body })
       })
