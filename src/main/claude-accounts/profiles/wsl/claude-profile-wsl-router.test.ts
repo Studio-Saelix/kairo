@@ -236,7 +236,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
   activeId = secondAccount.id
   firstSetup.resolve()
 
-  const secondHome = '/home/alice/.local/share/orca/claude-profiles/acct-2/home'
+  const secondHome = '/home/alice/.kairo/claude-profiles/acct-2/home'
   await expect(launch).resolves.toMatchObject({
     provenance: 'profile:acct-2:wsl:Ubuntu',
     envPatch: expect.objectContaining({ CLAUDE_CONFIG_DIR: secondHome }),
@@ -247,7 +247,7 @@ it('prepares and returns the newly selected WSL account when selection switches 
 
 it('clears the pointer when the same account signs in to plain Claude during first setup or a ready-folder address check', async () => {
   const readyRouter = savedRouter()
-  const firstHome = '/home/alice/.local/share/orca/claude-profiles/acct-1/home'
+  const firstHome = '/home/alice/.kairo/claude-profiles/acct-1/home'
   let pointer = firstHome
   readFile.mockImplementation(async () => pointer)
 
@@ -333,8 +333,8 @@ it('retries and returns the newly selected WSL account when selection switches d
     accountUuid: 'uuid-bob',
     managedAuthPath: '/home/alice/.orca/claude-profiles/acct-2'
   }
-  const firstHome = '/home/alice/.local/share/orca/claude-profiles/acct-1/home'
-  const secondHome = '/home/alice/.local/share/orca/claude-profiles/acct-2/home'
+  const firstHome = '/home/alice/.kairo/claude-profiles/acct-1/home'
+  const secondHome = '/home/alice/.kairo/claude-profiles/acct-2/home'
   let activeId = SAVED_ACCOUNT.id
   let pointer = ''
   readFile.mockImplementation(async () => pointer)
@@ -407,7 +407,7 @@ it('keeps the new pointer if a push switches accounts during the running check a
   await expect(router.prepareLaunch('Ubuntu', 'push')).rejects.toMatchObject({
     reason: 'claudeAccountSetupFailed'
   })
-  expect(pointer).toBe('/home/alice/.local/share/orca/claude-profiles/acct-2/home')
+  expect(pointer).toBe('/home/alice/.kairo/claude-profiles/acct-2/home')
 })
 
 it('never touches a distro that stopped during a usage read', async () => {

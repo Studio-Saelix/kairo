@@ -482,7 +482,7 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
   it('records Bun-to-Node fallback on paired Bun early crash in foreground serve without restarting or swallowing exit code', async () => {
     const profile = await createProfile()
     const bunVersion = '0.1.0+dddddddddddd'
-    const bunDir = join(profile.userDataPath, '.orca-remote', `orcad-${bunVersion}`)
+    const bunDir = join(profile.userDataPath, '.kairo-remote', `orcad-${bunVersion}`)
     await mkdir(join(bunDir, 'out', 'cli'), { recursive: true })
     for (const artifact of ORCAD_STANDALONE_TARBALL_CORE_ARTIFACTS) {
       const target = join(bunDir, artifact)
@@ -494,7 +494,11 @@ describe.skipIf(process.platform === 'win32')('supervised server generations', (
     }
     await writeFile(join(bunDir, '.install-complete'), '')
     await profile.writeRecord({ active: bunVersion, activeAppVersion: '1.4.300' })
-    const fallbackPath = join(profile.userDataPath, '.orca-remote', ORCAD_RUNTIME_FALLBACK_FILENAME)
+    const fallbackPath = join(
+      profile.userDataPath,
+      '.kairo-remote',
+      ORCAD_RUNTIME_FALLBACK_FILENAME
+    )
     await writeFile(
       fallbackPath,
       JSON.stringify({
