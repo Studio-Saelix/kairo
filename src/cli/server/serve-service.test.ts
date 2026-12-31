@@ -36,7 +36,7 @@ afterEach(() => {
 })
 
 function setupLinuxService() {
-  const root = mkdtempSync(join(tmpdir(), 'orca-serve-service-'))
+  const root = mkdtempSync(join(tmpdir(), 'kairo-serve-service-'))
   tempDirs.push(root)
   const homeDir = join(root, 'home')
   const configHome = join(homeDir, '.config')
@@ -47,7 +47,7 @@ function setupLinuxService() {
   const userDataPath = getPlatformUserDataPath('linux', homeDir)
   vi.stubEnv('ORCA_USER_DATA_PATH', userDataPath)
   const servicePath = '/usr/local/bin:/usr/bin'
-  const command = join(root, 'bin', 'orca-ide')
+  const command = join(root, 'bin', 'kairo')
   mkdirSync(join(root, 'bin'), { recursive: true })
   writeFileSync(command, '#!/bin/sh\n', { mode: 0o755 })
   const calls: string[][] = []
@@ -74,7 +74,7 @@ function setupLinuxService() {
   }
   return {
     root,
-    unitPath: join(unitDir, 'orca-serve.service'),
+    unitPath: join(unitDir, 'kairo-serve.service'),
     unitDir,
     command,
     userDataPath,
@@ -211,7 +211,7 @@ describe('installServeService systemd unit protection', () => {
     unlinkSync(unitPath)
 
     // Symlink pointing to an external copy of a stock unit in dotfiles.
-    const dotfilesTarget = join(root, 'dotfiles-orca-serve.service')
+    const dotfilesTarget = join(root, 'dotfiles-kairo-serve.service')
     writeFileSync(dotfilesTarget, stockContent)
     mkdirSync(unitDir, { recursive: true })
     symlinkSync(dotfilesTarget, unitPath)
@@ -278,6 +278,6 @@ describe('installServeService systemd unit protection', () => {
     expect(err.code).toBe('service_unit_customized')
     expect(lstatSync(unitPath).mode & 0o777).toBe(0o600)
     expect(readFileSync(unitPath, 'utf8')).toBe(originalContent)
-    expect(readdirSync(unitDir)).toEqual(['orca-serve.service'])
+    expect(readdirSync(unitDir)).toEqual(['kairo-serve.service'])
   })
 })

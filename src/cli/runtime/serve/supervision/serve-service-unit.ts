@@ -160,7 +160,7 @@ export function systemdQuote(value: string): string {
     : escaped
 }
 
-export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = '# Managed by Kairo (orca-serve.service) sha256='
+export const ORCA_SYSTEMD_UNIT_MARKER_PREFIX = `# Managed by Kairo (${SERVE_SYSTEMD_UNIT_NAME}) sha256=`
 
 export type ExpectedStockSystemdUnit = {
   userDataPath: string
