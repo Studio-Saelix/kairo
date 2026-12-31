@@ -27,7 +27,6 @@
       "config/scripts/preflight/changed-checks/check-moved-file-ci-jobs.test.mjs": 83,
       "config/scripts/release/javascript-artifacts/release-javascript-parity.test.mjs": 41,
       "config/scripts/release/publication/freeze-windows-legacy-manifests.test.mjs": 107,
-      "config/scripts/release/publication/publish-linux-repos-r2.test.mjs": 56339,
       "config/scripts/release/publication/verify-release-required-assets.test.mjs": 64,
       "config/scripts/release/publication/windows-arm64-carry-forward.test.mjs": 62,
       "config/scripts/static-analysis/compat-tags/compat-tags.test.mjs": 29,

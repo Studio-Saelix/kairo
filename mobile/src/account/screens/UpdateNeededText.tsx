@@ -4,9 +4,10 @@ import { useMobileTranslation } from '../../i18n/use-mobile-translation'
 /** Never the computer's name, which comes from a list that nobody confirmed. */
 export function UpdateNeededText({ style }: { style: StyleProp<TextStyle> }) {
   const t = useMobileTranslation()
-  const parts = t('account.computers.updateNeeded', 'Computer missing? \nUpdate Kairo on it.').split(
-    '\n'
-  )
+  const parts = t(
+    'account.computers.updateNeeded',
+    'Computer missing? \nUpdate Kairo on it.'
+  ).split('\n')
   // iOS can't balance lines: where both parts don't fit on one, the second moves down whole.
   // The space between them is in the text, as Japanese and Chinese have none.
   return (
