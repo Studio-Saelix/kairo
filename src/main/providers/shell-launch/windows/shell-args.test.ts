@@ -58,7 +58,7 @@ describe('resolveWindowsShellLaunchArgs', () => {
 
   // Wrapper growth once used up this budget unnoticed, so every PowerShell startup command was typed instead.
   it.each(['powershell.exe', 'pwsh.exe'])(
-    'delivers a long prompt from a long folder in %s arguments',
+    'delivers a long prompt from a long folder in %s arguments or environment',
     (exe) => {
       const shellPath = `C:\\${'d'.repeat(260 - 4 - exe.length)}\\${exe}`
       const cwd = `C:\\${'worktree-dir\\'.repeat(19)}`
@@ -67,7 +67,13 @@ describe('resolveWindowsShellLaunchArgs', () => {
 
       expect(resolved.startupCommandDeliveredInShellArgs).toBe(true)
       const script = Buffer.from(resolved.shellArgs.at(-1)!, 'base64').toString('utf16le')
-      expect(script.endsWith(`\n${command}`)).toBe(true)
+      const staged = resolved.spawnEnv?.ORCA_POWERSHELL_STARTUP_COMMAND
+      if (staged === undefined) {
+        expect(script.endsWith(`\n${command}`)).toBe(true)
+      } else {
+        expect(staged).toBe(command)
+        expect(script).toContain('$env:ORCA_POWERSHELL_STARTUP_COMMAND')
+      }
       expect(script).toContain(`Set-Location -LiteralPath '${cwd}'`)
       expect(`"${shellPath}" ${resolved.shellArgs.join(' ')}`.length).toBeLessThan(32_767)
     }

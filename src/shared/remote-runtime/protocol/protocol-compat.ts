@@ -1,4 +1,4 @@
-import { KAIRO_RELEASES_LATEST_URL } from '#shared/releases/kairo-releases'
+import { KAIRO_RELEASES_LATEST_URL } from '../../releases/kairo-releases'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
 import { MIN_COMPATIBLE_RUNTIME_SERVER_VERSION, RUNTIME_PROTOCOL_VERSION } from './protocol-version'
 

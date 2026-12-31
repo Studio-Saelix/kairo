@@ -100,6 +100,7 @@ export function sendRemoteRuntimeConnectionRequestAbortable(
     : sendRemoteRuntimeConnectionRequest(environmentId, connection, method, params, timeoutMs)
 }
 
+// oxlint-disable-next-line max-params -- Existing positional runtime request API already exceeded 7 params; upstream added one optional callback.
 export function sendRemoteRuntimeSharedControlRequestAbortable(
   environmentId: string,
   connection: PairedRuntimeConnection,

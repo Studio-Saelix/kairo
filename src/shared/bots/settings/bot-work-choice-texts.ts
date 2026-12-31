@@ -208,7 +208,8 @@ const QUESTIONS: Readonly<Record<BotWorkChoices['questions'], QuestionsTexts>> =
     guideNotes: {
       'kairo-cli/items':
         'Your owner wants questions in the chat, not on items: add no items and set none to Needs you. Use this guide only for items that are already open.',
-      'kairo-orchestration': 'Your owner wants no items: say where your work stands in your chat instead.'
+      'kairo-orchestration':
+        'Your owner wants no items: say where your work stands in your chat instead.'
     }
   }
 }

@@ -163,6 +163,7 @@ export async function createUntitledMarkdownFile(
   throw new Error(`Unable to create untitled markdown file after ${MAX_ATTEMPTS} attempts.`)
 }
 
+// oxlint-disable-next-line max-params -- Existing positional editor operation API already exceeded 7 params; upstream added one optional guard.
 export async function createUntitledMarkdownFileWithTemplateSelection(
   worktreePath: string,
   worktreeId: string,

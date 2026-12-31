@@ -16,6 +16,7 @@ import {
   sendReusedEditorTabToLayoutOwner
 } from './editor-tab-open-through-layout-owner'
 
+// oxlint-disable-next-line max-params -- Existing positional tab-opening API already exceeded 7 params; upstream added one optional guard.
 export function openWorkspaceEditorItem(
   state: AppState,
   fileId: string,

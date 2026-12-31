@@ -44,6 +44,7 @@ import { isSafeTimerDelayMs, MAX_TIMER_DELAY_MS } from '../../concurrency/timer-
 import { errorMessage } from '../../errors/error-message'
 
 /** One call on a socket of its own: dial, E2EE, auth, the call, close. */
+// oxlint-disable-next-line max-params -- Existing positional runtime RPC API already exceeded 7 params; upstream added one optional callback.
 export async function sendRemoteRuntimeRequestOnOwnSocket<TResult>(
   connection: PairedRuntimeConnection,
   method: string,

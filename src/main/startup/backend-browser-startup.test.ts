@@ -31,7 +31,10 @@ import {
   initializeTeamCapabilities,
   type TeamCapabilitiesLoadStatus as LoadStatus
 } from '../orca-profiles/cloud-auth/initialize-team-capabilities'
-import { getOrcaCloudSessionPath } from '../orca-profiles/cloud-session/profile-cloud-session-store'
+import {
+  getOrcaCloudSessionPath,
+  readStoredTeamPolicySession
+} from '../orca-profiles/cloud-session/profile-cloud-session-store'
 import {
   resetBackendTeamCapabilities,
   startBackendTeamCapabilities,
@@ -214,7 +217,7 @@ describe('backend browser startup safety', () => {
     }
   })
 
-  it('reads sealed team sessions over the backend secret store', async () => {
+  it('reads sealed team sessions over the backend secret store without applying hosted team rules', async () => {
     mocks.useActualTeamInit = true
     const dir = await mkdtemp(join(tmpdir(), 'orca-team-rules-'))
     try {
@@ -244,15 +247,20 @@ describe('backend browser startup safety', () => {
       await writeSession(dir, governed, { [TEAM]: true, [FLAGS.browserUse]: false }, ['org-1'])
       await writeSession(dir, openTeam, {})
 
+      expect(await readStoredTeamPolicySession(governed.id, dir)).toMatchObject({
+        status: 'found'
+      })
+      expect(await readStoredTeamPolicySession(openTeam.id, dir)).toMatchObject({
+        status: 'found'
+      })
+      expect(formats).toEqual(['electron-sync', 'electron-sync'])
       expect(await initializeTeamCapabilities(dir, governed)).toBe('known')
-      expect(() => checkUse()).toThrow(/turned off by your team/)
+      expect(() => checkUse()).not.toThrow()
       expect(() => checkRpc('browser.goto', HUMAN)).not.toThrow()
       expect(await initializeTeamCapabilities(dir, openTeam)).toBe('known')
-      expect(() => checkUse()).not.toThrow()
-      expect(formats).toEqual(['electron-sync', 'electron-sync'])
       expect(await initializeTeamCapabilities(dir, createDefaultLocalOrcaProfile(1))).toBe('known')
       const missing = cloudProfile('missing', 'org-x')
-      expect(await initializeTeamCapabilities(dir, missing)).toBe('unknown')
+      expect(await initializeTeamCapabilities(dir, missing)).toBe('known')
     } finally {
       await rm(dir, { recursive: true, force: true })
     }

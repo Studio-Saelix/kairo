@@ -118,6 +118,7 @@ export function closeRemoteRuntimeRequestConnection(environmentId: string): void
   closeRemoteRuntimeSharedControlConnection(environmentId)
 }
 
+// oxlint-disable-next-line max-params -- Existing positional runtime request API already exceeded 7 params; upstream added one optional callback.
 export function sendRemoteRuntimeSharedControlRequest<TResult>(
   environmentId: string,
   pairedConnection: PairedRuntimeConnection,

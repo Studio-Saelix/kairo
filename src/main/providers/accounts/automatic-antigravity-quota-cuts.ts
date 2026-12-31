@@ -176,7 +176,14 @@ export function createAgyCandidatePicker(
     const key = visited?.size ? `${group}|${JSON.stringify([...visited])}` : group
     let picked = cache.get(key)
     if (!picked) {
-      picked = resolveAgySwitchCandidate(backups, settings, marks, group, target, now, staleMs, {
+      picked = resolveAgySwitchCandidate({
+        backups,
+        settings,
+        marks,
+        group,
+        target,
+        now,
+        staleMs,
         isCurrent,
         visited
       })
@@ -188,23 +195,34 @@ export function createAgyCandidatePicker(
   }
 }
 
-function resolveAgySwitchCandidate(
-  backups: readonly { account: StoredAntigravityAccount }[],
-  settings: AccountSwitchSettings,
-  marks: codec.ProviderCooldownIndex,
-  group: AgyQuotaGroup,
-  target: RateLimitRuntimeTarget,
-  now: number,
-  staleMs: number,
-  options?: { isCurrent?: () => boolean; visited?: ReadonlySet<string> }
-): AgySwitchCandidateResolution | undefined {
+function resolveAgySwitchCandidate({
+  backups,
+  settings,
+  marks,
+  group,
+  target,
+  now,
+  staleMs,
+  isCurrent,
+  visited
+}: {
+  backups: readonly { account: StoredAntigravityAccount }[]
+  settings: AccountSwitchSettings
+  marks: codec.ProviderCooldownIndex
+  group: AgyQuotaGroup
+  target: RateLimitRuntimeTarget
+  now: number
+  staleMs: number
+  isCurrent?: () => boolean
+  visited?: ReadonlySet<string>
+}): AgySwitchCandidateResolution | undefined {
   const demand = deriveAccountQuotaDemand({ provider: 'antigravity', group })
   const flags = { coolingDown: false }
   for (const { account } of backups) {
-    if (options?.isCurrent && !options.isCurrent()) {
+    if (isCurrent && !isCurrent()) {
       return undefined
     }
-    if (options?.visited?.has(account.id)) {
+    if (visited?.has(account.id)) {
       continue
     }
     const stored = storedAntigravityReading(account, target)

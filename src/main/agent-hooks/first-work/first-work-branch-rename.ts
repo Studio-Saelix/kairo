@@ -196,7 +196,16 @@ async function runAutoRename(
   const settings = deps.getSettings()
   const named =
     attempt.shownName ??
-    (await generateName(worktreeId, worktreePath, repo, settings, source, deps, attempt, verdicts))
+    (await generateName({
+      worktreeId,
+      worktreePath,
+      repo,
+      settings,
+      source,
+      deps,
+      attempt,
+      verdicts
+    }))
   if ('outcome' in named) {
     return named
   }
@@ -368,16 +377,25 @@ export function isWorkspaceTitlePending(
   )
 }
 
-async function generateName(
-  worktreeId: string,
-  worktreePath: string,
-  repo: Repo,
-  settings: ReturnType<FirstWorkBranchRenameDeps['getSettings']>,
-  source: FirstWorkContextSource,
-  deps: FirstWorkBranchRenameDeps,
-  attempt: FirstWorkAttempt,
+async function generateName({
+  worktreeId,
+  worktreePath,
+  repo,
+  settings,
+  source,
+  deps,
+  attempt,
+  verdicts
+}: {
+  worktreeId: string
+  worktreePath: string
+  repo: Repo
+  settings: ReturnType<FirstWorkBranchRenameDeps['getSettings']>
+  source: FirstWorkContextSource
+  deps: FirstWorkBranchRenameDeps
+  attempt: FirstWorkAttempt
   verdicts: FirstWorkVerdictBuilders
-): Promise<FirstWorkRenameVerdict | { rawOutput: string }> {
+}): Promise<FirstWorkRenameVerdict | { rawOutput: string }> {
   const { defer, failed } = verdicts
   const hostKey = getCommitMessageModelDiscoveryHostKey(null)
   const {
