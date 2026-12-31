@@ -9,7 +9,7 @@ import {
   writeFileSync
 } from 'node:fs'
 import { tmpdir } from 'node:os'
-import { join } from 'node:path'
+import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -32,6 +32,7 @@ import {
   pendingServeSupervisorQuitCommit,
   releaseServeSupervisorPark
 } from '../lifecycle/serve-supervisor-install-park'
+import { shipItRequestPath } from './shipit-leftover-recovery'
 import {
   decideMacUpdateReopenGuard,
   exitIfMacUpdateRestartInProgress,
@@ -83,13 +84,7 @@ function createFixture(bundleName = 'Kairo.app'): Fixture {
   const realBundlePath = resolveRealMacAppBundleSync(execPath)!
   const coordDir = bundleCoordinationDir(realBundlePath, macUserDataRoot)
   const parkPath = parkRecordPath(coordDir)
-  const shipItPath = join(
-    homeDir,
-    'Library',
-    'Caches',
-    'com.stablyai.orca.ShipIt',
-    'ShipItState.plist'
-  )
+  const shipItPath = shipItRequestPath(homeDir)
   const baseNow = 1_700_000_000_000
 
   const writePark = (record: Partial<ServeParkRecord> | string): void => {
@@ -118,7 +113,7 @@ function createFixture(bundleName = 'Kairo.app'): Fixture {
   }
 
   const writeShipIt = (payload: Record<string, unknown> | string): void => {
-    mkdirSync(join(homeDir, 'Library', 'Caches', 'com.stablyai.orca.ShipIt'), { recursive: true })
+    mkdirSync(dirname(shipItPath), { recursive: true })
     writeFileSync(shipItPath, typeof payload === 'string' ? payload : JSON.stringify(payload))
   }
 
