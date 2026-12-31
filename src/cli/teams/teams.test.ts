@@ -148,7 +148,7 @@ it('sends nothing for a place in another app', async () => {
   expect(calls).toEqual([])
   expect(refused).toMatchObject({
     code: 'wrong_source',
-    message: expect.stringContaining('`orca teams` works only in Microsoft Teams')
+    message: expect.stringContaining('`kairo teams` works only in Microsoft Teams')
   })
 })
 
@@ -166,13 +166,13 @@ it('is told to an assistant in Teams and to whoever asks for it by name, and sta
 it('lets a look around read there as in Slack, and change nothing', () => {
   const allowed = (command: string) => lookAroundCommandAllowed(command)
   for (const app of ['slack', 'teams']) {
-    expect(allowed(`orca ${app} find Orchard`)).toBe(true)
+    expect(allowed(`kairo ${app} find Orchard`)).toBe(true)
     // A ref's % needs the quotes that the refusal asks for.
     for (const place of [`'${REF}'`, CHANNEL]) {
-      expect(allowed(`orca ${app} read ${place}`)).toBe(true)
-      expect(allowed(`orca ${app} read ${place} --download x`)).toBe(false)
-      expect(allowed(`orca ${app} post ${place} hello`)).toBe(false)
-      expect(allowed(`orca ${app} react ${place} tada`)).toBe(false)
+      expect(allowed(`kairo ${app} read ${place}`)).toBe(true)
+      expect(allowed(`kairo ${app} read ${place} --download x`)).toBe(false)
+      expect(allowed(`kairo ${app} post ${place} hello`)).toBe(false)
+      expect(allowed(`kairo ${app} react ${place} tada`)).toBe(false)
     }
   }
 })
