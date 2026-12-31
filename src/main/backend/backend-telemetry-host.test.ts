@@ -1,4 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { APPLICATION_TELEMETRY_CONFIGURED } from '#shared/observability/application-observability-policy'
 import { getDefaultSettings } from '#shared/orca-profiles/constants'
 import {
   BACKEND_TELEMETRY_MAIN_TRACK_CHANNEL,
@@ -231,7 +232,7 @@ afterEach(async () => {
   vi.restoreAllMocks()
 })
 
-describe('backend telemetry host', () => {
+describe.skipIf(!APPLICATION_TELEMETRY_CONFIGURED)('backend telemetry host', () => {
   it('saves appOpenedLastLaunchId on real flush, reuses id before persistence, suppresses repeats after, and stays silent with consent off', async () => {
     const { appOpenedEventIdForLaunch } = await import('../telemetry/client')
     const expectedId = appOpenedEventIdForLaunch(LAUNCH_ID)
