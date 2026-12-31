@@ -39,7 +39,16 @@ export function consolePulls(
     // Kairo keeps what this reads, and the console's next report takes it from there.
     void (
       branch
-        ? runtime.getRepoPRForBranch(repo, branch, number, null, true, null, 'manual', true)
+        ? runtime.getRepoPRForBranch({
+            repoSelector: repo,
+            branch,
+            linkedPRNumber: number,
+            fallbackPRNumber: null,
+            acceptMergedFallbackPR: true,
+            currentHeadOid: null,
+            reason: 'manual',
+            userRefresh: true
+          })
         : Promise.resolve()
     )
       .catch((error: unknown) => console.warn('[console-pulls] reading it again failed', error))
