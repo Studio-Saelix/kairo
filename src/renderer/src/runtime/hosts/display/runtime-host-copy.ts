@@ -6,6 +6,7 @@ import type {
 } from '../../../../../shared/execution-host/execution-host-health'
 import type { RuntimeHostBlockedReason } from '../../../../../shared/remote-runtime/host-status/runtime-host-status'
 import type { RuntimeCompatVerdict } from '../../../../../shared/remote-runtime/protocol/protocol-compat'
+import { KAIRO_RELEASES_LATEST_URL } from '#shared/releases/kairo-releases'
 
 export function getExecutionHostHealthLabel(
   health: ExecutionHostHealth,
@@ -70,7 +71,7 @@ export function describeRuntimeCompatBlock(
 export function describeServerTooOld(host: string, t: Translate = translate): string {
   return t(
     'runtime.compat.serverTooOld',
-    'This app needs a newer Kairo on {{host}}. On that computer, open orca.dev/download and install Kairo over the old version. Until then, anything running there keeps running.',
-    { host }
+    'This app needs a newer Kairo on {{host}}. On that computer, open {{url}} and install Kairo over the old version. Until then, anything running there keeps running.',
+    { host, url: KAIRO_RELEASES_LATEST_URL.replace(/^https:\/\//, '') }
   )
 }

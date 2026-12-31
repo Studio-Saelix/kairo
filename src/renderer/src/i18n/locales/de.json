@@ -30933,7 +30933,7 @@
     "compat": {
       "clientTooOld": "Dieser Kairo-Client ist für den ausgewählten Server zu alt. Kairo auf diesem Computer aktualisieren. Client-Protokoll: {{clientProtocol}}; der Server benötigt Client-Protokoll {{requiredProtocol}}.",
       "compatible": "Client und Server der Laufzeitumgebung sind kompatibel.",
-      "serverTooOld": "Diese App benötigt eine neuere Kairo-Version auf {{host}}. Öffne dort orca.dev/download und installiere Kairo über die alte Version. Bis dahin läuft dort alles weiter."
+      "serverTooOld": "Diese App benötigt eine neuere Kairo-Version auf {{host}}. Öffne dort {{url}} und installiere Kairo über die alte Version. Bis dahin läuft dort alles weiter."
     },
     "health": {
       "available": "Verbunden",

@@ -1,3 +1,4 @@
+import { KAIRO_RELEASES_LATEST_URL } from '#shared/releases/kairo-releases'
 import type { RuntimeStatus } from '../session-graph/runtime-session-contracts'
 import { MIN_COMPATIBLE_RUNTIME_SERVER_VERSION, RUNTIME_PROTOCOL_VERSION } from './protocol-version'
 
@@ -80,5 +81,5 @@ export function describeRuntimeCompatBlock(verdict: RuntimeCompatVerdict, server
   if (verdict.reason === 'client-too-old') {
     return `This Kairo client is too old for the selected server. Update Kairo on this machine. Client protocol ${verdict.clientProtocolVersion}, server requires client protocol ${verdict.requiredClientProtocolVersion}.`
   }
-  return `This app needs a newer Kairo on ${server}. On that computer, open orca.dev/download and install Kairo over the old version. Until then, anything running there keeps running.`
+  return `This app needs a newer Kairo on ${server}. On that computer, open ${KAIRO_RELEASES_LATEST_URL.replace(/^https:\/\//, '')} and install Kairo over the old version. Until then, anything running there keeps running.`
 }

@@ -4,7 +4,7 @@ import { newPageKey } from '../../../../config/scripts/build/mobile-web-app/sign
 import { computeMobileWebBundleId } from '../../../../src/shared/mobile-web-bundle/manifest-contract'
 import { mobileWebPageStatement } from '../../../../src/shared/mobile-web-bundle/page-statement'
 import { MobileWebBundleManifestReadSchema } from '../../transport/web-bundle/mobile-web-bundle-reply-schemas'
-import { isPageSigned, validSignatures } from './page-signature'
+import { isPageKeyTrusted, isPageSigned, validSignatures } from './page-signature'
 
 const asset = (path: string, sha: string) => ({
   path,
@@ -49,6 +49,15 @@ function signedBy(privateKey: string, keyId = 'orca') {
 const signed = { ...unsigned, signatures: signedBy(orca.privateKey) }
 const accepted = (manifest: unknown): boolean =>
   isPageSigned(MobileWebBundleManifestReadSchema.parse(manifest), keys)
+
+test('trusts no release signing key until Kairo has its own', () => {
+  const manifest = MobileWebBundleManifestReadSchema.parse({
+    ...unsigned,
+    signatures: [{ version: 1, keyId: 'orca-2026', signature: 'x' }]
+  })
+  expect(isPageKeyTrusted(manifest)).toBe(false)
+  expect(isPageSigned(manifest)).toBe(false)
+})
 
 test('a page keeps only the signatures that verified, so withdrawing its key drops it', () => {
   const both = [...keys, { id: 'next', publicKey: stranger.publicKey }]

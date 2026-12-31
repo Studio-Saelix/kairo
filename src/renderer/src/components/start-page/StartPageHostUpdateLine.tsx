@@ -7,14 +7,15 @@ import { useTranslate, type Translate } from '@/i18n/use-translate'
 import type { RemoteServerUpdateEntry } from '#shared/remote-runtime/host-updates/remote-server-update-entry'
 import { useCopyFeedbackState } from '../right-sidebar/source-control/notes/copy-feedback'
 import { MANUAL_UPDATE_STEPS_URL } from '../settings/runtime-environments/updates/RemoteServerManualUpdateLabel'
+import { KAIRO_RELEASES_LATEST_URL } from '#shared/releases/kairo-releases'
 import { getRemoteServerManualUpdateHelp } from '../settings/runtime-environments/updates/RemoteServerUpdateStatus'
 import { hostUpdateNeedsConfirming } from './StartPageHostUpdateButton'
 import { openAppHttpLinkFromAnchor } from '@/lib/browser/navigation/app-http-link-open'
 import { focusOpenStartPage } from '@/lib/workspace/creation/start-page-field-focus'
 import type { StartPageHostUpdate } from '@/lib/workspace/creation/start-page-host-update'
 
-const DOWNLOAD_LABEL = 'orca.dev/download'
-const DOWNLOAD_URL = `https://${DOWNLOAD_LABEL}`
+const DOWNLOAD_URL = KAIRO_RELEASES_LATEST_URL
+const DOWNLOAD_LABEL = DOWNLOAD_URL.replace(/^https:\/\//, '')
 
 /** What to do on the host itself, a step each. */
 function manualSteps(

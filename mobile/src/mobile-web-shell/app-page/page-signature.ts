@@ -9,12 +9,11 @@ import type { MobileWebBundleManifestRead } from '../../transport/web-bundle/mob
 type PageKey = { readonly id: string; readonly publicKey: string }
 
 /**
- * Public halves of the keys the release workflow signs pages with. To change keys, ship the new one here first and
- * sign with both until every phone has it. Taking one out makes phones drop the pages only it signed.
+ * Public halves of the keys Kairo signs pages with. Empty until Kairo has its own page key; a computer's page
+ * still draws that computer's own screens. To change keys, ship the new one here first and sign with both until
+ * every phone has it. Taking one out makes phones drop the pages only it signed.
  */
-const RELEASE_KEYS: readonly PageKey[] = [
-  { id: 'orca-2026', publicKey: 'hslIizOuJ08jcgJpbJ1txz89gn52aLY6fDqC5oe6FZI=' }
-]
+const RELEASE_KEYS: readonly PageKey[] = []
 
 const testKey = process.env.EXPO_PUBLIC_ORCA_PAGE_TEST_KEY ?? ''
 

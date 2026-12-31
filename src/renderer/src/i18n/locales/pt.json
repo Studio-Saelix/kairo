@@ -30951,7 +30951,7 @@
     "compat": {
       "compatible": "O cliente e o servidor do ambiente de execução são compatíveis.",
       "clientTooOld": "Este cliente Kairo é antigo demais para o servidor selecionado. Atualize o Kairo nesta máquina. Protocolo do cliente: {{clientProtocol}}; o servidor exige o protocolo de cliente {{requiredProtocol}}.",
-      "serverTooOld": "Este app precisa de uma versão mais recente do Kairo em {{host}}. Nesse computador, abra orca.dev/download e instale o Kairo por cima da versão antiga. Até lá, tudo o que está em execução nele continua em execução."
+      "serverTooOld": "Este app precisa de uma versão mais recente do Kairo em {{host}}. Nesse computador, abra {{url}} e instale o Kairo por cima da versão antiga. Até lá, tudo o que está em execução nele continua em execução."
     },
     "remoteServerPairingErrors": {
       "invalidPairingCode": "Código de pareamento inválido. Era esperada uma URL orca://pair?... ou dados de pareamento sem URL.",

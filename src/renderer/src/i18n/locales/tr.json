@@ -30393,7 +30393,7 @@
     "compat": {
       "clientTooOld": "Bu Kairo istemcisi seçilen sunucu için çok eski. Bu bilgisayardaki Kairo'yı güncelleyin. İstemci protokolü: {{clientProtocol}}; sunucunun gerektirdiği istemci protokolü: {{requiredProtocol}}.",
       "compatible": "Çalışma zamanı istemcisi ve sunucusu uyumlu.",
-      "serverTooOld": "Bu uygulama için {{host}} üzerinde daha yeni bir Kairo sürümü gerekiyor. O bilgisayarda orca.dev/download adresini açın ve Kairo’yı eski sürümün üzerine kurun. O zamana kadar orada çalışan her şey çalışmaya devam eder."
+      "serverTooOld": "Bu uygulama için {{host}} üzerinde daha yeni bir Kairo sürümü gerekiyor. O bilgisayarda {{url}} adresini açın ve Kairo’yı eski sürümün üzerine kurun. O zamana kadar orada çalışan her şey çalışmaya devam eder."
     },
     "health": {
       "available": "Bağlandı",

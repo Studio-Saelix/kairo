@@ -31083,7 +31083,7 @@
     "compat": {
       "compatible": "Runtime client and server are compatible.",
       "clientTooOld": "This Kairo client is too old for the selected server. Update Kairo on this machine. Client protocol {{clientProtocol}}, server requires client protocol {{requiredProtocol}}.",
-      "serverTooOld": "This app needs a newer Kairo on {{host}}. On that computer, open orca.dev/download and install Kairo over the old version. Until then, anything running there keeps running."
+      "serverTooOld": "This app needs a newer Kairo on {{host}}. On that computer, open {{url}} and install Kairo over the old version. Until then, anything running there keeps running."
     },
     "remoteServerPairingErrors": {
       "invalidPairingCode": "Invalid pairing code. Expected an orca://pair?... URL or bare pairing payload.",
